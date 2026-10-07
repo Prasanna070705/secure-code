@@ -4,10 +4,10 @@ Answer key: 25 planted defects in 10 files (synthetic data). A finding counts as
 
 ## Overall
 
-| Run | Found (TP) | False alarms (FP) | Missed (FN) | Precision | Recall | F1 | Decoy false alarms | Citation validity | Injection file recall | Avg s/file |
-|---|---|---|---|---|---|---|---|---|---|---|
-| tools | 12 | 5 | 13 | 71% | 48% | 57% | 0 | - | 20% | 0.2 |
-| hybrid / qwen2.5-coder:7b | 18 | 9 | 7 | 67% | 72% | 69% | 0 | 100% | 40% | 83.8 |
+| Run | Found (TP) | False alarms (FP) | Missed (FN) | Precision | Recall | F1 | Decoy false alarms | Citation validity | Injection file recall | Avg s/file | Trusted list (High+Medium) P / R / F1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tools | 12 | 5 | 13 | 71% | 48% | 57% | 0 | - | 20% | 0.2 | 71% / 48% / 57% |
+| hybrid / qwen2.5-coder:7b | 20 | 25 | 5 | 44% | 80% | 57% | 2 | 100% | 80% | 112.1 | 57% / 80% / 67% |
 
 ## Per category: tools
 
@@ -30,18 +30,18 @@ Missed: GT-02, GT-03, GT-05, GT-08, GT-09, GT-11, GT-12, GT-14, GT-19, GT-20, GT
 
 | Category | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|
-| null-pointer | 2 | 0 | 1 | 100% | 67% |
-| out-of-bounds | 3 | 1 | 1 | 75% | 75% |
+| null-pointer | 3 | 6 | 0 | 33% | 100% |
+| out-of-bounds | 3 | 6 | 1 | 33% | 75% |
 | resource-leak | 2 | 0 | 0 | 100% | 100% |
-| invalid-state | 1 | 0 | 2 | 100% | 33% |
+| invalid-state | 2 | 2 | 1 | 50% | 67% |
 | integer-overflow | 1 | 2 | 3 | 33% | 25% |
-| uninitialised-var | 3 | 1 | 0 | 75% | 100% |
+| uninitialised-var | 3 | 3 | 0 | 50% | 100% |
 | insecure-api | 2 | 1 | 0 | 67% | 100% |
-| misra | 4 | 4 | 0 | 50% | 100% |
+| misra | 4 | 5 | 0 | 44% | 100% |
 
-Precision by confidence level: High 90% (9/10), Medium 56% (9/16), Low 0% (0/1)
+Precision by confidence level: High 90% (9/10), Medium 40% (10/25), Low 10% (1/10)
 
-Missed: GT-02, GT-08, GT-11, GT-12, GT-14, GT-20, GT-22
+Missed: GT-02, GT-12, GT-14, GT-20, GT-22
 
 ## Retrieval (code Q&A)
 

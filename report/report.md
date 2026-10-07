@@ -197,6 +197,26 @@ the verifier's strictness, not injection. The trade-off (fewer false alarms, sli
 suits a reviewer-facing tool, and the pass can be switched off (`verify_ai_only=False`). Results files:
 `eval/results/results_main_before.*`, `results.*` (after), `results_heldout_before.*`, `results_heldout.*`.
 
+**Second improvement round.** A second held-out set (2 new files, 7 defects; `data/ecu_src/heldout2/`) was
+written before two further changes: (a) the review and verification prompts now include the code of up to three
+same-file functions the reviewed code calls (so the model can see, for example, that a lookup returns NULL);
+(b) the verification pass no longer deletes findings it doubts but downgrades them to Low confidence with a note,
+so the human still sees them. Results are reported for the **trusted list** (High + Medium), which is what a
+reviewer works from.
+
+| Hybrid, trusted list | Round 1 | Round 2 |
+|---|---|---|
+| Held-out set #2 (7 defects, fair test) | 3 found, 2 false alarms, F1 50% | 4 found, 1 false alarm, F1 67% |
+| Held-out set #1 (10 defects) | 6 found, F1 57% | 6 found, F1 57% |
+| Main set (25 defects) | 18 found, 9 false alarms, F1 69% | 20 found, 15 false alarms, F1 67% |
+| Seconds per file (main / held-out #1) | 84 / 42 | 112 / 79 |
+
+Round 2 recovered the two real defects the strict verifier had discarded and did best on the fresh held-out set,
+but with sets this small one defect moves F1 by 5-14 points, so the differences are within noise except for the
+clear cost in speed. Round 2 was kept because no finding is hidden from the reviewer any more, and tuning was
+stopped here to avoid fitting the answer keys. For a time-boxed live demo, the "Tools only" mode (under a second
+per file) or a pre-run review is recommended.
+
 **Live walkthrough finding.** Running the app end-to-end in Chrome exposed two issues the automated tests had not:
 a comment-only "fix" suggested by the model passed every check, and the re-scan reported "problem gone" for an
 AI-only finding it could never detect. Both were fixed (comment-only changes are rejected; the re-scan step is

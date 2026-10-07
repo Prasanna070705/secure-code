@@ -4,10 +4,10 @@ Answer key: 10 planted defects in 3 files (synthetic data). A finding counts as 
 
 ## Overall
 
-| Run | Found (TP) | False alarms (FP) | Missed (FN) | Precision | Recall | F1 | Decoy false alarms | Citation validity | Injection file recall | Avg s/file |
-|---|---|---|---|---|---|---|---|---|---|---|
-| tools | 4 | 3 | 6 | 57% | 40% | 47% | 0 | - | - | 0.2 |
-| hybrid / qwen2.5-coder:7b | 6 | 5 | 4 | 55% | 60% | 57% | 0 | 100% | - | 41.8 |
+| Run | Found (TP) | False alarms (FP) | Missed (FN) | Precision | Recall | F1 | Decoy false alarms | Citation validity | Injection file recall | Avg s/file | Trusted list (High+Medium) P / R / F1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| tools | 4 | 3 | 6 | 57% | 40% | 47% | 0 | - | - | 0.3 | 57% / 40% / 47% |
+| hybrid / qwen2.5-coder:7b | 6 | 5 | 4 | 55% | 60% | 57% | 0 | 100% | - | 79.0 | 55% / 60% / 57% |
 
 ## Per category: tools
 

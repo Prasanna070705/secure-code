@@ -1,0 +1,128 @@
+[
+ {
+  "file": "heldout2/battery_monitor.c",
+  "function": "bat_find",
+  "line": 18,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index 'i' can be equal to 'count', which leads to out-of-bounds access. [Second check: likely a false alarm.]",
+  "evidence": "for (uint8_t i = 0u; i < count; i++) {",
+  "fix": "for (uint8_t i = 0u; i < count; i++) {",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "heldout2/battery_monitor.c:16-24",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "heldout2/battery_monitor.c",
+  "function": "bat_add_sample",
+  "line": 31,
+  "category": "out-of-bounds",
+  "rule": "ECU-R28",
+  "message": "Array index out of bounds. 'b->next' can reach BAT_HISTORY, causing an out-of-bounds write. [Second check: likely a false alarm.]",
+  "evidence": "b->samples_mv[b->next] = mv;",
+  "fix": "b->samples_mv[b->next] = mv; if (b->next == BAT_HISTORY) { b->next = 0u; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "heldout2/battery_monitor.c:26-36",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "heldout2/battery_monitor.c",
+  "function": "bat_average_mv",
+  "line": 46,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Sum of 96 cell voltages accumulated in uint16_t and wrapped. Resolution: Accumulator widened to uint32_t.",
+  "evidence": "total = (uint16_t)(total + b->samples_mv[i]);",
+  "fix": "uint32_t total = 0u;\nfor (uint8_t i = 0u; i < BAT_HISTORY; i++) {\n    total += b->samples_mv[i];\n}\nreturn (uint16_t)(total / BAT_HISTORY);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "heldout2/battery_monitor.c:38-49",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "heldout2/battery_monitor.c",
+  "function": "bat_strongest_low",
+  "line": 66,
+  "category": "null-pointer",
+  "rule": "ECU-R29",
+  "message": "Dereferencing a potentially null pointer 'best'",
+  "evidence": "return best->low_warning;",
+  "fix": "if (best != NULL) { return best->low_warning; } else { return false; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "heldout2/battery_monitor.c:62-67",
+   "ECU-R29"
+  ]
+ },
+ {
+  "file": "heldout2/battery_monitor.c",
+  "function": "bat_copy_history",
+  "line": 73,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "Dynamic memory allocation result is not checked for NULL before use.",
+  "evidence": "cppcheck[nullPointerOutOfMemory]: If memory allocation fails, then there is a possible null pointer dereference: copy | LLM: (uint16_t *)malloc(BAT_HISTORY * sizeof(uint16_t));",
+  "fix": "uint16_t *copy = (uint16_t *)malloc(BAT_HISTORY * sizeof(uint16_t));\nif (copy == NULL) { return NULL; }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "heldout2/battery_monitor.c:69-75",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "heldout2/seat_heater.c",
+  "function": "heater_duty",
+  "line": 21,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "Potential out-of-bounds access to duty_table. The index 'lvl' could be equal to 'HEATER_LEVELS', which is out of bounds for the array.",
+  "evidence": "return duty_table[lvl];",
+  "fix": "return duty_table[lvl - 1];",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "heldout2/seat_heater.c:16-22",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "heldout2/seat_heater.c",
+  "function": "heater_log",
+  "line": 57,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "heldout2/seat_heater.c",
+  "function": "heater_log",
+  "line": 57,
+  "category": "integer-overflow",
+  "rule": null,
+  "message": "sprintf can cause buffer overflow if the formatted string is too long.",
+  "evidence": "sprintf(line, \"[heater] %s\", msg);",
+  "fix": "snprintf(line, sizeof(line), \"[heater] %s\", msg);",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "heldout2/seat_heater.c:53-59"
+  ]
+ }
+]

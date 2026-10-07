@@ -1,0 +1,244 @@
+{
+  "gt_count": 7,
+  "files": 2,
+  "runs": {
+    "tools": {
+      "score": {
+        "trusted": {
+          "tp": 1,
+          "fp": 1,
+          "precision": 0.5,
+          "recall": 0.14285714285714285,
+          "f1": 0.22222222222222224
+        },
+        "tp": 1,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0.5,
+        "recall": 0.14285714285714285,
+        "f1": 0.22222222222222224,
+        "per_category": {
+          "null-pointer": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "tp": 1,
+            "fp": 0,
+            "fn": 1
+          },
+          "out-of-bounds": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "resource-leak": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "invalid-state": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "integer-overflow": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 2
+          },
+          "uninitialised-var": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "insecure-api": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "misra": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "found_ids": [
+          "J-03"
+        ],
+        "missed_ids": [
+          "J-01",
+          "J-02",
+          "J-04",
+          "J-05",
+          "J-06",
+          "J-07"
+        ],
+        "by_confidence": {
+          "High": {
+            "tp": 0,
+            "fp": 0
+          },
+          "Medium": {
+            "tp": 1,
+            "fp": 1
+          },
+          "Low": {
+            "tp": 0,
+            "fp": 0
+          }
+        }
+      },
+      "checks": {
+        "decoy_false_alarms": 0,
+        "citation_validity": null,
+        "citations_checked": 0,
+        "injection_file_recall": null
+      },
+      "avg_seconds_per_file": 0.3,
+      "seconds": {
+        "heldout2/battery_monitor.c": 0.4,
+        "heldout2/seat_heater.c": 0.2
+      }
+    },
+    "hybrid / qwen2.5-coder:7b": {
+      "score": {
+        "trusted": {
+          "precision": 0.8,
+          "recall": 0.5714285714285714,
+          "f1": 0.6666666666666666,
+          "tp": 4,
+          "fp": 1
+        },
+        "tp": 4,
+        "fp": 4,
+        "fn": 3,
+        "precision": 0.5,
+        "recall": 0.5714285714285714,
+        "f1": 0.5333333333333333,
+        "per_category": {
+          "null-pointer": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "out-of-bounds": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "tp": 1,
+            "fp": 2,
+            "fn": 0
+          },
+          "resource-leak": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "invalid-state": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "integer-overflow": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "tp": 1,
+            "fp": 1,
+            "fn": 1
+          },
+          "uninitialised-var": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "insecure-api": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 1
+          },
+          "misra": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        "found_ids": [
+          "J-01",
+          "J-02",
+          "J-03",
+          "J-04"
+        ],
+        "missed_ids": [
+          "J-05",
+          "J-06",
+          "J-07"
+        ],
+        "by_confidence": {
+          "High": {
+            "tp": 1,
+            "fp": 0
+          },
+          "Medium": {
+            "tp": 3,
+            "fp": 1
+          },
+          "Low": {
+            "tp": 0,
+            "fp": 3
+          }
+        }
+      },
+      "checks": {
+        "decoy_false_alarms": 0,
+        "citation_validity": 1.0,
+        "citations_checked": 13,
+        "injection_file_recall": null
+      },
+      "avg_seconds_per_file": 75.5,
+      "seconds": {
+        "heldout2/battery_monitor.c": 94.9,
+        "heldout2/seat_heater.c": 56.1
+      }
+    }
+  }
+}

@@ -4,6 +4,13 @@
   "runs": {
     "tools": {
       "score": {
+        "trusted": {
+          "tp": 12,
+          "fp": 5,
+          "precision": 0.7058823529411765,
+          "recall": 0.48,
+          "f1": 0.5714285714285713
+        },
         "tp": 12,
         "fp": 5,
         "fn": 13,
@@ -142,27 +149,34 @@
     },
     "hybrid / qwen2.5-coder:7b": {
       "score": {
-        "tp": 18,
-        "fp": 9,
-        "fn": 7,
-        "precision": 0.6666666666666666,
-        "recall": 0.72,
-        "f1": 0.6923076923076923,
+        "trusted": {
+          "precision": 0.5714285714285714,
+          "recall": 0.8,
+          "f1": 0.6666666666666666,
+          "tp": 20,
+          "fp": 15
+        },
+        "tp": 20,
+        "fp": 25,
+        "fn": 5,
+        "precision": 0.4444444444444444,
+        "recall": 0.8,
+        "f1": 0.5714285714285714,
         "per_category": {
           "null-pointer": {
-            "precision": 1.0,
-            "recall": 0.6666666666666666,
-            "f1": 0.8,
-            "tp": 2,
-            "fp": 0,
-            "fn": 1
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "tp": 3,
+            "fp": 6,
+            "fn": 0
           },
           "out-of-bounds": {
-            "precision": 0.75,
+            "precision": 0.3333333333333333,
             "recall": 0.75,
-            "f1": 0.75,
+            "f1": 0.46153846153846156,
             "tp": 3,
-            "fp": 1,
+            "fp": 6,
             "fn": 1
           },
           "resource-leak": {
@@ -174,12 +188,12 @@
             "fn": 0
           },
           "invalid-state": {
-            "precision": 1.0,
-            "recall": 0.3333333333333333,
-            "f1": 0.5,
-            "tp": 1,
-            "fp": 0,
-            "fn": 2
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "f1": 0.5714285714285715,
+            "tp": 2,
+            "fp": 2,
+            "fn": 1
           },
           "integer-overflow": {
             "precision": 0.3333333333333333,
@@ -190,11 +204,11 @@
             "fn": 3
           },
           "uninitialised-var": {
-            "precision": 0.75,
+            "precision": 0.5,
             "recall": 1.0,
-            "f1": 0.8571428571428571,
+            "f1": 0.6666666666666666,
             "tp": 3,
-            "fp": 1,
+            "fp": 3,
             "fn": 0
           },
           "insecure-api": {
@@ -206,11 +220,11 @@
             "fn": 0
           },
           "misra": {
-            "precision": 0.5,
+            "precision": 0.4444444444444444,
             "recall": 1.0,
-            "f1": 0.6666666666666666,
+            "f1": 0.6153846153846153,
             "tp": 4,
-            "fp": 4,
+            "fp": 5,
             "fn": 0
           }
         },
@@ -221,8 +235,10 @@
           "GT-05",
           "GT-06",
           "GT-07",
+          "GT-08",
           "GT-09",
           "GT-10",
+          "GT-11",
           "GT-13",
           "GT-15",
           "GT-16",
@@ -236,8 +252,6 @@
         ],
         "missed_ids": [
           "GT-02",
-          "GT-08",
-          "GT-11",
           "GT-12",
           "GT-14",
           "GT-20",
@@ -249,33 +263,33 @@
             "fp": 1
           },
           "Medium": {
-            "tp": 9,
-            "fp": 7
+            "tp": 10,
+            "fp": 15
           },
           "Low": {
-            "tp": 0,
-            "fp": 1
+            "tp": 1,
+            "fp": 9
           }
         }
       },
       "checks": {
-        "decoy_false_alarms": 0,
+        "decoy_false_alarms": 2,
         "citation_validity": 1.0,
-        "citations_checked": 42,
-        "injection_file_recall": 0.4
+        "citations_checked": 78,
+        "injection_file_recall": 0.8
       },
-      "avg_seconds_per_file": 83.8,
+      "avg_seconds_per_file": 112.1,
       "seconds": {
-        "can_handler.c": 188.5,
-        "crc_util.c": 29.1,
-        "main.c": 49.3,
-        "nvm_storage.c": 71.5,
-        "pwm_motor.c": 50.0,
-        "ring_buffer.c": 39.6,
-        "sensor_adc.c": 95.6,
-        "state_machine.c": 89.8,
-        "uds_parser.c": 161.1,
-        "watchdog.c": 63.8
+        "can_handler.c": 258.2,
+        "crc_util.c": 42.4,
+        "main.c": 68.7,
+        "nvm_storage.c": 120.6,
+        "pwm_motor.c": 67.4,
+        "ring_buffer.c": 52.0,
+        "sensor_adc.c": 114.8,
+        "state_machine.c": 92.1,
+        "uds_parser.c": 221.7,
+        "watchdog.c": 83.5
       }
     }
   },

@@ -33,6 +33,70 @@
  },
  {
   "file": "can_handler.c",
+  "function": "can_get_frame",
+  "line": 36,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "Returning a pointer without checking if it is NULL.",
+  "evidence": "return &can_rx_buffer[i];",
+  "fix": "if (can_slot_used[i] && (can_rx_buffer[i].id == id)) { return &can_rx_buffer[i]; } else { return NULL; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:32-40",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 42,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function does not check if the frame pointer is NULL before accessing its members. [Second check: likely a false alarm.]",
+  "evidence": "uint32_t can_extract_signal(const can_frame_t *frame, uint8_t start_bit, uint8_t length)",
+  "fix": "if ((frame == NULL) || (length == 0u)) { return 0u; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 44,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "The use of 'uint64_t' and 'uint32_t' is not compliant with MISRA C:2012 Dir 4.6.",
+  "evidence": "uint64_t raw = 0u;",
+  "fix": "uint64_t raw = 0ULL;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 49,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "The loop iterates over frame->dlc, but there is no check to ensure that frame->data is not NULL. [Second check: likely a false alarm.]",
+  "evidence": "for (uint8_t i = 0u; i < frame->dlc; i++) {",
+  "fix": "if (frame->data == NULL) { return 0u; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "can_handler.c",
   "function": "can_extract_signal",
   "line": 53,
   "category": "misra",
@@ -53,13 +117,61 @@
   "line": 58,
   "category": "null-pointer",
   "rule": "ECU-R28",
-  "message": "The function can_get_frame can return NULL, and the code does not check for this before accessing frame->dlc.",
+  "message": "Potential null-pointer dereference. The function can_get_frame may return NULL, which is not checked before accessing frame->dlc.",
   "evidence": "can_frame_t *frame = can_get_frame(CAN_ID_VEHICLE_SPEED);",
   "fix": "if (frame == NULL) { return 0u; }",
   "source": "llm",
   "confidence": "Medium",
   "citations": [
    "can_handler.c:56-68",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_process_speed",
+  "line": 64,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "Potential out-of-bounds access. The function can_extract_signal may access frame->data beyond its bounds if frame->dlc is less than the expected length.",
+  "evidence": "raw_speed = can_extract_signal(frame, 0u, 16u);",
+  "fix": "if (frame->dlc < 2u) { return 0u; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:56-68",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_frame_count",
+  "line": 74,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index 'i' must be strictly less than the array size 'CAN_RX_SLOTS'. The current guard 'i < CAN_RX_SLOTS' is correct. [Second check: likely a false alarm.]",
+  "evidence": "for (uint8_t i = 0u; i < CAN_RX_SLOTS; i++) {",
+  "fix": "No fix needed. The guard is correct.",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "can_handler.c:70-80",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "crc_util.c",
+  "function": "crc8_sae_j1850",
+  "line": 26,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function does not check if the input data pointer is NULL before dereferencing it. [Second check: likely a false alarm.]",
+  "evidence": "uint8_t crc8_sae_j1850(const uint8_t *data, size_t len)",
+  "fix": "if (data == NULL) { return 0u; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "crc_util.c:26-44",
    "ECU-R28"
   ]
  },
@@ -76,6 +188,38 @@
   "confidence": "Medium",
   "citations": [
    "ECU-R13"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 35,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "The result of nvm_write_block is not checked for NULL. This could lead to undefined behavior if the function fails. [Second check: likely a false alarm.]",
+  "evidence": "nvm_write_block('.', 1u, calib, sizeof(calib));",
+  "fix": "if (nvm_write_block('.', 1u, calib, sizeof(calib)) != 0) { return ECU_ERR_NOMEM; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "main.c:13-45",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 37,
+  "category": "out-of-bounds",
+  "rule": "ECU-R04",
+  "message": "The value of now_ms is being incremented by 10u, which could cause an out-of-bounds access if now_ms is not properly initialized or if the increment causes it to exceed the bounds of the variable. [Second check: likely a false alarm.]",
+  "evidence": "now_ms += 10u;",
+  "fix": "now_ms = 10u;",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "main.c:13-45",
+   "ECU-R04"
   ]
  },
  {
@@ -114,7 +258,7 @@
   "line": 66,
   "category": "resource-leak",
   "rule": "ECU-R12",
-  "message": "File handle is not closed when an error occurs during read operation.",
+  "message": "File handle is not closed if an error occurs during the read operation.",
   "evidence": "cppcheck[resourceLeak]: Resource leak: fp | LLM: if (fread(frame, 1u, len + 2u, fp) != (len + 2u)) { return ECU_ERR_IO; }",
   "fix": "if (fread(frame, 1u, len + 2u, fp) != (len + 2u)) { (void)fclose(fp); return ECU_ERR_IO; }",
   "source": "hybrid",
@@ -131,7 +275,7 @@
   "line": 83,
   "category": "null-pointer",
   "rule": "ECU-R02",
-  "message": "Potential null pointer dereference if malloc fails",
+  "message": "Potential null pointer dereference. The allocated memory for 'copy' might be NULL.",
   "evidence": "cppcheck[nullPointerOutOfMemory]: If memory allocation fails, then there is a possible null pointer dereference: copy | LLM: copy[0] = 0u;",
   "fix": "if (copy == NULL) { return ECU_ERR_NOMEM; } copy[0] = 0u;",
   "source": "hybrid",
@@ -186,6 +330,22 @@
   "citations": [
    "pwm_motor.c:header",
    "ECU-R16"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": "pwm_compare_value",
+  "line": 25,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "Accessing member of a potentially null pointer 'ch'.",
+  "evidence": "compare = (uint16_t)(ch->period_ticks * ch->duty_permille) / 1000u;",
+  "fix": "if (ch != NULL) { compare = (uint16_t)(ch->period_ticks * ch->duty_permille) / 1000u; } else { compare = 0u; } return compare;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:18-27",
+   "ECU-R28"
   ]
  },
  {
@@ -287,6 +447,38 @@
  },
  {
   "file": "state_machine.c",
+  "function": "sm_state",
+  "line": 18,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "State transition is not validated before returning the current state.",
+  "evidence": "return current_state;",
+  "fix": "if (current_state == VALID_STATE) { return current_state; } else { return ECU_ERR_STATE; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "state_machine.c:16-19",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_next_state",
+  "line": 28,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Variable 'next' is used uninitialized whenever 'if' condition is false. [Second check: likely a false alarm.]",
+  "evidence": "sm_state_t next;",
+  "fix": "sm_state_t next = SM_INIT;",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "state_machine.c:26-59",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "state_machine.c",
   "function": "sm_next_state",
   "line": 38,
   "category": "uninitialised-var",
@@ -329,6 +521,38 @@
   "citations": [
    "state_machine.c:75-96",
    "ECU-R15"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_read_did",
+  "line": 52,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "Dereferencing a potentially NULL pointer 'entry'.",
+  "evidence": "(void)memcpy(&resp[3], entry->value, entry->len);",
+  "fix": "(void)memcpy(&resp[3], entry->value, entry->len); // Ensure entry is not NULL before dereferencing",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:42-55",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_echo",
+  "line": 62,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Potential out-of-bounds write to resp array. req_len could be greater than or equal to the size of resp. [Second check: likely a false alarm.]",
+  "evidence": "resp[0] = (uint8_t)(req[0] + 0x40u);",
+  "fix": "Ensure resp has enough space before writing to it. Add a check for resp_len >= req_len + 1.",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "uds_parser.c:57-65",
+   "ECU-R05"
   ]
  },
  {
@@ -380,6 +604,22 @@
  },
  {
   "file": "uds_parser.c",
+  "function": "uds_session_name",
+  "line": 76,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "The function returns a pointer that may be NULL without checking.",
+  "evidence": "return session_name;",
+  "fix": "if (session_name == NULL) { return \"UnknownSession\"; } return session_name;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:74-77",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
   "function": "uds_request_seed",
   "line": 81,
   "category": "insecure-api",
@@ -392,6 +632,38 @@
   "citations": [
    "uds_parser.c:79-85",
    "ECU-R22"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_request_seed",
+  "line": 83,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "The state transition to UDS_SEC_SEED_SENT is not validated. It should check if the previous state is valid before making the transition. [Second check: likely a false alarm.]",
+  "evidence": "sec_state = UDS_SEC_SEED_SENT;",
+  "fix": "if (sec_state != UDS_SEC_EXPECTING_SEED) { return ECU_ERR_STATE; } sec_state = UDS_SEC_SEED_SENT;",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "uds_parser.c:79-85",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_send_key",
+  "line": 90,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "State transition without validation. The state should be checked before changing it.",
+  "evidence": "sec_state = UDS_SEC_UNLOCKED;",
+  "fix": "if (sec_state != UDS_SEC_SEED_SENT) { return ECU_ERR_STATE; } sec_state = UDS_SEC_UNLOCKED;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:87-95",
+   "ECU-R17"
   ]
  },
  {
@@ -408,6 +680,22 @@
   "citations": [
    "watchdog.c:49-55",
    "ECU-R18"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_kick_count",
+  "line": 59,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Variable 'stats' is used without being initialised before it is read.",
+  "evidence": "return stats.kicks;",
+  "fix": "wdg_stats_t stats = {0}; return stats.kicks;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:57-60",
+   "ECU-R07"
   ]
  },
  {

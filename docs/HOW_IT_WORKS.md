@@ -77,7 +77,10 @@ false alarms on correct code) and was twice as fast (62 s vs 121 s per file). A 
 **Did you improve accuracy, and how do you know it isn't overfitting?** Yes: line snapping, a verification
 pass and an extra tool check raised F1 from 58% to 69% on the main set. To check this was not just tuning to our
 own answer key, we wrote a held-out set of 10 new bugs *before* making the changes; there F1 rose from 48% to
-57%. The cost: the verifier is strict and dropped 2 real bugs, and reviews take about 35% longer.
+57%. In a second round (checked on another fresh held-out set) the AI was also shown the functions the code
+calls, and doubtful findings are now marked Low confidence instead of deleted, so nothing is hidden from the
+reviewer. The cost: reviews take roughly 1.5-2 minutes per file, so use "Tools only" or a pre-run review
+when time is short in the demo.
 
 **What is RAG?** Before asking the AI, we search our index for the most relevant code and rules and include
 them in the question, so the AI answers from evidence instead of memory.

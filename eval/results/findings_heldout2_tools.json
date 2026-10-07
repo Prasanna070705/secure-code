@@ -1,0 +1,32 @@
+[
+ {
+  "file": "heldout2/battery_monitor.c",
+  "function": "bat_copy_history",
+  "line": 73,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "If memory allocation fails, then there is a possible null pointer dereference: copy",
+  "evidence": "cppcheck[nullPointerOutOfMemory]: If memory allocation fails, then there is a possible null pointer dereference: copy",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "heldout2/seat_heater.c",
+  "function": "heater_log",
+  "line": 57,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ }
+]
