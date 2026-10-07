@@ -1,0 +1,18 @@
+[
+ {"question": "How is the vehicle speed decoded from the CAN frame?", "expected_file": "can_handler.c", "expected_function": "can_process_speed"},
+ {"question": "Where are received CAN frames stored into slots?", "expected_file": "can_handler.c", "expected_function": "can_store_frame"},
+ {"question": "How is a signal extracted from the CAN data bytes using start bit and length?", "expected_file": "can_handler.c", "expected_function": "can_extract_signal"},
+ {"question": "How is the moving average of ADC samples computed?", "expected_file": "sensor_adc.c", "expected_function": "adc_filtered_value"},
+ {"question": "How are raw ADC counts converted to millivolts?", "expected_file": "sensor_adc.c", "expected_function": "adc_raw_to_millivolts"},
+ {"question": "How does the ECU answer a ReadDataByIdentifier request?", "expected_file": "uds_parser.c", "expected_function": "uds_read_did"},
+ {"question": "How is the security access key checked against the seed?", "expected_file": "uds_parser.c", "expected_function": "uds_send_key"},
+ {"question": "How is the security access seed generated?", "expected_file": "uds_parser.c", "expected_function": "uds_request_seed"},
+ {"question": "Which state does the ECU go to when a fault is detected and how is it cleared?", "expected_file": "state_machine.c", "expected_function": "sm_next_state"},
+ {"question": "What LED pattern is shown for each operating state?", "expected_file": "state_machine.c", "expected_function": "sm_led_pattern"},
+ {"question": "How is a block written to non-volatile memory with a CRC?", "expected_file": "nvm_storage.c", "expected_function": "nvm_write_block"},
+ {"question": "How is the CRC verified when an NVM block is read back?", "expected_file": "nvm_storage.c", "expected_function": "nvm_read_block"},
+ {"question": "How is the PWM compare value calculated from the duty cycle?", "expected_file": "pwm_motor.c", "expected_function": "pwm_compare_value"},
+ {"question": "When is the hardware watchdog kicked?", "expected_file": "watchdog.c", "expected_function": "wdg_service"},
+ {"question": "How does the ring buffer add a byte and wrap the head index?", "expected_file": "ring_buffer.c", "expected_function": "rb_put"},
+ {"question": "How is the CRC-16 CCITT checksum calculated?", "expected_file": "crc_util.c", "expected_function": "crc16_ccitt"}
+]
