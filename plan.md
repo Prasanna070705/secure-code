@@ -12,22 +12,24 @@
 
 ## Progress
 
+Legend: ✅ done · ◐ in progress · ☐ not started. Detailed log: `.superpowers/sdd/plan/progress.md`.
+
 | # | Task | Status |
 |---|---|---|
-| 1 | Environment + config | ☐ |
-| 2 | Synthetic ECU codebase + ground truth | ☐ |
-| 3 | Knowledge base (guidelines, history, logs) | ☐ |
-| 4 | SQLite store + auth/authz | ☐ |
-| 5 | Ingestion + chunking + index | ☐ |
-| 6 | Retrieval + code Q&A | ☐ |
-| 7 | Static analyzers + log parser | ☐ |
-| 8 | LLM prompting + output validation | ☐ |
-| 9 | Review engine (merge, confidence, summaries) | ☐ |
-| 10 | Fix validator | ☐ |
-| 11 | FastAPI service | ☐ |
-| 12 | Streamlit UI | ☐ |
-| 13 | Evaluation | ☐ |
-| 14 | Docs, report, declarations, demo | ☐ |
+| 1 | Environment + config | ✅ |
+| 2 | Synthetic ECU codebase + ground truth | ✅ |
+| 3 | Knowledge base (guidelines, history, logs) | ✅ |
+| 4 | SQLite store + auth/authz | ✅ |
+| 5 | Ingestion + chunking + index | ✅ |
+| 6 | Retrieval + code Q&A | ✅ |
+| 7 | Static analyzers + log parser | ✅ |
+| 8 | LLM prompting + output validation | ✅ |
+| 9 | Review engine (merge, confidence, summaries) | ✅ |
+| 10 | Fix validator | ✅ |
+| 11 | FastAPI service | ✅ |
+| 12 | Streamlit UI | ✅ |
+| 13 | Evaluation | ◐ harness done, tools baseline run; AI runs need model download |
+| 14 | Docs, report, declarations, demo | ◐ README, explainer, declarations, report draft, video script done; results + PDF pending |
 
 ## Global Constraints
 
