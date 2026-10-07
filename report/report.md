@@ -69,8 +69,8 @@ Retrieval applies per-kind quotas so rules do not crowd out code, and drops anyt
 **before** ranking.
 
 **Hybrid search experiment.** Following standard RAG practice, keyword (identifier) matching fused with the
-embedding ranking by reciprocal-rank fusion was implemented and measured on the 20 retrieval questions. Over all
-words it lowered MRR from 0.75 to 0.63; over code identifiers only it was identical to embeddings alone (MRR 0.74,
+embedding ranking by reciprocal-rank fusion was implemented and measured. Matching all words (16 plain-English
+questions) lowered MRR from 0.75 to 0.63; matching code identifiers only (20 questions incl. 4 identifier-style) was identical to embeddings alone (MRR 0.74,
 19/20). With no measurable gain it was removed, keeping the simpler dense retrieval.
 
 **Agent-like review flow.** For each function: run tools → retrieve the 3 most relevant rules and 1 similar past
