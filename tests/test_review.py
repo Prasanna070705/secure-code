@@ -100,7 +100,7 @@ def test_tool_findings_in_subfolder_use_full_path(monkeypatch):
     assert x["file"] == "heldout/door_lock.c" and x["function"] == "lock_request_unlock"
 
 
-def test_verify_pass_drops_rejected_llm_findings(monkeypatch):
+def test_verify_pass_downgrades_rejected_llm_findings(monkeypatch):
     monkeypatch.setattr(review, "run_tools", lambda paths: [{**f(24, cat="out-of-bounds", source="tool", rule="ECU-R05"),
                                                             "file": "can_handler.c"}])
     monkeypatch.setattr(review, "_search", lambda kind, q, n: [])
@@ -119,8 +119,10 @@ def test_verify_pass_drops_rejected_llm_findings(monkeypatch):
             items.append({"line": 42, "category": "misra", "rule": "ECU-R06", "message": "drop", "evidence": "e", "fix": "y"})
         return json.dumps({"findings": items})
     monkeypatch.setattr(review, "chat", fake_chat)
-    out = {(x["line"], x["category"]) for x in review.review_file("can_handler.c", LEAD)}
-    assert (24, "out-of-bounds") in out and (36, "null-pointer") in out and (42, "misra") not in out
+    out = {(x["line"], x["category"]): x for x in review.review_file("can_handler.c", LEAD)}
+    assert out[(36, "null-pointer")]["confidence"] == "Medium"
+    dropped = out[(42, "misra")]  # rejected by the second check: kept for the human, but downgraded
+    assert dropped["confidence"] == "Low" and "likely a false alarm" in dropped["message"]
     assert len(calls) == 2  # hybrid finding (tool-confirmed) is not re-verified
 
 
@@ -128,3 +130,27 @@ def test_unparseable_verdict_keeps_finding(monkeypatch):
     monkeypatch.setattr(review, "chat", lambda *a, **k: "not json")
     chunk = {"id": "c", "kind": "code", "text": "1: x", "path": "a.c", "function": "f", "start_line": 1, "end_line": 1}
     assert review.verify(f(1), chunk, "m") is True
+
+
+def test_review_prompt_includes_called_functions(monkeypatch):
+    monkeypatch.setattr(review, "run_tools", lambda paths: [])
+    monkeypatch.setattr(review, "_search", lambda kind, q, n: [])
+    prompts = {}
+
+    def fake_chat(system, user, json_mode=False, model=None):
+        if "function can_process_speed" in user:
+            prompts["speed"] = user
+        return '{"findings": []}' if system != review.VERIFY_SYSTEM else '{"real": true}'
+    monkeypatch.setattr(review, "chat", fake_chat)
+    review.review_file("can_handler.c", LEAD, mode="llm")
+    p = prompts["speed"]
+    assert "Functions called by this code" in p and "return NULL;" in p   # can_get_frame's body is visible
+
+
+def test_verifier_sees_rule_and_called_functions(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(review, "chat", lambda s, u, **k: seen.setdefault("u", u) and '{"real": true}')
+    chunk = {"id": "c", "kind": "code", "text": "1: x", "path": "a.c", "function": "f", "start_line": 1, "end_line": 1}
+    callee = {**chunk, "id": "d", "function": "g", "text": "5: return NULL;"}
+    review.verify(f(1), chunk, "m", rule_text="## ECU-R01: Check pointers", callees=[callee])
+    assert "ECU-R01: Check pointers" in seen["u"] and "return NULL;" in seen["u"]

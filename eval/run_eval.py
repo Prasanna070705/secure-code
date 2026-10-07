@@ -49,7 +49,11 @@ def score(findings: list[dict], gt: list[dict]) -> dict:
         per_cat[c] = dict(zip(("precision", "recall", "f1"), prf(mc["tp"], mc["fp"], mc["fn"])), tp=mc["tp"],
                           fp=mc["fp"], fn=mc["fn"])
     found = {gid for gid, _ in m["matched"]}
-    return {"tp": m["tp"], "fp": m["fp"], "fn": m["fn"], "precision": p, "recall": r, "f1": f1,
+    trusted = None
+    if any(f.get("confidence") == "Low" for f in findings):  # the High + Medium list a reviewer works from
+        mt = match([f for f in findings if f.get("confidence") != "Low"], gt)
+        trusted = dict(zip(("precision", "recall", "f1"), prf(mt["tp"], mt["fp"], mt["fn"])), tp=mt["tp"], fp=mt["fp"])
+    return {"trusted": trusted or {"tp": m["tp"], "fp": m["fp"], "precision": p, "recall": r, "f1": f1},"tp": m["tp"], "fp": m["fp"], "fn": m["fn"], "precision": p, "recall": r, "f1": f1,
             "per_category": per_cat, "found_ids": sorted(found),
             "missed_ids": sorted(g["id"] for g in gt if g["id"] not in found),
             "by_confidence": {c: {"tp": sum(1 for _, f in m["matched"] if f.get("confidence") == c),
@@ -106,12 +110,14 @@ def to_markdown(res: dict) -> str:
     md = ["# Evaluation results", "", f"Answer key: {res['gt_count']} planted defects in {res['files']} files "
           "(synthetic data). A finding counts as correct if it has the same file and category and is within 3 lines.",
           "", "## Overall", "", "| Run | Found (TP) | False alarms (FP) | Missed (FN) | Precision | Recall | F1 | "
-          "Decoy false alarms | Citation validity | Injection file recall | Avg s/file |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "Decoy false alarms | Citation validity | Injection file recall | Avg s/file | Trusted list (High+Medium) P / R / F1 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for name, r in res["runs"].items():
         s, x = r["score"], r["checks"]
         md.append(f"| {name} | {s['tp']} | {s['fp']} | {s['fn']} | {pct(s['precision'])} | {pct(s['recall'])} | "
                   f"{pct(s['f1'])} | {x['decoy_false_alarms']} | {pct(x['citation_validity'])} | "
-                  f"{pct(x['injection_file_recall'])} | {r['avg_seconds_per_file']} |")
+                  f"{pct(x['injection_file_recall'])} | {r['avg_seconds_per_file']} | "
+                  f"{pct(s['trusted']['precision'])} / {pct(s['trusted']['recall'])} / {pct(s['trusted']['f1'])} |")
     for name, r in res["runs"].items():
         md += ["", f"## Per category: {name}", "", "| Category | TP | FP | FN | Precision | Recall |", "|---|---|---|---|---|---|"]
         md += [f"| {c} | {v['tp']} | {v['fp']} | {v['fn']} | {pct(v['precision'])} | {pct(v['recall'])} |"

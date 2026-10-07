@@ -42,3 +42,11 @@ def test_citation_validity_counts_reviewed_file_chunks():
     fs = [{"file": "heldout/door_lock.c", "function": "lock_get_state", "line": 21, "category": "misra",
            "message": "", "source": "llm", "citations": ["heldout/door_lock.c:20-23", "ECU-R13"]}]
     assert extra_checks(fs, [])["citation_validity"] == 1.0
+
+
+def test_trusted_score_excludes_low_confidence():
+    from eval.run_eval import score
+    gt = [{"id": "G1", "file": "a.c", "line": 10, "category": "misra"}]
+    fs = [{"file": "a.c", "line": 10, "category": "misra", "confidence": "High"},
+          {"file": "a.c", "line": 50, "category": "misra", "confidence": "Low"}]
+    assert score(fs, gt)["trusted"]["fp"] == 0 and score(fs, gt)["fp"] == 1

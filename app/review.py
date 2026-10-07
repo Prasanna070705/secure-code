@@ -8,7 +8,7 @@ from app.config import LLM_MODEL, SRC_DIR
 from app.db import is_allowed
 from app.config import DATA_DIR
 from app.ingest import chunk_c_file, chunk_guidelines
-from app.llm import build_review_prompt, chat, parse_findings, wrap_untrusted
+from app.llm import build_review_prompt, callee_block, chat, parse_findings, wrap_untrusted
 from app.rag import _search
 from app.schema import Chunk, Finding
 
@@ -67,10 +67,25 @@ def _function_at(chunks: list[Chunk], line: int) -> str | None:
     return next((c["function"] for c in chunks if c["function"] and c["start_line"] <= line <= c["end_line"]), None)
 
 
-def verify(f: Finding, chunk: Chunk, model: str) -> bool:
-    """Second opinion on an AI-only finding. Keeps the finding if the verdict cannot be read."""
-    prompt = (f"Reported defect at line {f['line']} ({f['category']}): {f['message']}\nEvidence: {f['evidence']}\n\n"
-              f"Function {chunk['function'] or '(file scope)'}:\n{wrap_untrusted(chunk['text'])}")
+RULES_TEXT = {c["id"]: c["text"] for c in chunk_guidelines((DATA_DIR / "guidelines" / "coding_guideline.md").read_text())}
+MAX_CALLEES = 3
+
+
+def callees_of(chunk: Chunk, chunks: list[Chunk]) -> list[Chunk]:
+    """Functions in the same file that this chunk calls (at most MAX_CALLEES)."""
+    called = set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", chunk["text"])) - {chunk["function"]}
+    return [c for c in chunks if c["function"] in called][:MAX_CALLEES]
+
+
+def verify(f: Finding, chunk: Chunk, model: str, rule_text: str = "", callees: list[Chunk] = ()) -> bool:
+    """Second opinion on an AI-only finding, given the same rule and called functions the reviewer saw.
+    Returns True (keep as is) when the verdict cannot be read."""
+    parts = [f"Reported defect at line {f['line']} ({f['category']}): {f['message']}\nEvidence: {f['evidence']}"]
+    if rule_text:
+        parts.append(f"Internal guideline rule cited:\n{rule_text}")
+    parts += callee_block(list(callees))
+    parts.append(f"Function {chunk['function'] or '(file scope)'}:\n{wrap_untrusted(chunk['text'])}")
+    prompt = "\n\n".join(parts)
     try:
         verdict = json.loads(chat(VERIFY_SYSTEM, prompt, json_mode=True, model=model))
     except ValueError:
@@ -95,16 +110,22 @@ def review_file(rel: str, user: dict, mode: str = "hybrid", model: str = LLM_MOD
             rules = [r for r, _ in _search("rules", c["text"][:1500], 3)]
             hist = [h for h, _ in _search("history", c["text"][:1500], 1)]
             hints = [t for t in tool if t["file"] == rel and c["function"] and c["start_line"] <= t["line"] <= c["end_line"]]
-            system, prompt = build_review_prompt(c, rules, hist, hints)
+            system, prompt = build_review_prompt(c, rules, hist, hints, callees_of(c, chunks))
             llm += parse_findings(chat(system, prompt, json_mode=True, model=model), c, known_rules=RULE_IDS)
     out = merge(tool, llm)
+    rejected = set()
     if verify_ai_only:
         by_id = {c["id"]: c for c in chunks}
-        out = [f for f in out if f["source"] != "llm" or verify(f, by_id[f["citations"][0]], model)]
-    for f in out:
+        for i, f in enumerate(out):
+            c = by_id[f["citations"][0]] if f["source"] == "llm" else None
+            if c and not verify(f, c, model, RULES_TEXT.get(f["rule"] or "", ""), callees_of(c, chunks)):
+                rejected.add(i)  # kept for the human reviewer, but no longer in the trusted list
+    for i, f in enumerate(out):
         if f["file"] == rel:
             f["function"] = f["function"] or _function_at(chunks, f["line"])
-        f["confidence"] = assign_confidence(f)
+        f["confidence"] = "Low" if i in rejected else assign_confidence(f)
+        if i in rejected:
+            f["message"] = f"{f['message']} [Second check: likely a false alarm.]"
     return sorted(out, key=lambda f: f["line"])
 
 

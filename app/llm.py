@@ -64,13 +64,22 @@ def wrap_untrusted(text: str) -> str:
     return f"{OPEN}\n{DELIM.sub(r'&lt;\1&gt;', text)}\n{CLOSE}"
 
 
+def callee_block(callees: list[Chunk]) -> list[str]:
+    """Code of functions the reviewed code calls, so the model knows e.g. that a lookup can return NULL."""
+    if not callees:
+        return []
+    return ["## Functions called by this code (reference only; report problems only in the code under review)",
+            *(wrap_untrusted("\n".join(c["text"].splitlines()[:40])) for c in callees)]
+
+
 def build_review_prompt(chunk: Chunk, rules: list[Chunk], history: list[Chunk],
-                        tool_hits: list[Finding]) -> tuple[str, str]:
+                        tool_hits: list[Finding], callees: list[Chunk] = ()) -> tuple[str, str]:
     parts = ["## Internal guideline rules", *(r["text"] for r in rules)]
     if history:
         parts += ["## Previously approved findings (examples)", *(h["text"] for h in history)]
     if tool_hits:
         parts += ["## Static-analysis hints", *(f"line {f['line']}: [{f['category']}] {f['evidence']}" for f in tool_hits)]
+    parts += callee_block(list(callees))
     parts += [f"## Code under review: file {chunk['path']}, function {chunk['function'] or '(file scope)'}, "
               f"lines {chunk['start_line']}-{chunk['end_line']}", wrap_untrusted(chunk["text"])]
     return REVIEW_SYSTEM, "\n\n".join(parts)
