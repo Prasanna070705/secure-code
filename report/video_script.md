@@ -3,6 +3,8 @@
 Record the screen with QuickTime (File → New Screen Recording). Before recording: Wi-Fi **off**, Ollama running,
 `make api` and `make ui` running, a fresh database (`rm assistant.sqlite` before starting the API) so the
 findings list starts empty. Keep the browser at 100% zoom.
+A hybrid review takes about 1.5-2 minutes per file: in the recording, cut or speed up the wait, or in the
+live demo start the uds_parser.c review first and talk through the Glossary while it runs.
 
 | Time | Show on screen | Say |
 |---|---|---|
