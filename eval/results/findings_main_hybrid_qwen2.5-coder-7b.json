@@ -1,0 +1,429 @@
+[
+ {
+  "file": "can_handler.c",
+  "function": "can_store_frame",
+  "line": 27,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index 'slot' is out of bounds. The array 'can_rx_buffer' has a maximum index of 7, but 'slot' can be 8.",
+  "evidence": "cppcheck[arrayIndexOutOfBoundsCond]: Either the condition 'slot>8u' is redundant or the array 'can_rx_buffer[8]' is accessed at index 8, which is out of bounds. | LLM: can_rx_buffer[slot] = *frame;",
+  "fix": "if (slot >= CAN_RX_SLOTS) { return ECU_ERR_RANGE; } can_rx_buffer[slot] = *frame;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "can_handler.c:19-30",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_store_frame",
+  "line": 28,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index 'slot' is out of bounds. The array 'can_slot_used' has a maximum index of 7, but 'slot' can be 8.",
+  "evidence": "cppcheck[arrayIndexOutOfBoundsCond]: Either the condition 'slot>8u' is redundant or the array 'can_slot_used[8]' is accessed at index 8, which is out of bounds. | LLM: can_slot_used[slot] = true;",
+  "fix": "if (slot >= CAN_RX_SLOTS) { return ECU_ERR_RANGE; } can_slot_used[slot] = true;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "can_handler.c:19-30",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 53,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "The use of 'uint64_t' and 'uint32_t' is not compliant with MISRA C:2012 Dir 4.6.",
+  "evidence": "return (uint32_t)(raw & ((1u << length) - 1u));",
+  "fix": "return (uint32_t)(raw & ((1ULL << length) - 1ULL));",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_process_speed",
+  "line": 58,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function can_get_frame can return NULL, and the code does not check for this before accessing frame->dlc.",
+  "evidence": "can_frame_t *frame = can_get_frame(CAN_ID_VEHICLE_SPEED);",
+  "fix": "if (frame == NULL) { return 0u; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:56-68",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 35,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 41,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_write_block",
+  "line": 38,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'frame'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'frame'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_read_block",
+  "line": 66,
+  "category": "resource-leak",
+  "rule": "ECU-R12",
+  "message": "File handle is not closed when an error occurs during read operation.",
+  "evidence": "cppcheck[resourceLeak]: Resource leak: fp | LLM: if (fread(frame, 1u, len + 2u, fp) != (len + 2u)) { return ECU_ERR_IO; }",
+  "fix": "if (fread(frame, 1u, len + 2u, fp) != (len + 2u)) { (void)fclose(fp); return ECU_ERR_IO; }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "nvm_storage.c:50-75",
+   "ECU-R12",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_backup_block",
+  "line": 83,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "Potential null pointer dereference if malloc fails",
+  "evidence": "cppcheck[nullPointerOutOfMemory]: If memory allocation fails, then there is a possible null pointer dereference: copy | LLM: copy[0] = 0u;",
+  "fix": "if (copy == NULL) { return ECU_ERR_NOMEM; } copy[0] = 0u;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "nvm_storage.c:77-91",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_block_label",
+  "line": 95,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_block_label",
+  "line": 95,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "strcpy, strcat, sprintf, gets and vsprintf shall not be used. Use bounded alternatives (snprintf, strncpy with explicit termination) with the destination size.",
+  "evidence": "sprintf(out, \"%s-block-%u\", owner, (unsigned)block_id);",
+  "fix": "(void)snprintf(out, sizeof(out), \"%s-block-%u\", owner, (unsigned)block_id);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:93-96",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": null,
+  "line": 6,
+  "category": "misra",
+  "rule": "ECU-R16",
+  "message": "Octal constants are not allowed. Use decimal or hexadecimal constants.",
+  "evidence": "#define PWM_DUTY_LIMIT 0750u",
+  "fix": "#define PWM_DUTY_LIMIT 750u",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:header",
+   "ECU-R16"
+  ]
+ },
+ {
+  "file": "ring_buffer.c",
+  "function": "rb_is_full",
+  "line": 49,
+  "category": "integer-overflow",
+  "rule": null,
+  "message": "Integer overflow risk: Comparing rb->count with RB_SIZE may lead to incorrect results if rb->count is close to the maximum value of an unsigned integer.",
+  "evidence": "return (rb != NULL) && (rb->count >= RB_SIZE);",
+  "fix": "return (rb != NULL) && (rb->count > RB_SIZE);",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "ring_buffer.c:47-50"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_filtered_value",
+  "line": 24,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Variable 'sum' is used before being initialised.",
+  "evidence": "cppcheck[legacyUninitvar]: Uninitialized variable: sum | LLM: uint32_t sum;",
+  "fix": "uint32_t sum = 0u;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "sensor_adc.c:19-27",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_window_sum",
+  "line": 34,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Accumulator 'acc' of type int16_t may overflow if the sum of 'ADC_FILTER_LEN' elements in 'adc_window' exceeds the maximum value of int16_t.",
+  "evidence": "acc = (int16_t)(acc + (int16_t)adc_window[i]);",
+  "fix": "Change the type of 'acc' to int32_t to prevent overflow.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:29-37",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_raw_to_millivolts",
+  "line": 42,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Multiplication of raw value by 5000u could result in an overflow if raw is greater than 12.",
+  "evidence": "(uint32_t)raw * 5000u",
+  "fix": "(uint32_t)raw * 5000u / 4096u",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:39-43",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_scale_for_sensor",
+  "line": 49,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "Use fixed-width integer types instead of plain int.",
+  "evidence": "cppcheck[misra-c2012-16.4]: MISRA C:2012 Rule 16.4 violation | LLM: switch (kind) {",
+  "fix": "switch (kind) {",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "sensor_adc.c:45-64",
+   "ECU-R06",
+   "ECU-R14"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_peak",
+  "line": 71,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "Array 'adc_window[16]' accessed at index 16, which is out of bounds.",
+  "evidence": "cppcheck[arrayIndexOutOfBounds]: Array 'adc_window[16]' accessed at index 16, which is out of bounds. | LLM: adc_window[i]",
+  "fix": "for (uint8_t i = 0u; i < ADC_FILTER_LEN; i++) {",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "sensor_adc.c:66-76",
+   "ECU-R03",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_next_state",
+  "line": 38,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "variable 'next' is used uninitialized whenever 'if' condition is false",
+  "evidence": "compiler[-Wsometimes-uninitialized]: variable 'next' is used uninitialized whenever 'if' condition is false",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_next_state",
+  "line": 58,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Undefined or garbage value returned to caller",
+  "evidence": "clang-analyzer[core.uninitialized.UndefReturn]: Undefined or garbage value returned to caller",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_led_pattern",
+  "line": 85,
+  "category": "misra",
+  "rule": "ECU-R15",
+  "message": "Missing break caused SM_STANDBY to fall into SM_RUNNING pattern.",
+  "evidence": "cppcheck[misra-c2012-16.3]: MISRA C:2012 Rule 16.3 violation | LLM: case SM_STANDBY:\n    pattern = 0x03u;\n    break;",
+  "fix": "case SM_STANDBY:\n    pattern = 0x03u;\n    break;\n    case SM_RUNNING:\n    pattern = 0x07u;\n    break;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "state_machine.c:75-96",
+   "ECU-R15"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_echo",
+  "line": 63,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Potential out-of-bounds write to resp array. req_len could be greater than or equal to the size of resp.",
+  "evidence": "(void)memcpy(&resp[1], &req[1], req_len);",
+  "fix": "Ensure resp has enough space before writing to it. Add a check for resp_len >= req_len + 1.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:57-65",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_set_session_name",
+  "line": 70,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_set_session_name",
+  "line": 70,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "strcpy of CAN-supplied string into 20-byte session_name buffer. Use snprintf to ensure buffer is not overflowed.",
+  "evidence": "clang-analyzer[security.insecureAPI.strcpy]: Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119 | LLM: strcpy(session_name, name);",
+  "fix": "(void)snprintf(session_name, sizeof(session_name), \"%s\", name);",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "uds_parser.c:67-72",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_request_seed",
+  "line": 81,
+  "category": "insecure-api",
+  "rule": "ECU-R22",
+  "message": "The seed is generated using a linear congruential generator, which is not cryptographically suitable for security.",
+  "evidence": "seed_counter = (seed_counter * 1103515245u) + 12345u;",
+  "fix": "seed = hsm_random32();",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:79-85",
+   "ECU-R22"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_service",
+  "line": 54,
+  "category": "invalid-state",
+  "rule": "ECU-R18",
+  "message": "The hardware watchdog may only be serviced when all supervised tasks are alive. Kicking the watchdog unconditionally hides hangs and defeats the safety mechanism.",
+  "evidence": "wdg_hw_kick();",
+  "fix": "if (wdg_all_tasks_healthy(now_ms)) { wdg_hw_kick(); }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:49-55",
+   "ECU-R18"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_get_stats",
+  "line": 68,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Variable 'snapshot.window_open' is used without being initialised.",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: snapshot.window_open | LLM: snapshot.kicks = stats.kicks;",
+  "fix": "snapshot = (wdg_stats_t){0}; snapshot.kicks = stats.kicks;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "watchdog.c:62-69",
+   "ECU-R07"
+  ]
+ }
+]

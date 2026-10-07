@@ -74,6 +74,11 @@ tools-only, AI-only and hybrid. See `eval/results/results.md`.
 the same tests, Qwen2.5-Coder found more planted bugs with fewer false alarms (hybrid F1 58% vs 40%, 2 vs 10
 false alarms on correct code) and was twice as fast (62 s vs 121 s per file). A model trained on code wins here.
 
+**Did you improve accuracy, and how do you know it isn't overfitting?** Yes: line snapping, a verification
+pass and an extra tool check raised F1 from 58% to 69% on the main set. To check this was not just tuning to our
+own answer key, we wrote a held-out set of 10 new bugs *before* making the changes; there F1 rose from 48% to
+57%. The cost: the verifier is strict and dropped 2 real bugs, and reviews take about 35% longer.
+
 **What is RAG?** Before asking the AI, we search our index for the most relevant code and rules and include
 them in the question, so the AI answers from evidence instead of memory.
 

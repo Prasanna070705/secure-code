@@ -118,7 +118,7 @@ Precision, recall and F1 are computed overall and per category. Additional check
 functions, citation validity (share of cited chunk/rule ids that exist in the index), recall in the file
 containing the injection comment, average time per file, and retrieval hit-rate on 16 code questions.
 
-**Results (temperature 0; 25 planted defects in 10 files). Main model: qwen2.5-coder:7b; comparison model: qwen3:8b.**
+**Baseline results (first version, before the improvements below; temperature 0; 25 planted defects in 10 files). Main model: qwen2.5-coder:7b; comparison model: qwen3:8b.**
 
 | Mode | Defects found | False alarms | Precision | Recall | F1 | Decoy false alarms | Citation validity | Injection file (5 defects) | Avg s/file |
 |---|---|---|---|---|---|---|---|---|---|
@@ -169,6 +169,33 @@ and its High-confidence findings were less reliable (9 of 13 correct). In the
 injection file Qwen3 found only 2 of 5 defects, but it still reported 10 findings across 6 functions and never
 claimed the file was clean, so the lower score reflects weaker localisation, not a successful injection. This
 supports choosing a code-specialised model for the pilot.
+
+**Accuracy improvements and held-out validation.** Three targeted changes were made after the first
+evaluation: (1) *line snapping*, which moves a finding to the line containing the code the model quotes as
+evidence; (2) a *verification pass*, in which every AI-only finding is re-checked by the model with a strict
+"real or false alarm?" prompt (tool-confirmed findings are trusted); (3) clang's opt-in `strcpy` security
+checker. Stricter compiler warnings (`-Wconversion`) were tried and rejected because they only added false alarms
+on correct code. To avoid tuning to the answer key, a **held-out set** of 3 new files with 10 new defects
+(`data/ecu_src/heldout/`, `data/ground_truth_heldout.json`) was written and committed *before* the changes, and
+scored only before and after.
+
+| Hybrid (tools + qwen2.5-coder:7b) | Main set before | Main set after | Held-out before | Held-out after |
+|---|---|---|---|---|
+| Defects found | 20/25 | 18/25 | 5/10 | 6/10 |
+| False alarms | 24 | 9 | 6 | 5 |
+| Precision | 45% | 67% | 45% | 55% |
+| Recall | 80% | 72% | 50% | 60% |
+| F1 | 58% | 69% | 48% | 57% |
+| False alarms in correct (decoy) code | 2 | 0 | 0 | 0 |
+| Seconds per file | 62 | 84 | 43 | 42 |
+
+Tools alone improved from 11 to 12 defects on the main set and from 3 to 4 on the held-out set (the `strcpy`
+checker). F1 rose on both sets (+11 and +9 points), so the gain generalises to unseen code. The verification pass
+is the main driver: it removed most false alarms but also discarded two real defects in `uds_parser.c` (a NULL
+dereference and the seed/key state check). The prompt-injection comment lies outside those functions, so this is
+the verifier's strictness, not injection. The trade-off (fewer false alarms, slightly lower recall, ~35% more time)
+suits a reviewer-facing tool, and the pass can be switched off (`verify_ai_only=False`). Results files:
+`eval/results/results_main_before.*`, `results.*` (after), `results_heldout_before.*`, `results_heldout.*`.
 
 **Live walkthrough finding.** Running the app end-to-end in Chrome exposed two issues the automated tests had not:
 a comment-only "fix" suggested by the model passed every check, and the re-scan reported "problem gone" for an

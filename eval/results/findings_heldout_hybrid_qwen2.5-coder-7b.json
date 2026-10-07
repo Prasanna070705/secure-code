@@ -1,0 +1,174 @@
+[
+ {
+  "file": "heldout/door_lock.c",
+  "function": "lock_request_unlock",
+  "line": 35,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "Unlock command accepted in LOCKED_ALARM state without re-authentication.",
+  "evidence": "lock_request_unlock function does not check the current state before processing the unlock command.",
+  "fix": "Add a state check before processing the unlock command.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "heldout/door_lock.c:35-44",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "heldout/dtc_manager.c",
+  "function": "dtc_status_name",
+  "line": 47,
+  "category": "misra",
+  "rule": "ECU-R14",
+  "message": "MISRA C:2012 Rule 16.4 violation",
+  "evidence": "cppcheck[misra-c2012-16.4]: MISRA C:2012 Rule 16.4 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R14"
+  ]
+ },
+ {
+  "file": "heldout/dtc_manager.c",
+  "function": "dtc_format_list",
+  "line": 72,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "heldout/dtc_manager.c",
+  "function": "dtc_format_list",
+  "line": 72,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+  "evidence": "clang-analyzer[security.insecureAPI.strcpy]: Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119 | LLM: strcat(text, line);",
+  "fix": "strlcat(text, line, DTC_MAX * 24u);",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "heldout/dtc_manager.c:61-75",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "heldout/dtc_manager.c",
+  "function": "dtc_export",
+  "line": 87,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'text'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'text'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_classic_checksum",
+  "line": 34,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "Potential out-of-bounds access if `f->len` is greater than the length of `f->data`.",
+  "evidence": "for (uint8_t i = 0u; i < f->len; i++) {",
+  "fix": "for (uint8_t i = 0u; i < f->len && i < sizeof(f->data); i++) {",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "heldout/lin_master.c:30-38",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_parse_response",
+  "line": 47,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "Potential out-of-bounds access when copying data from raw to out->data. out->len could be greater than the remaining length of raw.",
+  "evidence": "(void)memcpy(out->data, &raw[2], out->len);",
+  "fix": "(void)memcpy(out->data, &raw[2], out->len < raw_len - 2u ? out->len : raw_len - 2u);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "heldout/lin_master.c:40-49",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_baud_divisor",
+  "line": 58,
+  "category": "integer-overflow",
+  "rule": "ECU-R10",
+  "message": "Division by zero is possible if clock_hz is less than 16 times the baud rate.",
+  "evidence": "divisor = (uint16_t)(clock_hz / (16u * baud));",
+  "fix": "if (clock_hz < 16u * baud) { return 0u; } divisor = (uint16_t)(clock_hz / (16u * baud)); return divisor;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "heldout/lin_master.c:51-60",
+   "ECU-R10"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_frame_time_us",
+  "line": 66,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "variable 'bits' is used uninitialized whenever 'if' condition is false",
+  "evidence": "compiler[-Wsometimes-uninitialized]: variable 'bits' is used uninitialized whenever 'if' condition is false",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_frame_time_us",
+  "line": 69,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Variable 'bits' is used uninitialized whenever 'if' condition is false.",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: bits | LLM: bits = (uint32_t)(34u + (10u * ((uint32_t)data_len + 1u)));",
+  "fix": "uint32_t bits = 0u; if (baud != 0u) { bits = (uint32_t)(34u + (10u * ((uint32_t)data_len + 1u))); }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "heldout/lin_master.c:62-70",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_frame_time_us",
+  "line": 69,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The multiplication of 'bits' and 1000000u could result in an overflow if 'bits' is large enough.",
+  "evidence": "clang-analyzer[core.UndefinedBinaryOperatorResult]: The left operand of '*' is a garbage value | LLM: return (bits * 1000000u) / baud;",
+  "fix": "uint64_t result = (uint64_t)bits * 1000000u; return (uint32_t)(result / baud);",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "heldout/lin_master.c:62-70",
+   "ECU-R09"
+  ]
+ }
+]

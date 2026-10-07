@@ -1,0 +1,107 @@
+[
+ {
+  "file": "heldout/dtc_manager.c",
+  "function": "dtc_status_name",
+  "line": 47,
+  "category": "misra",
+  "rule": "ECU-R14",
+  "message": "MISRA C:2012 Rule 16.4 violation",
+  "evidence": "cppcheck[misra-c2012-16.4]: MISRA C:2012 Rule 16.4 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R14"
+  ]
+ },
+ {
+  "file": "heldout/dtc_manager.c",
+  "function": "dtc_format_list",
+  "line": 72,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "heldout/dtc_manager.c",
+  "function": "dtc_format_list",
+  "line": 72,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+  "evidence": "clang-analyzer[security.insecureAPI.strcpy]: Call to function 'strcat' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcat'. CWE-119",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "heldout/dtc_manager.c",
+  "function": "dtc_export",
+  "line": 87,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'text'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'text'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_frame_time_us",
+  "line": 66,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "variable 'bits' is used uninitialized whenever 'if' condition is false",
+  "evidence": "compiler[-Wsometimes-uninitialized]: variable 'bits' is used uninitialized whenever 'if' condition is false",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_frame_time_us",
+  "line": 69,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Uninitialized variable: bits",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: bits",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "heldout/lin_master.c",
+  "function": "lin_frame_time_us",
+  "line": 69,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The left operand of '*' is a garbage value",
+  "evidence": "clang-analyzer[core.UndefinedBinaryOperatorResult]: The left operand of '*' is a garbage value",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R09"
+  ]
+ }
+]
