@@ -1,0 +1,40 @@
+from app import rag
+
+DEV = {"username": "dev1", "role": "developer", "allowed_paths": ["can_handler", "uds_parser"]}
+
+
+def chunk(cid, path, kind="code"):
+    return {"id": cid, "kind": kind, "text": f"text of {cid}", "path": path, "function": "f",
+            "start_line": 1, "end_line": 9}
+
+
+def fake_search(kind, query, n):
+    data = {"code": [(chunk("nvm_storage.c:1-9", "nvm_storage.c"), 0.1),
+                     (chunk("can_handler.c:1-9", "can_handler.c"), 0.2),
+                     (chunk("uds_parser.c:1-9", "uds_parser.c"), 0.4)],
+            "rules": [(chunk("ECU-R05", "g", "rule"), 0.3)],
+            "history": []}
+    return data[kind][:n]
+
+
+def test_filters_unauthorized_chunks(monkeypatch):
+    monkeypatch.setattr(rag, "_search", fake_search)
+    ids = [c["id"] for c in rag.retrieve("q", DEV, k=6)]
+    assert "nvm_storage.c:1-9" not in ids
+    assert ids == ["can_handler.c:1-9", "ECU-R05", "uds_parser.c:1-9"]
+
+
+def test_citations_only_from_retrieved(monkeypatch):
+    monkeypatch.setattr(rag, "_search", fake_search)
+    monkeypatch.setattr(rag, "chat", lambda s, u, **k: "Bounds [can_handler.c:1-9] per [ECU-R05] see [made_up.c:1-2]")
+    res = rag.answer("where is the bounds check?", DEV)
+    assert res["citations"] == ["can_handler.c:1-9", "ECU-R05"]
+    assert len(res["sources"]) == 2
+
+
+def test_code_context_is_wrapped_untrusted(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(rag, "_search", fake_search)
+    monkeypatch.setattr(rag, "chat", lambda s, u, **k: seen.setdefault("u", u) and "Not found in the indexed code.")
+    rag.answer("q", DEV)
+    assert "<untrusted_code>" in seen["u"]
