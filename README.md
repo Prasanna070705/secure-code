@@ -23,7 +23,7 @@ All input data is **synthetic** (made up for this project); see `data/`.
 ```sh
 make setup      # venv + Python packages + cppcheck + both Ollama models (one-time, ~5 GB download)
 make index      # build the local search index (code, guideline rules, past findings)
-make test       # 80 Python tests + C unit tests
+make test       # 93 Python tests + C unit tests
 
 make api        # terminal 1: backend on http://127.0.0.1:8000
 make ui         # terminal 2: open http://127.0.0.1:8501

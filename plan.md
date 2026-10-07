@@ -28,8 +28,8 @@ Legend: ✅ done · ◐ in progress · ☐ not started. Detailed log: `.superpow
 | 10 | Fix validator | ✅ |
 | 11 | FastAPI service | ✅ |
 | 12 | Streamlit UI | ✅ |
-| 13 | Evaluation | ◐ harness done, tools baseline run; AI runs need model download |
-| 14 | Docs, report, declarations, demo | ◐ README, explainer, declarations, report draft, video script done; results + PDF pending |
+| 13 | Evaluation | ✅ tools/llm/hybrid with qwen2.5-coder done; qwen3:8b comparison pending download |
+| 14 | Docs, report, declarations, demo | ✅ report PDF, screenshots, GIF, README, explainer, declarations, video script |
 
 ## Global Constraints
 

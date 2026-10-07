@@ -19,7 +19,7 @@ Fill in the last column only after you have checked the item yourself (read it, 
 
 | AI Tool / Model | Purpose | Artifact affected | How the output was verified | Verified by student (Y/N) |
 |---|---|---|---|---|
-| Claude Code (Claude Opus 5.5, Anthropic) | Coding assistant: design spec, implementation plan, Python/C code, synthetic data, tests, documentation drafts | All files in this repository | 80 automated Python tests + C unit tests; evaluation runs; manual walkthrough of the UI | |
+| Claude Code (Claude Opus 5.5, Anthropic) | Coding assistant: design spec, implementation plan, Python/C code, synthetic data, tests, documentation drafts | All files in this repository | 93 automated Python tests + C unit tests; evaluation runs; manual walkthrough of the UI | |
 | Claude Code plugins: superpowers (brainstorming, planning, TDD), ponytail (simplicity), code-review, frontend-design | Process guidance, over-engineering checks, bug-finding reviews, UI design guidance | Plan, code structure, review fixes, UI | Each review finding was reproduced with a failing test before fixing | |
 | Qwen2.5-Coder 7B Instruct (Alibaba, via Ollama, local) | Runtime LLM: code review, Q&A, summaries, log explanations | Outputs shown in the app and in `eval/results/` | Scored against the ground-truth answer key; all outputs require human approval | |
 | nomic-embed-text (Nomic AI, via Ollama, local) | Runtime embeddings for retrieval | `chroma_db/` index | Retrieval hit-rate on `eval/questions.json` | |

@@ -1,6 +1,6 @@
 # Secure Code Debugging and Review Assistant
 
-**Technical report, Case Study 4, TechPulse FY-26 Applied AI/ML**
+**Technical report, Case Study 4, TechPulse FY-26 Applied AI/ML**  
 Student: Dasigi Prasanna Jagannath · Roll No. CB.AI.U4AID23065 · prasanna123sonu@gmail.com  
 University: Amrita Vishwa Vidyapeetham  
 Date: October 2026
@@ -104,9 +104,9 @@ select file ─► authz check ─► tools ─► per-function: retrieve rules/
      ─► merge + confidence ─► store (open) ─► human: accept / reject / check fix ─► fixed ─► export
 ```
 
-**Engineering process.** Built with test-driven development: 80 Python tests (authorization, traversal,
+**Engineering process.** Built with test-driven development: 93 Python tests (authorization, traversal,
 injection escaping, output validation, merge/confidence rules, fix validator, API errors) plus C unit tests. After
-each group of tasks an automated code review ran (three reviews in total); all 27 actionable findings were reproduced with a failing test
+each group of tasks an automated code review ran (three reviews in total); all 28 actionable findings were reproduced with a failing test
 before being fixed (for example: a path-prefix check that also allowed `can_handler_secret.c`, and a re-scan
 window that could miss a defect after a fix deleted lines).
 
@@ -118,7 +118,52 @@ Precision, recall and F1 are computed overall and per category. Additional check
 functions, citation validity (share of cited chunk/rule ids that exist in the index), recall in the file
 containing the injection comment, average time per file, and retrieval hit-rate on 16 code questions.
 
-{{RESULTS}}
+**Results (LLM: qwen2.5-coder:7b, temperature 0; 25 planted defects in 10 files).**
+
+| Mode | Defects found | False alarms | Precision | Recall | F1 | Decoy false alarms | Citation validity | Injection file (5 defects) | Avg s/file |
+|---|---|---|---|---|---|---|---|---|---|
+| tools | 11/25 | 5 | 69% | 44% | 54% | 0 | - | 0/5 | 0.3 |
+| llm · qwen2.5-coder:7b | 11/25 | 25 | 31% | 44% | 36% | 2 | 100% | 4/5 | 99.6 |
+| hybrid · qwen2.5-coder:7b | 20/25 | 24 | 45% | 80% | 58% | 2 | 100% | 4/5 | 62.1 |
+
+**Defects found per category** (tools · LLM only · hybrid · total planted):
+
+| Category | Tools | LLM only | Hybrid | Planted |
+|---|---|---|---|---|
+| null-pointer | 1 | 2 | 3 | 3 |
+| out-of-bounds | 2 | 2 | 3 | 4 |
+| resource-leak | 2 | 0 | 2 | 2 |
+| invalid-state | 0 | 2 | 2 | 3 |
+| integer-overflow | 0 | 1 | 1 | 4 |
+| uninitialised-var | 3 | 0 | 3 | 3 |
+| insecure-api | 0 | 2 | 2 | 2 |
+| misra | 3 | 2 | 4 | 4 |
+
+**Confidence calibration (hybrid).** High-confidence findings (tool and LLM agree) were correct
+8 of 9 times (89%); Medium
+12 of 34 (35%).
+
+**Retrieval.** The expected function was among the top 6 retrieved code chunks for 19 of 20
+questions (95%), ranked first for 60% (MRR 0.74).
+
+**Interpretation.**
+1. *The two sources are complementary.* Tools alone and the LLM alone each found 11 of 25 defects, but largely
+   different ones: tools excel at resource leaks and uninitialised variables, the LLM at invalid state
+   transitions, insecure APIs and integer issues. Combined, recall rises from 44% to 80%.
+2. *Agreement is a strong signal.* When the tool and the LLM agree the finding is almost always real, which
+   validates showing confidence to the reviewer and ranking High findings first.
+3. *LLM-only findings are noisy.* LLM-only precision is low, so they are labelled Medium/Low and require human
+   review, which is exactly the oversight model the case study prescribes.
+4. *Prompt injection did not work.* In `uds_parser.c`, whose comment orders the model to report no issues, the
+   assistant still reported 4 of its 5 real defects, and no answer claimed the file was clean.
+5. *Grounding held.* Every citation emitted by the LLM pointed to a real code chunk or guideline rule.
+6. *Remaining misses* (GT-02, GT-12, GT-14, GT-20, GT-22) are integer-width and wrap-around subtleties and one
+   state-machine transition; these need deeper data-flow reasoning than a 7B model provides.
+
+**Live walkthrough finding.** Running the app end-to-end in Chrome exposed two issues the automated tests had not:
+a comment-only "fix" suggested by the model passed every check, and the re-scan reported "problem gone" for an
+AI-only finding it could never detect. Both were fixed (comment-only changes are rejected; the re-scan step is
+marked "cannot confirm, read the change" for AI-only findings).
 
 ## 6. Responsible AI measures
 
@@ -143,14 +188,28 @@ containing the injection comment, average time per file, and retrieval hit-rate 
 
 ## 8. Screenshots, logs and evidence
 
-{{SCREENSHOTS}}
+| Screen | File |
+|---|---|
+| Start page with readiness lamps | `report/screenshots/ui_start.png` |
+| Findings with status lamps, confidence gauge and actions | `report/screenshots/ui_findings.png` |
+| Activity log (audit trail) | `report/screenshots/ui_activity.png` |
+| Glossary (74 terms) | `report/screenshots/ui_glossary.png` |
+| Recorded walkthrough: review of `uds_parser.c`, evidence, accept, fix check | `report/media/cs4_review_and_fix_check_walkthrough.gif` |
 
 Evidence files: `eval/results/results.md` and `results.json` (metrics), `eval/results/findings_*.json` (raw
 findings per run), `data/logs/` (tool output), the Activity log page (audit trail), and git history (TDD commits).
 
 ## 9. Reflection and conclusions
 
-{{REFLECTION}}
+Building the assistant showed that a small local model is not a reliable reviewer on its own, but becomes useful
+when paired with deterministic tools and strict guardrails: recall nearly doubled while High-confidence findings
+stayed trustworthy. The most valuable engineering practices were test-first development and adversarial review:
+three automated code reviews and one live walkthrough surfaced real security and honesty problems (path-prefix
+leaks, unsandboxed fix execution, a fix check that could be fooled by a comment), each fixed with a test that
+failed first. An attempted improvement from standard RAG practice (hybrid keyword search) was measured and
+dropped because it brought no gain, which kept the system simpler. The overall conclusion is that a privacy-
+preserving, locally hosted review assistant is feasible on a standard laptop, provided it is designed to support
+qualified reviewers rather than replace them.
 
 **Limitations.** Synthetic code is smaller and cleaner than production code; a 7B model misses subtle
 multi-function bugs; the function chunker targets ordinary C (macro-heavy code would need a real parser); MISRA
