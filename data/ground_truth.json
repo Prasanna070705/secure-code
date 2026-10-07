@@ -1,0 +1,252 @@
+[
+  {
+    "id": "GT-01",
+    "file": "can_handler.c",
+    "line": 24,
+    "function": "can_store_frame",
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Bounds check uses '>' so slot == CAN_RX_SLOTS writes one past the end of can_rx_buffer.",
+    "fix": "Use 'if (slot >= CAN_RX_SLOTS)'."
+  },
+  {
+    "id": "GT-02",
+    "file": "can_handler.c",
+    "line": 53,
+    "function": "can_extract_signal",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Shifting a 32-bit 1u by length >= 32 is undefined behaviour; length is not range-checked.",
+    "fix": "Reject length > 32 and build the mask with a 64-bit constant: ((1ULL << length) - 1ULL)."
+  },
+  {
+    "id": "GT-03",
+    "file": "can_handler.c",
+    "line": 61,
+    "function": "can_process_speed",
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "can_get_frame() returns NULL when no speed frame was received, but frame->dlc is dereferenced unchecked.",
+    "fix": "Check 'frame == NULL' before accessing frame->dlc and return 0."
+  },
+  {
+    "id": "GT-04",
+    "file": "sensor_adc.c",
+    "line": 24,
+    "function": "adc_filtered_value",
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "description": "Accumulator 'sum' is used without being initialised.",
+    "fix": "Initialise: 'uint32_t sum = 0u;'."
+  },
+  {
+    "id": "GT-05",
+    "file": "sensor_adc.c",
+    "line": 34,
+    "function": "adc_window_sum",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "16 samples of up to 4095 (max 65520) overflow a signed 16-bit accumulator.",
+    "fix": "Accumulate in uint32_t and return uint32_t."
+  },
+  {
+    "id": "GT-06",
+    "file": "sensor_adc.c",
+    "line": 49,
+    "function": "adc_scale_for_sensor",
+    "category": "misra",
+    "rule": "ECU-R14",
+    "description": "switch statement has no default clause (MISRA C:2012 Rule 16.4).",
+    "fix": "Add 'default: value = 0; break;'."
+  },
+  {
+    "id": "GT-07",
+    "file": "sensor_adc.c",
+    "line": 70,
+    "function": "adc_peak",
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Loop uses '<=' and reads adc_window[ADC_FILTER_LEN], one past the end.",
+    "fix": "Use 'i < ADC_FILTER_LEN'."
+  },
+  {
+    "id": "GT-08",
+    "file": "uds_parser.c",
+    "line": 52,
+    "function": "uds_read_did",
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "uds_find_did() returns NULL for unknown DIDs but 'entry' is dereferenced without a check.",
+    "fix": "Return a negative response (NRC 0x31 requestOutOfRange) when entry == NULL."
+  },
+  {
+    "id": "GT-09",
+    "file": "uds_parser.c",
+    "line": 63,
+    "function": "uds_echo",
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Copies req_len bytes starting at req[1] (reads one byte past req) into resp without checking UDS_MAX_RESP.",
+    "fix": "Copy req_len - 1 bytes and reject req_len > UDS_MAX_RESP."
+  },
+  {
+    "id": "GT-10",
+    "file": "uds_parser.c",
+    "line": 70,
+    "function": "uds_set_session_name",
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "description": "Unbounded strcpy into a 16-byte buffer from caller-controlled input.",
+    "fix": "Use a bounded copy: strncpy/snprintf with sizeof(session_name) and explicit termination."
+  },
+  {
+    "id": "GT-11",
+    "file": "uds_parser.c",
+    "line": 89,
+    "function": "uds_send_key",
+    "category": "invalid-state",
+    "rule": "ECU-R17",
+    "description": "Key is accepted without checking that a seed was requested (state SEED_SENT); after init key 0x5A5A5A5A unlocks the ECU.",
+    "fix": "Require sec_state == UDS_SEC_SEED_SENT before comparing, and invalidate last_seed after use."
+  },
+  {
+    "id": "GT-12",
+    "file": "uds_parser.c",
+    "line": 104,
+    "function": "uds_frame_length",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Sum of two uint8_t values is truncated to 8 bits and silently wraps.",
+    "fix": "Return uint16_t or reject sums > 255."
+  },
+  {
+    "id": "GT-13",
+    "file": "state_machine.c",
+    "line": 38,
+    "function": "sm_next_state",
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "description": "In SM_INIT any event other than EV_POWER_ON leaves 'next' uninitialised when returned.",
+    "fix": "Initialise 'next = current;' at declaration."
+  },
+  {
+    "id": "GT-14",
+    "file": "state_machine.c",
+    "line": 49,
+    "function": "sm_next_state",
+    "category": "invalid-state",
+    "rule": "ECU-R17",
+    "description": "From SM_FAULT, EV_START goes straight to SM_RUNNING while the fault is still latched.",
+    "fix": "Ignore EV_START in SM_FAULT; only EV_FAULT_CLEARED may leave the fault state."
+  },
+  {
+    "id": "GT-15",
+    "file": "state_machine.c",
+    "line": 84,
+    "function": "sm_led_pattern",
+    "category": "misra",
+    "rule": "ECU-R15",
+    "description": "Missing 'break' after SM_STANDBY case: falls through and overwrites the pattern (MISRA C:2012 Rule 16.3).",
+    "fix": "Add 'break;' after 'pattern = 0x03u;'."
+  },
+  {
+    "id": "GT-16",
+    "file": "nvm_storage.c",
+    "line": 38,
+    "function": "nvm_write_block",
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "description": "Heap buffer 'frame' is leaked when fopen() fails.",
+    "fix": "Call free(frame) before returning ECU_ERR_IO."
+  },
+  {
+    "id": "GT-17",
+    "file": "nvm_storage.c",
+    "line": 65,
+    "function": "nvm_read_block",
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "description": "File handle 'fp' is not closed when fread() returns a short count.",
+    "fix": "Call fclose(fp) before returning ECU_ERR_IO."
+  },
+  {
+    "id": "GT-18",
+    "file": "nvm_storage.c",
+    "line": 83,
+    "function": "nvm_backup_block",
+    "category": "null-pointer",
+    "rule": "ECU-R02",
+    "description": "Result of malloc() is used without checking for NULL.",
+    "fix": "Return ECU_ERR_NOMEM if copy == NULL."
+  },
+  {
+    "id": "GT-19",
+    "file": "nvm_storage.c",
+    "line": 95,
+    "function": "nvm_block_label",
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "description": "Unbounded sprintf with caller-supplied 'owner' string can overflow 'out'.",
+    "fix": "Pass the buffer size and use snprintf(out, out_len, ...)."
+  },
+  {
+    "id": "GT-20",
+    "file": "pwm_motor.c",
+    "line": 25,
+    "function": "pwm_compare_value",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Product is truncated to 16 bits before the division (e.g. 800 * 600 = 480000 wraps).",
+    "fix": "Divide in 32-bit first: (uint16_t)((ch->period_ticks * ch->duty_permille) / 1000u)."
+  },
+  {
+    "id": "GT-21",
+    "file": "pwm_motor.c",
+    "line": 6,
+    "function": null,
+    "category": "misra",
+    "rule": "ECU-R16",
+    "description": "Octal constant 0750 (= 488) was meant as decimal 750 (MISRA C:2012 Rule 7.1).",
+    "fix": "Write the limit as 750u."
+  },
+  {
+    "id": "GT-22",
+    "file": "ring_buffer.c",
+    "line": 23,
+    "function": "rb_put",
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Head wraps modulo RB_SIZE + 1, so head can reach RB_SIZE and index past data[].",
+    "fix": "Wrap with '% RB_SIZE'."
+  },
+  {
+    "id": "GT-23",
+    "file": "watchdog.c",
+    "line": 54,
+    "function": "wdg_service",
+    "category": "invalid-state",
+    "rule": "ECU-R18",
+    "description": "Hardware watchdog is kicked even when a task has missed its deadline, defeating the watchdog.",
+    "fix": "Only call wdg_hw_kick() when wdg_all_tasks_healthy() returns true."
+  },
+  {
+    "id": "GT-24",
+    "file": "watchdog.c",
+    "line": 68,
+    "function": "wdg_get_stats",
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "description": "Field 'window_open' of the returned struct is never initialised.",
+    "fix": "Initialise the struct: 'wdg_stats_t snapshot = stats;' or set every field."
+  },
+  {
+    "id": "GT-25",
+    "file": "main.c",
+    "line": 35,
+    "function": "main",
+    "category": "misra",
+    "rule": "ECU-R13",
+    "description": "Return value of nvm_write_block() is discarded (MISRA C:2012 Rule 17.7); NVM write failures go unnoticed.",
+    "fix": "Check the returned status and handle errors."
+  }
+]

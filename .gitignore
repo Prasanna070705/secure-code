@@ -5,3 +5,6 @@ __pycache__/
 chroma_db/
 *.sqlite
 outbox/
+build/
+*.o
+block_*.bin
