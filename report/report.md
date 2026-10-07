@@ -68,6 +68,11 @@ findings are chunked one per item. Three ChromaDB collections (`code`, `rules`, 
 Retrieval applies per-kind quotas so rules do not crowd out code, and drops anything the user may not access
 **before** ranking.
 
+**Hybrid search experiment.** Following standard RAG practice, keyword (identifier) matching fused with the
+embedding ranking by reciprocal-rank fusion was implemented and measured on the 20 retrieval questions. Over all
+words it lowered MRR from 0.75 to 0.63; over code identifiers only it was identical to embeddings alone (MRR 0.74,
+19/20). With no measurable gain it was removed, keeping the simpler dense retrieval.
+
 **Agent-like review flow.** For each function: run tools → retrieve the 3 most relevant rules and 1 similar past
 finding → build a prompt with tool hints → call the local LLM in JSON mode → validate → merge with tool results.
 

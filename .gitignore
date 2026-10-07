@@ -8,3 +8,6 @@ outbox/
 build/
 *.o
 block_*.bin
+.agents/
+.claude/
+skills-lock.json

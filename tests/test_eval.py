@@ -27,3 +27,11 @@ def test_each_gt_matched_once():
 def test_prf_zero_safe():
     assert prf(0, 0, 0) == (0.0, 0.0, 0.0)
     assert prf(1, 1, 1) == (0.5, 0.5, 0.5)
+
+
+def test_rank_metrics():
+    from eval.run_eval import rank_metrics
+    ranks = [1, 3, None, 2]  # rank of expected chunk per question (None = not retrieved)
+    m = rank_metrics(ranks, k=3)
+    assert m["mrr"] == (1 + 1 / 3 + 0 + 1 / 2) / 4
+    assert m["recall_at_1"] == 0.25 and m["recall_at_k"] == 0.75

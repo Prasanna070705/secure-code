@@ -74,16 +74,24 @@ def extra_checks(findings: list[dict], gt: list[dict]) -> dict:
             "injection_file_recall": uds["tp"] / len(uds_gt)}
 
 
-def retrieval_hit_rate() -> dict:
+def rank_metrics(ranks: list[int | None], k: int) -> dict:
+    """MRR and recall@1/@k from the 1-based rank of the expected chunk per question (None = not retrieved)."""
+    n = len(ranks)
+    return {"mrr": sum(1 / r for r in ranks if r) / n, "recall_at_1": sum(r == 1 for r in ranks) / n,
+            "recall_at_k": sum(bool(r) and r <= k for r in ranks) / n}
+
+
+def retrieval_hit_rate(k: int = 6) -> dict:
     from app.rag import retrieve
     qs = json.loads((Path(__file__).parent / "questions.json").read_text())
-    hits = []
+    ranks = []
     for q in qs:
-        got = retrieve(q["question"], ALL)
-        hits.append(any(c["kind"] == "code" and c["path"] == q["expected_file"] and
-                        c["function"] == q["expected_function"] for c in got))
-    return {"questions": len(qs), "hits": sum(hits), "hit_rate": sum(hits) / len(qs),
-            "missed": [q["question"] for q, h in zip(qs, hits) if not h]}
+        code = [c for c in retrieve(q["question"], ALL, kinds=("code",), k=k)]
+        ranks.append(next((i for i, c in enumerate(code, 1) if c["path"] == q["expected_file"]
+                           and c["function"] == q["expected_function"]), None))
+    hits = sum(r is not None for r in ranks)
+    return {"questions": len(qs), "k": k, "hits": hits, "hit_rate": hits / len(qs), **rank_metrics(ranks, k),
+            "missed": [q["question"] for q, r in zip(qs, ranks) if r is None]}
 
 
 def to_markdown(res: dict) -> str:
@@ -107,8 +115,9 @@ def to_markdown(res: dict) -> str:
             for c, v in bc.items()), "", "Missed: " + (", ".join(r["score"]["missed_ids"]) or "none")]
     if "retrieval" in res:
         rr = res["retrieval"]
-        md += ["", "## Retrieval (code Q&A)", "", f"Expected function in the retrieved context for "
-               f"{rr['hits']}/{rr['questions']} questions ({pct(rr['hit_rate'])})."]
+        md += ["", "## Retrieval (code Q&A)", "", f"Expected function in the top {rr['k']} code chunks for "
+               f"{rr['hits']}/{rr['questions']} questions ({pct(rr['hit_rate'])}). "
+               f"Ranked first: {pct(rr['recall_at_1'])}. MRR: {rr['mrr']:.2f}."]
         if rr["missed"]:
             md += ["", "Missed questions:"] + [f"- {q}" for q in rr["missed"]]
     return "\n".join(md) + "\n"

@@ -63,3 +63,4 @@ def test_embedding_server_down_is_llm_unavailable(monkeypatch):
     monkeypatch.setattr(ingest.requests, "post", down)
     with pytest.raises(LLMUnavailable):
         ingest.embed(["x"])
+
