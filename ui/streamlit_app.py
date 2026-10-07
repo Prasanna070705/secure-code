@@ -1,0 +1,408 @@
+"""Engineering UI for the Secure Code Review Assistant. Talks only to the local API on 127.0.0.1."""
+import html
+import sys
+from pathlib import Path
+
+import requests
+import streamlit as st
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ui.glossary import GLOSSARY  # noqa: E402
+
+API = "http://127.0.0.1:8000"
+ROOT = Path(__file__).resolve().parent.parent
+STATUS_LABEL = {"open": "Open", "accepted": "Accepted", "rejected": "Rejected", "fixed": "Fixed"}
+CATEGORY_LABEL = {"null-pointer": "Null pointer", "out-of-bounds": "Out-of-bounds access",
+                  "resource-leak": "Resource leak", "invalid-state": "Invalid state transition",
+                  "integer-overflow": "Integer overflow", "uninitialised-var": "Uninitialised variable",
+                  "insecure-api": "Insecure API", "misra": "Coding-rule (MISRA) violation"}
+SOURCE_LABEL = {"tool": "found by static analysis", "llm": "found by the AI", "hybrid": "found by tool and AI"}
+
+st.set_page_config(page_title="Secure Code Review Assistant", page_icon=":material/car_repair:", layout="wide")
+
+st.html("""<style>
+:root { --amber:#D98E04; --green:#23874F; --blue:#2B64C8; --red:#B8322A; --steel:#5B6B7A; --ink:#1D2A36; }
+.block-container { max-width: 1120px; padding-top: 2.2rem; }
+h1 { font-weight: 700; letter-spacing: -0.01em; }
+.lede { color: var(--steel); font-size: 1.08rem; max-width: 70ch; margin: -0.4rem 0 1.2rem; }
+.notice { border-left: 4px solid var(--blue); background: #fff; padding: .55rem .9rem; color: var(--ink);
+          font-size: .95rem; margin-bottom: 1.4rem; }
+.finding { position: relative; padding: .1rem 0 .1rem 1.1rem; }
+.finding::before { content: ""; position: absolute; left: 0; top: .15rem; bottom: .15rem; width: 6px;
+                   border-radius: 3px; background: var(--lamp); }
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.finding) { background: #fff; }
+.lamp-open { --lamp: var(--amber); } .lamp-accepted { --lamp: var(--blue); }
+.lamp-rejected { --lamp: #9AA6B2; } .lamp-fixed { --lamp: var(--green); }
+.f-top { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; }
+.f-loc { font-family: 'JetBrains Mono', monospace; font-size: .92rem; color: var(--ink); }
+.f-cat { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 1.12rem; }
+.f-meta { color: var(--steel); font-size: .9rem; }
+.f-msg { margin: .35rem 0 0; max-width: 85ch; }
+.status { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; font-size: .9rem; }
+.status i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--lamp); display: inline-block;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp) 22%, transparent); }
+.gauge { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: .35rem; }
+.gauge b { width: 9px; height: 14px; background: #D5DCE3; display: inline-block; }
+.g3 b { background: var(--green); } .g2 b:nth-child(-n+2) { background: var(--amber); }
+.g1 b:first-child { background: var(--red); }
+.check { display: flex; gap: .5rem; align-items: center; margin: .15rem 0; }
+.readiness { background:#fff; border:1px solid #CBD3DB; padding:.6rem 1rem; margin-bottom:1.2rem; max-width:720px; }
+.readiness .check { padding:.3rem 0; } .readiness b { font-weight:600; min-width:14rem; } .readiness span { color: var(--steel); }
+.check i { width: .75rem; height: .75rem; border-radius: 50%; display: inline-block; }
+.pass i { background: var(--green); } .fail i { background: var(--red); } .skip i { background: #B7C1CB; }
+dl.gloss { margin: 0; } dl.gloss dt { font-weight: 600; margin-top: .9rem; }
+dl.gloss dd { margin: .15rem 0 0; color: #33424F; max-width: 75ch; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>""")
+
+
+# ---------- API access ----------
+def call(method: str, path: str, quiet: bool = False, **kw):
+    headers = {"Authorization": f"Bearer {st.session_state['token']}"} if "token" in st.session_state else {}
+    try:
+        r = requests.request(method, API + path, headers=headers, timeout=900, **kw)
+    except requests.ConnectionError:
+        if not quiet:
+            st.error("The assistant's backend is not running. Open a terminal in the project folder and run "
+                     "`make api`, then reload this page.")
+        return None
+    if r.status_code == 401 and "token" in st.session_state:
+        st.session_state.clear()
+        st.warning("Your session ended. Please sign in again.")
+        return None
+    if r.status_code >= 400:
+        if not quiet:
+            detail = r.json().get("detail", r.text) if r.headers.get("content-type", "").startswith("application/json") else r.text
+            hints = {403: "You don't have access to that file.", 503: "The local AI is not available."}
+            st.error(f"{hints.get(r.status_code, 'That did not work.')} {detail}")
+        return None
+    return r.json()
+
+
+def header(title: str, lede: str):
+    st.title(title)
+    st.html(f'<p class="lede">{lede}</p>')
+
+
+def notice():
+    st.html('<div class="notice">AI suggestions are drafts. A qualified reviewer makes every final decision, '
+            'and no fix counts until it builds, passes a re-scan and passes the unit tests.</div>')
+
+
+def gauge(conf: str) -> str:
+    n = {"High": 3, "Medium": 2, "Low": 1}.get(conf, 1)
+    return f'<span class="gauge g{n}"><b></b><b></b><b></b></span>{conf} confidence'
+
+
+def lamp(status: str) -> str:
+    return f'<span class="status lamp-{status}"><i></i>{STATUS_LABEL[status]}</span>'
+
+
+# ---------- shared finding view ----------
+@st.cache_data(ttl=600, show_spinner=False)
+def rules_text(token: str) -> dict:
+    return call("GET", "/rules", quiet=True) or {}
+
+
+def source_lines(file: str) -> list[str]:
+    cache = st.session_state.setdefault("src_cache", {})
+    if file not in cache:
+        cache[file] = (call("GET", "/source", quiet=True, params={"file": file}) or {}).get("lines", [])
+    return cache[file]
+
+
+def render_finding(f: dict, actions: bool = True):
+    with st.container(border=True):
+        _render_finding(f, actions)
+
+
+def _render_finding(f: dict, actions: bool):
+    e = html.escape  # finding text comes from tools and the AI: never render it as HTML
+    st.html(f"""<div class="finding lamp-{f['status']}">
+      <div class="f-top"><span class="f-cat">{e(CATEGORY_LABEL.get(f['category'], f['category']))}</span>
+        <span class="f-loc">{e(f['file'])}:{f['line']}{' in ' + e(f['function']) + '()' if f['function'] else ''}</span>
+        {lamp(f['status'])}</div>
+      <div class="f-meta">{gauge(f['confidence'])}, {SOURCE_LABEL.get(f['source'], f['source'])}{
+        ', breaks rule ' + e(f['rule']) if f['rule'] else ''}</div>
+      <p class="f-msg">{e(f['message'] or f['evidence'])}</p></div>""")
+    with st.expander("Evidence, rule and suggested fix"):
+        lines = source_lines(f["file"])
+        if lines:
+            lo, hi = max(1, f["line"] - 4), min(len(lines), f["line"] + 4)
+            st.caption(f"Code around line {f['line']} (the line is marked with ▶)")
+            st.code("\n".join(f"{'▶' if n == f['line'] else ' '} {n:>4}  {lines[n - 1]}" for n in range(lo, hi + 1)),
+                    language="c")
+        st.caption("Evidence from the tools / AI")
+        st.text(f["evidence"])
+        if f["rule"]:
+            rule = rules_text(st.session_state.get("token", "")).get(f["rule"])
+            if rule:
+                st.caption(f"Internal guideline {f['rule']}")
+                st.markdown(rule.split("\n", 1)[1] if "\n" in rule else rule)
+        if f["fix"]:
+            st.caption("Suggested fix (not applied until checked and approved)")
+            st.code(f["fix"], language="c")
+        if f.get("validation_log"):
+            st.caption("Last fix-check log")
+            st.code(f["validation_log"][-1500:], language="text")
+    if actions:
+        finding_actions(f)
+
+
+def finding_actions(f: dict):
+    fid = f["id"]
+    row = st.container(horizontal=True, gap="small")
+    if row.button("Accept", key=f"acc{fid}", disabled=f["status"] == "accepted",
+                 help="It's a real problem that should be fixed."):
+        call("POST", f"/findings/{fid}/status", json={"status": "accepted"}) and st.rerun()
+    if row.button("Reject", key=f"rej{fid}", disabled=f["status"] == "rejected",
+                 help="It's a false alarm. The decision is recorded in the activity log."):
+        call("POST", f"/findings/{fid}/status", json={"status": "rejected"}) and st.rerun()
+    if row.button("Mark as fixed", key=f"fix{fid}", disabled=not f["validated"] or f["status"] == "fixed",
+                 help="Available only after a fix check passes all four steps."):
+        call("POST", f"/findings/{fid}/status", json={"status": "fixed"}) and st.rerun()
+    with st.expander("Check a fix for this finding"):
+        st.caption("The fix is tried in a temporary copy. Your code is never changed. It must build, the problem must "
+                   "disappear on a re-scan, and all unit tests must pass.")
+        lines = source_lines(f["file"])
+        current = lines[f["line"] - 1] if 0 < f["line"] <= len(lines) else ""
+        original = st.text_area("Code to replace (copied exactly from the file)", value=current, key=f"o{fid}",
+                                help="Must appear exactly once in the file. Include more lines if it is not unique.")
+        replacement = st.text_area("Replace it with", value=f["fix"] or "", key=f"r{fid}")
+        if st.button("Run fix check", key=f"v{fid}", type="primary"):
+            with st.spinner("Building, re-scanning and testing in a temporary copy..."):
+                res = call("POST", f"/findings/{fid}/validate", json={"original": original, "replacement": replacement})
+            if res:
+                steps = [("applied", "Fix applied to a temporary copy"), ("compiled", "Code builds"),
+                         ("scan_clean", "Problem gone on re-scan"), ("tests_passed", "Unit tests pass")]
+                failed_before = False
+                for key, label in steps:
+                    cls = "skip" if failed_before else ("pass" if res[key] else "fail")
+                    st.html(f'<div class="check {cls}"><i></i>{label}{" (not run)" if cls == "skip" else ""}</div>')
+                    failed_before = failed_before or not res[key]
+                (st.success if res["ok"] else st.warning)(
+                    "All checks passed. You can now mark this finding as fixed." if res["ok"]
+                    else "The fix did not pass. See the log below, adjust the fix and try again.")
+                st.code(res["log"][-2000:], language="text")
+
+
+# ---------- pages ----------
+def page_start():
+    header("Secure Code Review Assistant",
+           "Helps engineers understand, debug and review car-ECU C code. Everything runs on this computer: "
+           "the code, the AI model and the search index never leave it.")
+    h = call("GET", "/health", quiet=True)
+    model = h["llm_name"] if h else "qwen2.5-coder:7b"
+    checks = [("Backend service", bool(h), "Start it in a terminal: make api"),
+              ("Local AI server (Ollama)", bool(h and h["ollama"]), "Open the Ollama app, or run: ollama serve"),
+              ("AI model downloaded", bool(h and h["llm_model"]), f"Download it once: ollama pull {model}"),
+              ("Search model downloaded", bool(h and h["embed_model"]), "Download it once: ollama pull nomic-embed-text")]
+    st.html('<div class="readiness">' + "".join(
+        f'<div class="check {"pass" if ok else "fail"}"><i></i><b>{name}</b>'
+        f'<span>{"Ready" if ok else html.escape(fix)}</span></div>' for name, ok, fix in checks) + "</div>")
+    st.subheader("How to use it")
+    st.markdown("""
+1. **Sign in** in the sidebar. A *developer* sees only their modules; a *reviewer* sees everything.
+2. **Review a file.** Static-analysis tools and the local AI check it, and each problem becomes a *finding*.
+3. **Decide on each finding** on the Findings page: accept it, reject it as a false alarm, or check a fix.
+4. **Export the report** of approved findings for the team's workflow.
+
+You can also **ask questions about the code** in plain English, or **paste a build log** to have compiler
+warnings explained. Unfamiliar word? Every term is explained on the **Glossary** page.""")
+    st.subheader("Demo accounts")
+    st.markdown("| Account | Password | Can see |\n|---|---|---|\n"
+                "| dev1 | dev1pass | can_handler, sensor_adc, uds_parser |\n| lead1 | lead1pass | all files (reviewer) |")
+
+
+def page_ask():
+    header("Ask about the code", "Ask in plain English. Answers come only from the indexed code and the internal "
+           "coding guideline, with a reference to each source. If the answer isn't there, it says so.")
+    notice()
+    hist = st.session_state.setdefault("chat", [])
+    if not hist:
+        st.info("Try: *How is the vehicle speed decoded from the CAN frame?* or *Which rule covers switch statements?*")
+    for m in hist:
+        with st.chat_message(m["role"]):
+            st.markdown(m["content"])
+            for s in m.get("sources", []):
+                with st.expander(f"Source: {s['id']}"):
+                    st.code(s["text"], language="c" if s["kind"] == "code" else "markdown")
+    q = st.chat_input("Ask a question about the code...")
+    if q:
+        hist.append({"role": "user", "content": q})
+        with st.spinner("Searching the code and asking the local AI..."):
+            res = call("POST", "/ask", json={"question": q})
+        if res:
+            hist.append({"role": "assistant", "content": res["answer"], "sources": res["sources"]})
+        st.rerun()
+
+
+def page_review():
+    header("Review a file", "Run the code checkers and the local AI on one file. Each problem found becomes a "
+           "finding that you can accept, reject or fix on the Findings page.")
+    notice()
+    files = [f for f in (call("GET", "/files") or []) if f.endswith(".c")]
+    if not files:
+        st.info("No files available. Sign in first, or ask a reviewer for access.")
+        return
+    file = st.selectbox("File", files, help="Only files your account may access are listed.")
+    mode = st.radio("How to check it", ["hybrid", "tools", "llm"], horizontal=True,
+                    format_func={"hybrid": "Tools and AI (recommended)", "tools": "Tools only (seconds)",
+                                 "llm": "AI only"}.get,
+                    captions=["Most complete. About 1 minute per file.", "Static analysis and compiler warnings.",
+                              "The AI reads each function."],
+                    help="Hybrid combines the tools' certainty with the AI's understanding. When both agree, "
+                         "the finding gets High confidence.")
+    if st.button("Review this file", type="primary"):
+        with st.spinner(f"Reviewing {file}. The local AI reads each function, which can take a minute..."):
+            res = call("POST", "/review", json={"file": file, "mode": mode})
+        if res is not None:
+            st.session_state["last_review"] = res
+            st.session_state.pop("src_cache", None)
+    res = st.session_state.get("last_review")
+    if res is not None:
+        if not res:
+            st.success("No problems found in this file.")
+        else:
+            counts = {c: sum(1 for f in res if f["confidence"] == c) for c in ("High", "Medium", "Low")}
+            st.success(f"{len(res)} findings saved: {counts['High']} high, {counts['Medium']} medium and "
+                       f"{counts['Low']} low confidence. Decide on each one below or on the Findings page.")
+            for f in res:
+                render_finding(f, actions=False)
+    st.divider()
+    st.subheader("Explain this file")
+    st.caption("A plain-language summary: what the code does, its control flow, which other code it uses, and risky spots.")
+    src = call("GET", "/source", quiet=True, params={"file": file}) or {"functions": []}
+    target = st.selectbox("Explain", ["The whole file"] + [f["name"] for f in src["functions"]])
+    if st.button("Explain"):
+        with st.spinner("The local AI is reading the code..."):
+            s = call("POST", "/summarize", json={"file": file, "function": None if target == "The whole file" else target})
+        if s:
+            st.markdown(s["summary"])
+            c1, c2 = st.columns(2)
+            c1.caption("Header files it includes")
+            c1.write(", ".join(s["includes"]) or "none")
+            c2.caption("Functions it calls")
+            c2.write(", ".join(s["calls"]) or "none")
+
+
+def page_findings():
+    header("Findings", "Every problem found so far. Accept real problems, reject false alarms, and check fixes. "
+           "The coloured strip shows the status: amber open, blue accepted, grey rejected, green fixed.")
+    notice()
+    c1, c2 = st.columns([2, 1])
+    status = c1.segmented_control("Show", ["All", "Open", "Accepted", "Rejected", "Fixed"], default="Open",
+                                  help="Filter by where each finding is in the review workflow.")
+    files = ["All files"] + (call("GET", "/files", quiet=True) or [])
+    file = c2.selectbox("File", files)
+    rows = call("GET", "/findings", params={k: v for k, v in {
+        "status": None if status in (None, "All") else status.lower(),
+        "file": None if file == "All files" else file}.items() if v}) or []
+    if not rows:
+        st.info("Nothing here yet. Go to **Review a file** to run a review, or change the filter above.")
+        return
+    order = {"High": 0, "Medium": 1, "Low": 2}
+    st.caption(f"{len(rows)} findings, highest confidence first")
+    for f in sorted(rows, key=lambda f: (order.get(f["confidence"], 3), f["file"], f["line"])):
+        render_finding(f)
+
+
+def page_logs():
+    header("Explain a build log", "Paste compiler output and get each warning explained in plain language, linked to "
+           "the code it refers to.")
+    notice()
+    if st.button("Load the sample build log"):
+        st.session_state["log_text"] = (ROOT / "data" / "logs" / "build.log").read_text()
+    up = st.file_uploader("...or upload a log file", type=["log", "txt"])
+    if up:
+        st.session_state["log_text"] = up.getvalue().decode(errors="replace")
+    text = st.text_area("Build log", key="log_text", height=200,
+                        placeholder="sensor_adc.c:24:9: warning: variable 'sum' is uninitialized ...")
+    if st.button("Explain warnings", type="primary", disabled=not text.strip()):
+        with st.spinner("Matching warnings to the code and asking the local AI..."):
+            res = call("POST", "/logs/analyze", json={"text": text})
+        if res == []:
+            st.info("No compiler warnings or errors were found in that text.")
+        for e in res or []:
+            with st.container(border=True):
+                st.markdown(f"**{e['severity'].capitalize()}** in `{e['file']}:{e['line']}`: {e['message']}"
+                            + (f"  (compiler flag `{e['flag']}`)" if e["flag"] else ""))
+                st.write(e["explanation"] or "No explanation available (the code is not accessible to your account).")
+                if e["citation"]:
+                    st.caption(f"Source: {e['citation']}")
+
+
+def page_report():
+    header("Report", "Export the findings a reviewer has accepted or verified as fixed, ready to import into the "
+           "team's workflow system. Open and rejected findings are left out.")
+    rows = call("GET", "/findings") or []
+    done = [r for r in rows if r["status"] in ("accepted", "fixed")]
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Accepted", sum(r["status"] == "accepted" for r in rows))
+    c2.metric("Fixed and verified", sum(r["status"] == "fixed" for r in rows))
+    c3.metric("Still open", sum(r["status"] == "open" for r in rows))
+    if not done:
+        st.info("Nothing to export yet. Accept findings on the **Findings** page first.")
+        return
+    if st.button("Export report", type="primary"):
+        res = call("POST", "/export")
+        if res:
+            st.success(f"Exported {res['count']} findings to the outbox folder.")
+            st.download_button("Download report (Markdown)", Path(res["markdown"]).read_text(),
+                                file_name=Path(res["markdown"]).name)
+            st.download_button("Download data (JSON)", Path(res["json"]).read_text(), file_name=Path(res["json"]).name)
+
+
+def page_glossary():
+    header("Glossary", "What every term in this project means, in plain English.")
+    q = st.text_input("Search terms", placeholder="e.g. RAG, null pointer, precision").strip().lower()
+    shown = 0
+    for group, terms in GLOSSARY.items():
+        hits = {t: d for t, d in terms.items() if q in t.lower() or q in d.lower()}
+        if not hits:
+            continue
+        shown += len(hits)
+        st.subheader(group)
+        st.html('<dl class="gloss">' + "".join(f"<dt>{html.escape(t)}</dt><dd>{html.escape(d)}</dd>"
+                                               for t, d in hits.items()) + "</dl>")
+    if not shown:
+        st.info(f"No term matches '{q}'. Try a shorter word.")
+
+
+def page_activity():
+    header("Activity log", "Every sign-in, review, decision and export, newest first. Reviewers only.")
+    rows = call("GET", "/audit") or []
+    st.dataframe(rows, use_container_width=True, hide_index=True,
+                 column_order=["ts", "username", "action", "detail"],
+                 column_config={"ts": "Time (UTC)", "username": "User", "action": "Action", "detail": "Details"})
+
+
+# ---------- sign-in and navigation ----------
+with st.sidebar:
+    if "token" in st.session_state:
+        st.markdown(f"Signed in as **{st.session_state['username']}** ({st.session_state['role']})")
+        if st.button("Sign out"):
+            st.session_state.clear()
+            st.rerun()
+    else:
+        with st.form("login"):
+            st.markdown("**Sign in**")
+            u = st.text_input("Username", placeholder="dev1 or lead1")
+            p = st.text_input("Password", type="password")
+            if st.form_submit_button("Sign in", type="primary"):
+                res = call("POST", "/login", json={"username": u, "password": p})
+                if res:
+                    st.session_state.update(token=res["token"], username=res["username"], role=res["role"])
+                    st.rerun()
+
+pages = [st.Page(page_start, title="Start here", icon=":material/home:", default=True)]
+if "token" in st.session_state:
+    pages += [st.Page(page_review, title="Review a file", icon=":material/search_check:", url_path="review"),
+              st.Page(page_findings, title="Findings", icon=":material/fact_check:", url_path="findings"),
+              st.Page(page_ask, title="Ask about the code", icon=":material/forum:", url_path="ask"),
+              st.Page(page_logs, title="Explain a build log", icon=":material/terminal:", url_path="logs"),
+              st.Page(page_report, title="Report", icon=":material/description:", url_path="report")]
+    if st.session_state.get("role") == "reviewer":
+        pages.append(st.Page(page_activity, title="Activity log", icon=":material/history:", url_path="activity"))
+pages.append(st.Page(page_glossary, title="Glossary", icon=":material/menu_book:", url_path="glossary"))
+st.navigation(pages).run()

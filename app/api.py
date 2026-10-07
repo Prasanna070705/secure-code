@@ -2,6 +2,8 @@
 import json
 import secrets
 import time
+
+import requests
 from datetime import datetime
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -10,7 +12,7 @@ from pydantic import BaseModel
 
 from app import db, review
 from app.analyzers import parse_build_log
-from app.config import DATA_DIR, DB_PATH, OUTBOX_DIR, SRC_DIR
+from app.config import DATA_DIR, DB_PATH, EMBED_MODEL, LLM_MODEL, OLLAMA_URL, OUTBOX_DIR, SRC_DIR
 from app.fixcheck import validate_fix
 from app.ingest import chunk_c_file, chunk_guidelines
 from app.llm import LLMUnavailable, chat, wrap_untrusted
@@ -97,6 +99,19 @@ def _finding_for(user: dict, fid: int) -> dict:
     if not db.is_allowed(user, rows[0]["file"]):
         raise PermissionError("finding belongs to a file you may not access")
     return rows[0]
+
+
+@app.get("/health")
+def health():
+    """Is the local model server up, and are both models downloaded? No login needed; reveals no data."""
+    try:
+        names = [m["name"] for m in requests.get(f"{OLLAMA_URL}/api/tags", timeout=3).json().get("models", [])]
+        up = True
+    except (requests.RequestException, ValueError):
+        names, up = [], False
+    has = lambda model: any(n == model or n == f"{model}:latest" for n in names)
+    return {"api": True, "ollama": up, "llm_model": has(LLM_MODEL), "embed_model": has(EMBED_MODEL),
+            "llm_name": LLM_MODEL}
 
 
 @app.post("/login")

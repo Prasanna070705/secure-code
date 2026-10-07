@@ -1,0 +1,59 @@
+[server]
+address = "127.0.0.1"
+enableStaticServing = true
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2B64C8"
+backgroundColor = "#ECEFF2"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1D2A36"
+borderColor = "#CBD3DB"
+linkColor = "#2B64C8"
+baseRadius = "4px"
+font = "Barlow, sans-serif"
+headingFont = "'Barlow Semi Condensed', sans-serif"
+codeFont = "'JetBrains Mono', monospace"
+baseFontSize = 16
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/Barlow-400.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/Barlow-500.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/Barlow-600.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Barlow Semi Condensed"
+url = "app/static/BarlowSemiCondensed-600.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Barlow Semi Condensed"
+url = "app/static/BarlowSemiCondensed-700.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/JetBrainsMono-400.woff2"
+
+[theme.sidebar]
+backgroundColor = "#1D2A36"
+textColor = "#E4E9EE"
+secondaryBackgroundColor = "#26364A"
+borderColor = "#34475C"
+
+[client]
+toolbarMode = "minimal"

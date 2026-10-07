@@ -104,3 +104,11 @@ def test_source_endpoint_scoped(client):
     assert src["lines"][23].strip().startswith("if (slot > CAN_RX_SLOTS)")
     assert {"name": "can_store_frame", "start": 19, "end": 30} in src["functions"]
     assert client.get("/source", params={"file": "nvm_storage.c"}, headers=dev).status_code == 403
+
+
+def test_health_reports_ollama_state(client, monkeypatch):
+    def down(*a, **k):
+        raise api.requests.ConnectionError()
+    monkeypatch.setattr(api.requests, "get", down)
+    h = client.get("/health").json()
+    assert h == {"api": True, "ollama": False, "llm_model": False, "embed_model": False, "llm_name": api.LLM_MODEL}
