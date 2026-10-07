@@ -144,6 +144,12 @@ def login(body: Login):
     return {"token": token, "role": user["role"], "username": user["username"]}
 
 
+@app.get("/me")
+def me(user: dict = Depends(current_user)):
+    """Who a remembered session belongs to; 401 once it has expired or been signed out."""
+    return {"username": user["username"], "role": user["role"]}
+
+
 @app.post("/logout")
 def logout(authorization: str = Header(default=""), user: dict = Depends(current_user)):
     TOKENS.pop(authorization.removeprefix("Bearer ").strip(), None)

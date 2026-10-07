@@ -5,11 +5,14 @@ from pathlib import Path
 
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ui.glossary import GLOSSARY  # noqa: E402
 
 API = "http://127.0.0.1:8000"
+COOKIE = "scra_session"
+SESSION_SECONDS = 8 * 3600  # matches the API token lifetime
 ROOT = Path(__file__).resolve().parent.parent
 STATUS_LABEL = {"open": "Open", "accepted": "Accepted", "rejected": "Rejected", "fixed": "Fixed"}
 CATEGORY_LABEL = {"null-pointer": "Null pointer", "out-of-bounds": "Out-of-bounds access",
@@ -76,8 +79,7 @@ def call(method: str, path: str, quiet: bool = False, **kw):
                      "`make api`, then reload this page.")
         return None
     if r.status_code == 401 and "token" in st.session_state:
-        st.session_state.clear()
-        st.warning("Your session ended. Please sign in again.")
+        end_session("Your session ended. Please sign in again.")
         return None
     if r.status_code >= 400:
         if not quiet:
@@ -86,6 +88,37 @@ def call(method: str, path: str, quiet: bool = False, **kw):
             st.error(f"{hints.get(r.status_code, 'That did not work.')} {detail}")
         return None
     return r.json()
+
+
+# ---------- remembered sign-in ----------
+# ponytail: the session token lives in a SameSite=Strict cookie readable by page scripts (not HttpOnly, which
+# Streamlit cannot set). Acceptable for a local demo because all model/code text is HTML-escaped; a production
+# deployment would put an auth proxy in front that issues HttpOnly cookies.
+def _write_cookie(value: str, max_age: int):
+    components.html(f"<script>window.parent.document.cookie = '{COOKIE}={value}; path=/; "
+                    f"max-age={max_age}; SameSite=Strict';</script>", height=0)
+
+
+def end_session(message: str):
+    """Forget the user in this tab and in the browser cookie; the API token is revoked by the caller."""
+    st.session_state.clear()
+    st.session_state.update(signed_out=True, cookie_action="clear", flash_signin=message)
+
+
+def restore_session():
+    """On a fresh page load, sign back in from the remembered cookie if the API still accepts it."""
+    if "token" in st.session_state or st.session_state.get("signed_out"):
+        return
+    token = st.context.cookies.get(COOKIE)
+    if not token:
+        return
+    st.session_state["token"] = token
+    me = call("GET", "/me", quiet=True)
+    if me:
+        st.session_state.update(username=me["username"], role=me["role"])
+    else:  # expired, revoked, or the API was restarted
+        st.session_state.clear()
+        st.session_state.update(signed_out=True, cookie_action="clear")
 
 
 def header(title: str, lede: str):
@@ -414,14 +447,23 @@ def page_activity():
 
 
 # ---------- sign-in and navigation ----------
+restore_session()
+action = st.session_state.pop("cookie_action", None)
+if action == "clear":
+    _write_cookie("", 0)
+elif action == "set":
+    _write_cookie(st.session_state["token"], SESSION_SECONDS)
+
 with st.sidebar:
     if "token" in st.session_state:
         st.markdown(f"Signed in as **{st.session_state['username']}** ({st.session_state['role']})")
-        if st.button("Sign out"):
+        if st.button("Sign out", icon=":material/logout:", help="End your session on this browser."):
             call("POST", "/logout", quiet=True)
-            st.session_state.clear()
+            end_session("Signed out.")
             st.rerun()
     else:
+        if "flash_signin" in st.session_state:
+            st.info(st.session_state.pop("flash_signin"))
         with st.form("login"):
             st.markdown("**Sign in**")
             u = st.text_input("Username", placeholder="dev1 or lead1")
@@ -429,7 +471,9 @@ with st.sidebar:
             if st.form_submit_button("Sign in", type="primary"):
                 res = call("POST", "/login", json={"username": u, "password": p})
                 if res:
-                    st.session_state.update(token=res["token"], username=res["username"], role=res["role"])
+                    st.session_state.clear()
+                    st.session_state.update(token=res["token"], username=res["username"], role=res["role"],
+                                            cookie_action="set")
                     st.rerun()
 
 def signed_in(page, reviewer_only: bool = False):

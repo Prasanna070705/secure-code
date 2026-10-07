@@ -174,3 +174,10 @@ def test_ask_passes_history(client, monkeypatch):
                                   "history": [{"question": "q1", "answer": "a1"}]}, headers=h)
     assert r.status_code == 200 and got["history"] == [{"question": "q1", "answer": "a1"}]
     assert client.post("/ask", json={"question": "q"}, headers=h).status_code == 200  # history optional
+
+
+def test_me_returns_session_user_and_rejects_revoked(client):
+    h = login(client, "dev1", "dev1pass")
+    assert client.get("/me", headers=h).json() == {"username": "dev1", "role": "developer"}
+    client.post("/logout", headers=h)
+    assert client.get("/me", headers=h).status_code == 401
