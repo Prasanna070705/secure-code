@@ -123,5 +123,36 @@ def main(juliet_c: Path):
     print({s: len(v) for s, v in gt.items()}, "flawed cases;", len(manifest), "files")
 
 
-if __name__ == "__main__":
+
+
+def comment_after(text: str, marker: str) -> str:
+    m = list(re.finditer(rf"/\*\s*(?:POTENTIAL )?{marker}:?\s*(.*?)\*/", text, re.S))
+    return " ".join(m[-1].group(1).split()) if m else ""
+
+
+def write_examples(juliet_c: Path):
+    """Few-shot knowledge from the TUNING half only: Juliet's own flaw and fix notes, for the RAG history index."""
+    manifest = json.loads((ROOT / "data" / "juliet_manifest.json").read_text())
+    gt = {g["file"]: g for g in json.loads((ROOT / "data" / "ground_truth_juliet_tune.json").read_text())}
+    examples = []
+    for m in manifest:
+        g = gt.get(m["case"])
+        if g is None or m["version"] != "bad":
+            continue
+        src = next((juliet_c / "testcases").rglob(m["source"]))
+        text = src.read_text(errors="replace")
+        code_line = (ROOT / "data" / "ecu_src" / g["file"]).read_text().splitlines()[g["line"] - 1].strip()
+        examples.append({"id": g["id"], "file": g["file"], "function": None, "category": g["category"],
+                         "rule": g["rule"],
+                         "finding": f"{comment_after(region(text, 'OMITBAD'), 'FLAW')} Code: {code_line}",
+                         "resolution": comment_after(region(text, "OMITGOOD"), "FIX") or "see guideline"})
+    (ROOT / "data" / "history" / "juliet_tune_examples.json").write_text(json.dumps(examples, indent=2) + "\n")
+    print(len(examples), "tuning examples written")
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "--examples":
+    write_examples(Path(sys.argv[1]))
+
+
+if __name__ == "__main__" and len(sys.argv) == 2:
     main(Path(sys.argv[1]))

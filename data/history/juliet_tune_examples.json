@@ -1,0 +1,218 @@
+[
+  {
+    "id": "JU-001",
+    "file": "juliet/tune/case_001.c",
+    "function": null,
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "finding": "Initialize memory buffer without checking to see if the memory allocation function failed Code: strcpy(data, \"Initialize\");",
+    "resolution": "Check to see if the memory allocation function was successful before initializing the memory buffer"
+  },
+  {
+    "id": "JU-005",
+    "file": "juliet/tune/case_005.c",
+    "function": null,
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "finding": "Initialize memory buffer without checking to see if the memory allocation function failed Code: data[0].intOne = 1;",
+    "resolution": "Check to see if the memory allocation function was successful before initializing the memory buffer"
+  },
+  {
+    "id": "JU-009",
+    "file": "juliet/tune/case_009.c",
+    "function": null,
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "finding": "Initialize memory buffer without checking to see if the memory allocation function failed Code: data[0] = 5L;",
+    "resolution": "Check to see if the memory allocation function was successful before initializing the memory buffer"
+  },
+  {
+    "id": "JU-011",
+    "file": "juliet/tune/case_011.c",
+    "function": null,
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "finding": "Initialize memory buffer without checking to see if the memory allocation function failed Code: data[0] = 5;",
+    "resolution": "Check to see if the memory allocation function was successful before initializing the memory buffer"
+  },
+  {
+    "id": "JU-013",
+    "file": "juliet/tune/case_013.c",
+    "function": null,
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "finding": "Possible buffer overflow if the size of data is less than the length of source Code: SNPRINTF(data, 100, L\"%s\", source);",
+    "resolution": "Set a pointer to a \"large\" buffer, thus avoiding buffer overflows in the sinks."
+  },
+  {
+    "id": "JU-017",
+    "file": "juliet/tune/case_017.c",
+    "function": null,
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "finding": "Attempt to write to an index of the array that is above the upper bound * This code does check to see if the array index is negative Code: if (data >= 0)",
+    "resolution": "Properly validate the array index and prevent a buffer overflow"
+  },
+  {
+    "id": "JU-021",
+    "file": "juliet/tune/case_021.c",
+    "function": null,
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "finding": "Possible buffer overflow if data is larger than dest Code: wcsncpy(dest, data, wcslen(data));",
+    "resolution": "Initialize data as a small buffer that as small or smaller than the small buffer used in the sink"
+  },
+  {
+    "id": "JU-023",
+    "file": "juliet/tune/case_023.c",
+    "function": null,
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "finding": "Possible buffer overflow if data was not allocated correctly in the source Code: memcpy(data, source, 10*sizeof(int));",
+    "resolution": "Allocate memory using sizeof(int)"
+  },
+  {
+    "id": "JU-025",
+    "file": "juliet/tune/case_025.c",
+    "function": null,
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "finding": "No deallocation Code: ;",
+    "resolution": "Deallocate memory"
+  },
+  {
+    "id": "JU-029",
+    "file": "juliet/tune/case_029.c",
+    "function": null,
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "finding": "No deallocation Code: ;",
+    "resolution": "Deallocate memory"
+  },
+  {
+    "id": "JU-033",
+    "file": "juliet/tune/case_033.c",
+    "function": null,
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "finding": "If realloc() fails, the initial memory block will not be freed() Code: data = (char *)realloc(data, (130000)*sizeof(char));",
+    "resolution": "Ensure realloc() was successful before assigning data to the memory block * allocated with realloc()"
+  },
+  {
+    "id": "JU-035",
+    "file": "juliet/tune/case_035.c",
+    "function": null,
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "finding": "No deallocation Code: ;",
+    "resolution": "Deallocate memory"
+  },
+  {
+    "id": "JU-037",
+    "file": "juliet/tune/case_037.c",
+    "function": null,
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "finding": "Use data without initializing it Code: printIntLine(data);",
+    "resolution": "Ensure data is initialized before use"
+  },
+  {
+    "id": "JU-041",
+    "file": "juliet/tune/case_041.c",
+    "function": null,
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "finding": "Use data without initializing it Code: printIntLine(data->intOne);",
+    "resolution": "Ensure data is initialized before use"
+  },
+  {
+    "id": "JU-045",
+    "file": "juliet/tune/case_045.c",
+    "function": null,
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "finding": "Use data without initializing it Code: int i;",
+    "resolution": "Ensure data is initialized before use"
+  },
+  {
+    "id": "JU-047",
+    "file": "juliet/tune/case_047.c",
+    "function": null,
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "finding": "Use data without initializing it Code: int i;",
+    "resolution": "Ensure data is initialized before use"
+  },
+  {
+    "id": "JU-049",
+    "file": "juliet/tune/case_049.c",
+    "function": null,
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "finding": "Decrementing data could cause an underflow Code: --data;",
+    "resolution": "Add a check to prevent an underflow from occurring"
+  },
+  {
+    "id": "JU-053",
+    "file": "juliet/tune/case_053.c",
+    "function": null,
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "finding": "if (data*data) > LLONG_MAX, this will overflow Code: int64_t result = data * data;",
+    "resolution": "Add a check to prevent an overflow from occurring"
+  },
+  {
+    "id": "JU-057",
+    "file": "juliet/tune/case_057.c",
+    "function": null,
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "finding": "Decrementing data could cause an underflow Code: data--;",
+    "resolution": "Add a check to prevent an underflow from occurring"
+  },
+  {
+    "id": "JU-059",
+    "file": "juliet/tune/case_059.c",
+    "function": null,
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "finding": "if (data*2) > INT_MAX, this will overflow Code: int result = data * 2;",
+    "resolution": "Add a check to prevent an overflow from occurring"
+  },
+  {
+    "id": "JU-061",
+    "file": "juliet/tune/case_061.c",
+    "function": null,
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "finding": "gets is inherently dangerous and cannot be used safely. Code: result = gets(dest);",
+    "resolution": "use fgets for bounded read from stdin"
+  },
+  {
+    "id": "JU-065",
+    "file": "juliet/tune/case_065.c",
+    "function": null,
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "finding": "gets is inherently dangerous and cannot be used safely. Code: result = gets(dest);",
+    "resolution": "use fgets for bounded read from stdin"
+  },
+  {
+    "id": "JU-069",
+    "file": "juliet/tune/case_069.c",
+    "function": null,
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "finding": "gets is inherently dangerous and cannot be used safely. Code: result = gets(dest);",
+    "resolution": "use fgets for bounded read from stdin"
+  },
+  {
+    "id": "JU-071",
+    "file": "juliet/tune/case_071.c",
+    "function": null,
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "finding": "gets is inherently dangerous and cannot be used safely. Code: result = gets(dest);",
+    "resolution": "use fgets for bounded read from stdin"
+  }
+]

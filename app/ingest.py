@@ -103,7 +103,7 @@ def embed(texts: list[str]) -> list[list[float]]:
 def all_chunks() -> dict[str, list[Chunk]]:
     code = [c for p in sorted(SRC_DIR.glob("*.[ch]")) for c in chunk_c_file(p, p.name)]
     rules = chunk_guidelines((DATA_DIR / "guidelines" / "coding_guideline.md").read_text())
-    hist = chunk_history(json.loads((DATA_DIR / "history" / "approved_findings.json").read_text()))
+    hist = chunk_history([h for f in sorted((DATA_DIR / "history").glob("*.json")) for h in json.loads(f.read_text())])
     return {"code": code, "rules": rules, "history": hist}
 
 

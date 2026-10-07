@@ -64,13 +64,13 @@ def score(findings: list[dict], gt: list[dict]) -> dict:
                               for c in ("High", "Medium", "Low")}}
 
 
-def run_reviews(mode: str, model: str, pattern: str = "*.c") -> tuple[list[dict], dict]:
+def run_reviews(mode: str, model: str, pattern: str = "*.c", **options) -> tuple[list[dict], dict]:
     from app.review import review_file
     findings, times = [], {}
     for p in sorted(SRC_DIR.glob(pattern)):
         rel = p.relative_to(SRC_DIR).as_posix()
         t0 = time.time()
-        findings += review_file(rel, ALL, mode=mode, model=model)
+        findings += review_file(rel, ALL, mode=mode, model=model, **options)
         times[rel] = round(time.time() - t0, 1)
     return findings, times
 
@@ -145,6 +145,8 @@ def main():
     ap.add_argument("--modes", nargs="+", default=["tools", "llm", "hybrid"])
     ap.add_argument("--no-retrieval", action="store_true")
     ap.add_argument("--set", choices=list(SETS), default="main")
+    ap.add_argument("--history-k", type=int, default=1, help="past findings shown per function")
+    ap.add_argument("--focus", action="store_true", help="extra arithmetic/bounds pass")
     ap.add_argument("--append", action="store_true", help="keep runs already in results.json (e.g. another model)")
     a = ap.parse_args()
     pattern, gt_file, out_name = SETS[a.set]
@@ -160,7 +162,8 @@ def main():
         for model in ([None] if mode == "tools" else a.models):
             name = mode if mode == "tools" else f"{mode} / {model}"
             print("running", name, flush=True)
-            findings, times = run_reviews(mode, model or LLM_MODEL, pattern)
+            opts = {} if mode == "tools" else {"history_k": a.history_k, "focus_pass": a.focus}
+            findings, times = run_reviews(mode, model or LLM_MODEL, pattern, **opts)
             (OUT / f"findings_{a.set}_{name.replace(' / ', '_').replace(':', '-')}.json").write_text(json.dumps(findings, indent=1))
             res["runs"][name] = {"score": score(findings, gt), "checks": extra_checks(findings, gt),
                                  "avg_seconds_per_file": round(sum(times.values()) / len(times), 1), "seconds": times}

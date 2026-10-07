@@ -93,3 +93,8 @@ def test_build_index_keeps_old_index_when_embedding_fails(monkeypatch, tmp_path)
     except ConnectionError:
         pass
     assert ingest.collection("code", chromadb.PersistentClient(path=str(tmp_path))).count() == 1
+
+
+def test_history_includes_juliet_tuning_examples():
+    hist = ingest.all_chunks()["history"]
+    assert any(c["id"].startswith("HF-") for c in hist) and any(c["id"].startswith("JU-") for c in hist)

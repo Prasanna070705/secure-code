@@ -154,3 +154,26 @@ def test_verifier_sees_rule_and_called_functions(monkeypatch):
     callee = {**chunk, "id": "d", "function": "g", "text": "5: return NULL;"}
     review.verify(f(1), chunk, "m", rule_text="## ECU-R01: Check pointers", callees=[callee])
     assert "ECU-R01: Check pointers" in seen["u"] and "return NULL;" in seen["u"]
+
+
+def test_focus_pass_and_history_k(monkeypatch):
+    monkeypatch.setattr(review, "run_tools", lambda paths: [])
+    asked = {"history_n": set(), "focus": 0}
+    monkeypatch.setattr(review, "_search", lambda kind, q, n: asked["history_n"].add(n) or [] if kind == "history" else [])
+
+    def fake_chat(system, user, json_mode=False, model=None):
+        if system == review.FOCUS_SYSTEM:
+            asked["focus"] += 1
+            if "can_extract_signal" in user:
+                return json.dumps({"findings": [{"line": 53, "category": "integer-overflow", "rule": "ECU-R09",
+                                                 "message": "shift", "evidence": "((1u << length) - 1u)", "fix": "x"}]})
+        if system == review.VERIFY_SYSTEM:
+            return '{"real": true}'
+        return '{"findings": []}'
+    monkeypatch.setattr(review, "chat", fake_chat)
+    out = review.review_file("can_handler.c", LEAD, mode="llm", history_k=3, focus_pass=True)
+    assert asked["history_n"] == {3} and asked["focus"] > 0
+    assert (53, "integer-overflow") in {(f["line"], f["category"]) for f in out}
+    asked["focus"] = 0
+    review.review_file("can_handler.c", LEAD, mode="llm")
+    assert asked["focus"] == 0  # off by default
