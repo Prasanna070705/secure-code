@@ -30,3 +30,11 @@ def test_heldout_ground_truth_points_at_real_code():
         lines = (SRC_DIR / d["file"]).read_text().splitlines()
         assert d["function"] in "\n".join(lines[max(0, d["line"] - 41): d["line"]]), d["id"]
         assert d["category"] in CATEGORIES
+
+
+def test_heldout2_ground_truth_points_at_real_code():
+    held = json.loads((DATA_DIR / "ground_truth_heldout2.json").read_text())
+    for d in held:
+        lines = (SRC_DIR / d["file"]).read_text().splitlines()
+        assert d["function"] in "\n".join(lines[max(0, d["line"] - 41): d["line"]]), d["id"]
+        assert d["category"] in CATEGORIES

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "J-01",
+    "file": "heldout2/battery_monitor.c",
+    "line": 46,
+    "function": "bat_average_mv",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Sum of 12 samples of ~12-14 V in mV (~160000) overflows the uint16_t accumulator.",
+    "fix": "Accumulate in uint32_t."
+  },
+  {
+    "id": "J-02",
+    "file": "heldout2/battery_monitor.c",
+    "line": 66,
+    "function": "bat_strongest_low",
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "bat_find() returns NULL when no battery qualifies, but 'best' is dereferenced unchecked.",
+    "fix": "Return false when best == NULL."
+  },
+  {
+    "id": "J-03",
+    "file": "heldout2/battery_monitor.c",
+    "line": 73,
+    "function": "bat_copy_history",
+    "category": "null-pointer",
+    "rule": "ECU-R02",
+    "description": "malloc() result (and 'b') used without a NULL check.",
+    "fix": "Check copy (and b) for NULL before memcpy."
+  },
+  {
+    "id": "J-04",
+    "file": "heldout2/seat_heater.c",
+    "line": 18,
+    "function": "heater_duty",
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Guard uses '>' so lvl == HEATER_LEVELS reads duty_table[4], past the end.",
+    "fix": "Use '>='."
+  },
+  {
+    "id": "J-05",
+    "file": "heldout2/seat_heater.c",
+    "line": 34,
+    "function": "heater_set_level",
+    "category": "invalid-state",
+    "rule": "ECU-R17",
+    "description": "Heater can be switched back on while the over-temperature cut-off is latched.",
+    "fix": "Reject non-OFF levels while overtemp_latched is set."
+  },
+  {
+    "id": "J-06",
+    "file": "heldout2/seat_heater.c",
+    "line": 57,
+    "function": "heater_log",
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "description": "Unbounded sprintf of a caller string into a 32-byte buffer.",
+    "fix": "Use snprintf with sizeof(line)."
+  },
+  {
+    "id": "J-07",
+    "file": "heldout2/seat_heater.c",
+    "line": 48,
+    "function": "heater_temp_delta",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Difference of two int16_t values can exceed int16_t range and wraps when cast back.",
+    "fix": "Compute and return int32_t."
+  }
+]

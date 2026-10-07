@@ -11,7 +11,8 @@ from app.schema import CATEGORIES
 OUT = Path(__file__).parent / "results"
 # main = the set used during development; heldout = written before tuning and scored only at the end.
 SETS = {"main": ("*.c", "ground_truth.json", "results"),
-        "heldout": ("heldout/*.c", "ground_truth_heldout.json", "results_heldout")}
+        "heldout": ("heldout/*.c", "ground_truth_heldout.json", "results_heldout"),
+        "heldout2": ("heldout2/*.c", "ground_truth_heldout2.json", "results_heldout2")}
 ALL = {"username": "eval", "role": "reviewer", "allowed_paths": ["*"]}
 # Correct functions deliberately included to measure false alarms.
 DECOYS = {("crc_util.c", "crc16_ccitt"), ("crc_util.c", "crc8_sae_j1850"), ("crc_util.c", "crc16_verify"),
