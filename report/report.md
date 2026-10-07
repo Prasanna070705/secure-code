@@ -170,7 +170,7 @@ marked "cannot confirm, read the change" for AI-only findings).
 | Principle | Measures in this system |
 |---|---|
 | Grounding | RAG over approved code, rules and past findings; findings cite code chunk and rule; Q&A answers only from retrieved chunks and says "Not found in the indexed code" otherwise; invented rule ids are discarded |
-| Privacy / IP protection | Local LLM and embeddings; local ChromaDB and SQLite; all services on 127.0.0.1; works fully offline; usage statistics disabled; FileVault disk encryption |
+| Privacy / IP protection | Local LLM and embeddings; local ChromaDB and SQLite; all services on 127.0.0.1; works fully offline; usage statistics disabled. Disk encryption (FileVault) is recommended for deployment but was not enabled on the demo machine |
 | Security | Authentication (scrypt), per-user path authorization with traversal protection, audit log, prompt-injection defences, strict output validation, HTML escaping of all model text in the UI, sandboxed fix execution, token revocation on sign-out |
 | Human oversight | No automatic acceptance; fixes require build + re-scan + tests + reviewer action; every decision attributed and timestamped |
 | Transparency | Confidence level and source (tool / AI / both) on every finding; evaluation reports misses and false alarms |
@@ -211,7 +211,7 @@ dropped because it brought no gain, which kept the system simpler. The overall c
 preserving, locally hosted review assistant is feasible on a standard laptop, provided it is designed to support
 qualified reviewers rather than replace them.
 
-**Limitations.** Synthetic code is smaller and cleaner than production code; a 7B model misses subtle
+**Limitations.** The demo machine does not have disk encryption enabled, so the "encrypt" part of the "encrypt and isolate" control is addressed by isolation only in this pilot; a deployment would enable FileVault (or an equivalent) on every machine holding code or the index. Synthetic code is smaller and cleaner than production code; a 7B model misses subtle
 multi-function bugs; the function chunker targets ordinary C (macro-heavy code would need a real parser); MISRA
 coverage is bounded by the free cppcheck add-on; the ±3-line matching rule can under-count findings reported at
 a different but related line (e.g. at a `return` instead of the declaration).

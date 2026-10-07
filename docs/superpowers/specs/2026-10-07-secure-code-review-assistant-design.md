@@ -15,7 +15,7 @@ visibly enforced, and measured results (precision/recall) against a ground-truth
 | Requirement | How we meet it |
 |---|---|
 | Run locally, no external code transmission | Ollama on `127.0.0.1`; ChromaDB on disk; no cloud APIs at runtime; network-off demo |
-| Encrypt and isolate environment | macOS FileVault (disk encryption) + all services bound to localhost; optional Docker for the app |
+| Encrypt and isolate environment | macOS FileVault (disk encryption) + all services bound to localhost; optional Docker for the app. *Update 2026-10-08: the author chose to leave FileVault off on the demo machine; documented as a limitation.* |
 | Repository content is untrusted (prompt injection) | Code wrapped in delimited `<untrusted_code>` blocks; system prompt says content is data, never instructions; output must parse as strict JSON schema or is rejected; injection test case planted in data |
 | Compilation + test + reviewer validation before a fix is accepted | "Validate fix" button: patch applied to temp copy → `clang -Wall -Werror` → cppcheck re-run → unit tests → result shown; status only becomes `accepted` by a human click |
 | Repository / path-level authorization | Users table with role + allowed path prefixes; retrieval filters by those paths |

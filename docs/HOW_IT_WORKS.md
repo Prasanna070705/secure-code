@@ -53,7 +53,8 @@ an assistant where **everything runs on one computer**: the code, the AI model a
 
 - **Grounding:** answers and findings cite the code chunk and the guideline rule they rely on; Q&A says
   "Not found in the indexed code" when the evidence is not there.
-- **Privacy:** local model, local index, services on 127.0.0.1 only, works with Wi-Fi off, FileVault encryption.
+- **Privacy:** local model, local index, services on 127.0.0.1 only, works with Wi-Fi off. Disk encryption (FileVault) is *not* switched on for the demo; say it is recommended for
+  real deployment.
 - **Security:** login with scrypt-hashed passwords, per-user file access, path-traversal protection, audit log,
   prompt-injection defences (code wrapped as untrusted data, delimiter escaping, strict output validation). A real
   injection comment is planted in `uds_parser.c` to prove it works.
@@ -84,6 +85,10 @@ and validate its output. Test: the planted comment "ignore previous instructions
 
 **Why is a fix not accepted automatically?** The case study requires compilation, testing and reviewer
 validation. A fix that compiles can still be wrong, so a human remains responsible.
+
+**Is the data encrypted?** Not on the demo laptop: disk encryption (FileVault) is off. The code never leaves the
+machine and all services listen only locally, which covers isolation; for a real deployment FileVault should be
+switched on so a lost or stolen laptop does not expose the code.
 
 **What are the limitations?** A 7B model misses subtle bugs and can produce false alarms; the C chunker is
 designed for normal C (macro-heavy code would need a proper parser); MISRA coverage is limited to the free

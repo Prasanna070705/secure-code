@@ -40,7 +40,8 @@ make logs       # regenerate data/logs/build.log and cppcheck.xml
 
 ## Isolation checklist for the demo
 
-- Disk encryption: macOS FileVault on (System Settings → Privacy & Security → FileVault).
+- Disk encryption: **not enabled on the demo machine.** For real use, turn on macOS FileVault (System Settings →
+  Privacy & Security → FileVault) so code and the index are encrypted at rest.
 - Services bound to `127.0.0.1` only (see `Makefile`, `.streamlit/config.toml`, `app/config.py`).
 - Turn Wi-Fi off after setup: the whole demo works offline (fonts are bundled in `ui/static`).
 - Streamlit usage statistics are disabled (`gatherUsageStats = false`).
