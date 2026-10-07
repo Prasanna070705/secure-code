@@ -118,6 +118,8 @@ def run_clang(paths: list[Path]) -> list[Finding]:
     for p in paths:
         if p.suffix == ".c":
             out += parse_clang_text(_run(["clang", "--analyze", "-Xanalyzer", "-analyzer-output=text",
+                                          # opt-in checker for unbounded copies (strcpy/strcat), off by default
+                                          "-Xanalyzer", "-analyzer-checker=security.insecureAPI.strcpy",
                                           "-I.", p.name, "-o", "/dev/null"], p.parent))
     return out
 

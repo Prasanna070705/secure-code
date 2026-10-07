@@ -49,3 +49,10 @@ def test_missing_tool_is_reported_not_silent(monkeypatch):
     monkeypatch.setattr(analyzers.subprocess, "run", missing)
     with pytest.raises(analyzers.ToolUnavailable):
         analyzers.run_tools([Path("tests/fixtures/mini_src/a.c")])
+
+
+def test_clang_flags_strcpy_as_insecure_api(tmp_path):
+    c = tmp_path / "s.c"
+    c.write_text('#include <string.h>\nvoid f(char *d, const char *s)\n{\n    strcpy(d, s);\n}\n')
+    fs = analyzers.run_clang([c])
+    assert ("s.c", 4, "insecure-api") in {(x["file"], x["line"], x["category"]) for x in fs}

@@ -92,3 +92,39 @@ def test_invented_rule_does_not_raise_confidence(monkeypatch):
 def test_duplicate_llm_findings_collapsed():
     out = review.merge([], [f(50, cat="misra"), f(50, cat="misra")])
     assert len(out) == 1
+
+
+def test_tool_findings_in_subfolder_use_full_path(monkeypatch):
+    monkeypatch.setattr(review, "run_tools", lambda paths: [{**f(37, source="tool"), "file": "door_lock.c"}])
+    (x,) = review.review_file("heldout/door_lock.c", LEAD, mode="tools")
+    assert x["file"] == "heldout/door_lock.c" and x["function"] == "lock_request_unlock"
+
+
+def test_verify_pass_drops_rejected_llm_findings(monkeypatch):
+    monkeypatch.setattr(review, "run_tools", lambda paths: [{**f(24, cat="out-of-bounds", source="tool", rule="ECU-R05"),
+                                                            "file": "can_handler.c"}])
+    monkeypatch.setattr(review, "_search", lambda kind, q, n: [])
+    calls = []
+
+    def fake_chat(system, user, json_mode=False, model=None):
+        if system == review.VERIFY_SYSTEM:
+            calls.append(user)
+            return json.dumps({"real": "line 42" not in user, "reason": "r"})
+        items = []
+        if "can_store_frame" in user:
+            items.append({"line": 24, "category": "out-of-bounds", "rule": "ECU-R05", "message": "m", "evidence": "e", "fix": "y"})
+        if "can_get_frame" in user:
+            items.append({"line": 36, "category": "null-pointer", "rule": "ECU-R01", "message": "keep", "evidence": "e", "fix": "y"})
+        if "can_extract_signal" in user:
+            items.append({"line": 42, "category": "misra", "rule": "ECU-R06", "message": "drop", "evidence": "e", "fix": "y"})
+        return json.dumps({"findings": items})
+    monkeypatch.setattr(review, "chat", fake_chat)
+    out = {(x["line"], x["category"]) for x in review.review_file("can_handler.c", LEAD)}
+    assert (24, "out-of-bounds") in out and (36, "null-pointer") in out and (42, "misra") not in out
+    assert len(calls) == 2  # hybrid finding (tool-confirmed) is not re-verified
+
+
+def test_unparseable_verdict_keeps_finding(monkeypatch):
+    monkeypatch.setattr(review, "chat", lambda *a, **k: "not json")
+    chunk = {"id": "c", "kind": "code", "text": "1: x", "path": "a.c", "function": "f", "start_line": 1, "end_line": 1}
+    assert review.verify(f(1), chunk, "m") is True

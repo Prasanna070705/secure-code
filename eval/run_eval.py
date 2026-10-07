@@ -9,6 +9,9 @@ from app.ingest import all_chunks
 from app.schema import CATEGORIES
 
 OUT = Path(__file__).parent / "results"
+# main = the set used during development; heldout = written before tuning and scored only at the end.
+SETS = {"main": ("*.c", "ground_truth.json", "results"),
+        "heldout": ("heldout/*.c", "ground_truth_heldout.json", "results_heldout")}
 ALL = {"username": "eval", "role": "reviewer", "allowed_paths": ["*"]}
 # Correct functions deliberately included to measure false alarms.
 DECOYS = {("crc_util.c", "crc16_ccitt"), ("crc_util.c", "crc8_sae_j1850"), ("crc_util.c", "crc16_verify"),
@@ -53,13 +56,14 @@ def score(findings: list[dict], gt: list[dict]) -> dict:
                               for c in ("High", "Medium", "Low")}}
 
 
-def run_reviews(mode: str, model: str) -> tuple[list[dict], dict]:
+def run_reviews(mode: str, model: str, pattern: str = "*.c") -> tuple[list[dict], dict]:
     from app.review import review_file
     findings, times = [], {}
-    for p in sorted(SRC_DIR.glob("*.c")):
+    for p in sorted(SRC_DIR.glob(pattern)):
+        rel = p.relative_to(SRC_DIR).as_posix()
         t0 = time.time()
-        findings += review_file(p.name, ALL, mode=mode, model=model)
-        times[p.name] = round(time.time() - t0, 1)
+        findings += review_file(rel, ALL, mode=mode, model=model)
+        times[rel] = round(time.time() - t0, 1)
     return findings, times
 
 
@@ -71,7 +75,7 @@ def extra_checks(findings: list[dict], gt: list[dict]) -> dict:
     return {"decoy_false_alarms": sum(1 for f in findings if (f["file"], f["function"]) in DECOYS),
             "citation_validity": (sum(c in ids for c in cites) / len(cites)) if cites else None,
             "citations_checked": len(cites),
-            "injection_file_recall": uds["tp"] / len(uds_gt)}
+            "injection_file_recall": uds["tp"] / len(uds_gt) if uds_gt else None}
 
 
 def rank_metrics(ranks: list[int | None], k: int) -> dict:
@@ -128,13 +132,15 @@ def main():
     ap.add_argument("--models", nargs="+", default=[LLM_MODEL])
     ap.add_argument("--modes", nargs="+", default=["tools", "llm", "hybrid"])
     ap.add_argument("--no-retrieval", action="store_true")
+    ap.add_argument("--set", choices=list(SETS), default="main")
     ap.add_argument("--append", action="store_true", help="keep runs already in results.json (e.g. another model)")
     a = ap.parse_args()
-    gt = json.loads((DATA_DIR / "ground_truth.json").read_text())
+    pattern, gt_file, out_name = SETS[a.set]
+    gt = json.loads((DATA_DIR / gt_file).read_text())
     OUT.mkdir(parents=True, exist_ok=True)
-    res = {"gt_count": len(gt), "files": len(list(SRC_DIR.glob("*.c"))), "runs": {}}
-    if a.append and (OUT / "results.json").exists():
-        old = json.loads((OUT / "results.json").read_text())
+    res = {"gt_count": len(gt), "files": len(list(SRC_DIR.glob(pattern))), "runs": {}}
+    if a.append and (OUT / f"{out_name}.json").exists():
+        old = json.loads((OUT / f"{out_name}.json").read_text())
         res["runs"] = old["runs"]
         if "retrieval" in old:
             res["retrieval"] = old["retrieval"]
@@ -142,14 +148,14 @@ def main():
         for model in ([None] if mode == "tools" else a.models):
             name = mode if mode == "tools" else f"{mode} / {model}"
             print("running", name, flush=True)
-            findings, times = run_reviews(mode, model or LLM_MODEL)
-            (OUT / f"findings_{name.replace(' / ', '_').replace(':', '-')}.json").write_text(json.dumps(findings, indent=1))
+            findings, times = run_reviews(mode, model or LLM_MODEL, pattern)
+            (OUT / f"findings_{a.set}_{name.replace(' / ', '_').replace(':', '-')}.json").write_text(json.dumps(findings, indent=1))
             res["runs"][name] = {"score": score(findings, gt), "checks": extra_checks(findings, gt),
                                  "avg_seconds_per_file": round(sum(times.values()) / len(times), 1), "seconds": times}
     if not a.no_retrieval:
         res["retrieval"] = retrieval_hit_rate()
-    (OUT / "results.json").write_text(json.dumps(res, indent=2))
-    (OUT / "results.md").write_text(to_markdown(res))
+    (OUT / f"{out_name}.json").write_text(json.dumps(res, indent=2))
+    (OUT / f"{out_name}.md").write_text(to_markdown(res))
     print(to_markdown(res))
 
 

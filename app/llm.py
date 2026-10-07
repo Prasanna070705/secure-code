@@ -76,6 +76,20 @@ def build_review_prompt(chunk: Chunk, rules: list[Chunk], history: list[Chunk],
     return REVIEW_SYSTEM, "\n\n".join(parts)
 
 
+def _snap_line(chunk: Chunk, line: int, evidence: str) -> int:
+    """Small models often quote the right code but miscount lines: move to the line containing the quote."""
+    quote = " ".join(evidence.split())
+    if len(quote) < 6:
+        return line
+    hits = []
+    for row in chunk["text"].splitlines():
+        num, _, code = row.partition(": ")
+        code = " ".join(code.split())
+        if num.isdigit() and code and (quote in code or (len(code) >= 6 and code in quote)):
+            hits.append(int(num))
+    return min(hits, key=lambda n: abs(n - line)) if hits else line
+
+
 def parse_findings(raw: str, chunk: Chunk, known_rules: set[str] | None = None) -> list[Finding]:
     """Keep only well-formed findings that point inside `chunk`; anything else is dropped."""
     try:
@@ -92,6 +106,7 @@ def parse_findings(raw: str, chunk: Chunk, known_rules: set[str] | None = None) 
         if (not isinstance(line, int) or not chunk["start_line"] <= line <= chunk["end_line"]
                 or it.get("category") not in CATEGORIES):
             continue
+        line = _snap_line(chunk, line, str(it.get("evidence", "")))
         rule = it.get("rule")
         if not isinstance(rule, str) or not rule.startswith("ECU-R") or (known_rules and rule not in known_rules):
             rule = None

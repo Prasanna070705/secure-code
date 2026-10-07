@@ -92,3 +92,21 @@ def test_chat_disables_thinking(monkeypatch):
     monkeypatch.setattr(llm.requests, "post", lambda url, json, timeout: sent.update(json) or R())
     llm.chat("s", "u", json_mode=True, model="qwen3:8b")
     assert sent["think"] is False and sent["format"] == "json"
+
+
+SNAP_CHUNK = {"id": "x.c:10-14", "kind": "code", "path": "x.c", "function": "f", "start_line": 10, "end_line": 14,
+              "text": "10: void f(int *p)\n11: {\n12:     int v = 0;\n13:     v = *p;\n14: }"}
+
+
+def test_line_snaps_to_quoted_evidence():
+    (f,) = llm.parse_findings(json.dumps({"findings": [
+        {"line": 11, "category": "null-pointer", "rule": None, "message": "m", "evidence": "v = *p;", "fix": None}]}),
+        SNAP_CHUNK)
+    assert f["line"] == 13
+
+
+def test_line_kept_when_evidence_not_found():
+    (f,) = llm.parse_findings(json.dumps({"findings": [
+        {"line": 12, "category": "null-pointer", "rule": None, "message": "m", "evidence": "something else", "fix": None}]}),
+        SNAP_CHUNK)
+    assert f["line"] == 12
