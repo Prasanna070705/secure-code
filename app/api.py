@@ -75,8 +75,14 @@ class Login(BaseModel):
     password: str
 
 
+class Turn(BaseModel):
+    question: str
+    answer: str
+
+
 class Ask(BaseModel):
     question: str
+    history: list[Turn] = []
 
 
 class ReviewReq(BaseModel):
@@ -167,7 +173,7 @@ def source(file: str, user: dict = Depends(current_user)):
 @app.post("/ask")
 def ask(body: Ask, user: dict = Depends(current_user)):
     db.audit(con(), user["username"], "ask", body.question[:200])
-    return answer(body.question, user)
+    return answer(body.question, user, history=[t.model_dump() for t in body.history])
 
 
 @app.post("/review")

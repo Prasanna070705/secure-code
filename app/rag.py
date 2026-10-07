@@ -41,9 +41,24 @@ def _context(chunks: list[Chunk]) -> str:
                        for c in chunks)
 
 
-def answer(question: str, user: dict) -> dict:
-    chunks = retrieve(question, user)
-    reply = chat(QA_SYSTEM, f"Context chunks:\n\n{_context(chunks)}\n\nQuestion: {question}")
+HISTORY_TURNS = 3  # earlier exchanges sent with a follow-up question
+CONV = re.compile(r"<(\s*/?\s*conversation\s*)>", re.I)
+
+
+def _conversation(history: list[dict]) -> str:
+    """Last few exchanges as a data block; any fake delimiter inside them is escaped."""
+    turns = [f"User: {h.get('question', '')[:500]}\nAssistant: {h.get('answer', '')[:1500]}" for h in history]
+    return "<conversation>\n" + CONV.sub(r"&lt;\1&gt;", "\n\n".join(turns)) + "\n</conversation>\n\n"
+
+
+def answer(question: str, user: dict, history: list[dict] | None = None) -> dict:
+    """Cited answer. `history` (earlier question/answer pairs) lets follow-ups like 'explain that' work."""
+    history = (history or [])[-HISTORY_TURNS:]
+    # A follow-up such as "explain that more simply" has no topic words of its own: search with the last question too.
+    query = f"{history[-1].get('question', '')} {question}" if history else question
+    chunks = retrieve(query, user)
+    conv = _conversation(history) if history else ""
+    reply = chat(QA_SYSTEM, f"{conv}Context chunks:\n\n{_context(chunks)}\n\nQuestion: {question}")
     by_id = {c["id"]: c for c in chunks}
     cited = list(dict.fromkeys(i for i in re.findall(r"\[([^\]\[]+)\]", reply) if i in by_id))
     return {"answer": reply, "citations": cited, "sources": [by_id[i] for i in cited]}

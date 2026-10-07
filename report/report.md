@@ -82,7 +82,7 @@ finding → build a prompt with tool hints → call the local LLM in JSON mode �
 |---|---|---|
 | Configuration | `app/config.py` | All endpoints on 127.0.0.1; model names in one place |
 | Chunking and index | `app/ingest.py` | Comment- and string-aware brace counter; index rebuilt only after embedding succeeds |
-| Retrieval and Q&A | `app/rag.py` | Authorization filter; answers must cite chunk ids; only ids actually retrieved are returned as citations |
+| Retrieval and Q&A | `app/rag.py` | Authorization filter; answers must cite chunk ids; only ids actually retrieved are returned as citations; short conversation memory (last 3 exchanges, sent as escaped data) so follow-ups like "explain that more simply" work |
 | Static analysis | `app/analyzers.py` | cppcheck (+MISRA), clang analyzer, compiler warnings mapped to categories and guideline rules; a missing tool is skipped |
 | LLM guardrails | `app/llm.py` | Untrusted-code delimiters with escaping of all variants; fixed system prompt; output validated (line inside chunk, known category, known rule) |
 | Review engine | `app/review.py` | Merge rule (same file and category, ≤ 3 lines apart = hybrid), deterministic confidence rule, summaries with include/call lists |

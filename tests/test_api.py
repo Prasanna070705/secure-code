@@ -160,3 +160,17 @@ def test_only_reviewers_run_fix_checks(client):
     dev = login(client, "dev1", "dev1pass")
     r = client.post(f"/findings/{fid}/validate", json={"original": "a", "replacement": "b"}, headers=dev)
     assert r.status_code == 403
+
+
+def test_ask_passes_history(client, monkeypatch):
+    got = {}
+
+    def fake_answer(q, user, history=None):
+        got["history"] = history
+        return {"answer": "a", "citations": [], "sources": []}
+    monkeypatch.setattr(api, "answer", fake_answer)
+    h = login(client, "lead1", "lead1pass")
+    r = client.post("/ask", json={"question": "simpler please",
+                                  "history": [{"question": "q1", "answer": "a1"}]}, headers=h)
+    assert r.status_code == 200 and got["history"] == [{"question": "q1", "answer": "a1"}]
+    assert client.post("/ask", json={"question": "q"}, headers=h).status_code == 200  # history optional

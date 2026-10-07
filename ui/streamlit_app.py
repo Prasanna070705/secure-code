@@ -240,11 +240,17 @@ warnings explained. Unfamiliar word? Every term is explained on the **Glossary**
 
 def page_ask():
     header("Ask about the code", "Ask in plain English. Answers come only from the indexed code and the internal "
-           "coding guideline, with a reference to each source. If the answer isn't there, it says so.")
+           "coding guideline, with a reference to each source. If the answer isn't there, it says so. "
+           "You can follow up, for example \"explain that more simply\"; the last three exchanges are remembered "
+           "until you clear the conversation or sign out.")
     notice()
     hist = st.session_state.setdefault("chat", [])
     if not hist:
         st.info("Try: *How is the vehicle speed decoded from the CAN frame?* or *Which rule covers switch statements?*")
+    elif st.button("Clear conversation", icon=":material/restart_alt:",
+                   help="Start a new conversation. The assistant forgets the earlier questions."):
+        hist.clear()
+        st.rerun()
     for m in hist:
         with st.chat_message(m["role"]):
             st.markdown(m["content"])
@@ -253,9 +259,12 @@ def page_ask():
                     st.code(s["text"], language="c" if s["kind"] == "code" else "markdown")
     q = st.chat_input("Ask a question about the code...")
     if q:
+        # Earlier question/answer pairs, so follow-ups like "explain that more simply" have context.
+        pairs = [{"question": a["content"], "answer": b["content"]} for a, b in zip(hist, hist[1:])
+                 if a["role"] == "user" and b["role"] == "assistant"]  # a failed question has no answer and is skipped
         hist.append({"role": "user", "content": q})
         with st.spinner("Searching the code and asking the local AI..."):
-            res = call("POST", "/ask", json={"question": q})
+            res = call("POST", "/ask", json={"question": q, "history": pairs[-3:]})
         if res:
             hist.append({"role": "assistant", "content": res["answer"], "sources": res["sources"]})
         st.rerun()

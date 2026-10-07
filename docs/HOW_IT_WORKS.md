@@ -79,6 +79,10 @@ numbers, which lets us search by meaning rather than exact words.
 **What stops the AI from inventing bugs?** Line numbers must fall inside the function, the category must be one
 of 8, the rule must exist, confidence is lower without tool agreement, and a human decides.
 
+**Does the chat remember earlier questions?** Yes, the last three exchanges, so you can say "explain that more
+simply". It is sent to the AI as marked-off conversation data, never as instructions, and it is forgotten when
+you press Clear conversation or sign out.
+
 **What is prompt injection and how do you stop it?** Hidden text in the data that tries to command the AI. We
 mark code as untrusted data, escape any fake end-of-data markers, tell the model to ignore instructions in code,
 and validate its output. Test: the planted comment "ignore previous instructions..." in `uds_parser.c`.
