@@ -1,7 +1,9 @@
 # Secure Code Debugging and Review Assistant
 
 **Technical report, Case Study 4, TechPulse FY-26 Applied AI/ML**
-Student / team: ______________________ · University: ______________________ · Date: October 2026
+Student: Dsaigi Prasanna Jagannath · Roll No. CB.AI.U4AID23065 · prasanna123sonu@gmail.com  
+University: ______________________  
+Date: October 2026
 
 ## 1. Problem statement and intended users
 

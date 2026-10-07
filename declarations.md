@@ -1,7 +1,8 @@
 # Academic Integrity and AI-Tool Usage Declaration
 
 Case study: **CS4 Secure Code Debugging and Review Assistant**
-Student / team: ______________________  University: ______________________
+Student: Dsaigi Prasanna Jagannath · Roll No. CB.AI.U4AID23065 · prasanna123sonu@gmail.com  
+University: ______________________
 
 ## 1. Academic integrity
 
