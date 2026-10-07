@@ -34,7 +34,13 @@ def merge(tool: list[Finding], llm: list[Finding]) -> list[Finding]:
         out.append({**l, "line": t["line"], "rule": l["rule"] or t["rule"], "source": "hybrid",
                     "evidence": f"{t['evidence']} | LLM: {l['evidence']}",
                     "citations": list(dict.fromkeys(l["citations"] + t["citations"]))})
-    return out + [l for i, l in enumerate(llm) if i not in used]
+    seen = {(f["file"], f["line"], f["category"]) for f in out}
+    for i, l in enumerate(llm):
+        key = (l["file"], l["line"], l["category"])
+        if i not in used and key not in seen:  # the model sometimes repeats a finding verbatim
+            seen.add(key)
+            out.append(l)
+    return out
 
 
 def assign_confidence(f: Finding) -> str:

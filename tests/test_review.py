@@ -87,3 +87,8 @@ def test_invented_rule_does_not_raise_confidence(monkeypatch):
         if "can_store_frame" in a[1] else '{"findings": []}')
     (x,) = review.review_file("can_handler.c", LEAD, mode="llm")
     assert x["rule"] is None and x["confidence"] == "Low"
+
+
+def test_duplicate_llm_findings_collapsed():
+    out = review.merge([], [f(50, cat="misra"), f(50, cat="misra")])
+    assert len(out) == 1
