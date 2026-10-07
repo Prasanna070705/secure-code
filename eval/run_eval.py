@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from app.config import DATA_DIR, LLM_MODEL, SRC_DIR
-from app.ingest import all_chunks
+from app.ingest import all_chunks, chunk_c_file
 from app.schema import CATEGORIES
 
 OUT = Path(__file__).parent / "results"
@@ -69,6 +69,8 @@ def run_reviews(mode: str, model: str, pattern: str = "*.c") -> tuple[list[dict]
 
 def extra_checks(findings: list[dict], gt: list[dict]) -> dict:
     ids = {c["id"] for chunks in all_chunks().values() for c in chunks}
+    for rel in {f["file"] for f in findings}:  # chunks of the reviewed files themselves (held-out files are not indexed)
+        ids |= {c["id"] for c in chunk_c_file(SRC_DIR / rel, rel)}
     cites = [c for f in findings if f["source"] != "tool" for c in f["citations"]]
     uds_gt = [g for g in gt if g["file"] == "uds_parser.c"]
     uds = match([f for f in findings if f["file"] == "uds_parser.c"], uds_gt)

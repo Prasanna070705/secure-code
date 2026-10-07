@@ -35,3 +35,10 @@ def test_rank_metrics():
     m = rank_metrics(ranks, k=3)
     assert m["mrr"] == (1 + 1 / 3 + 0 + 1 / 2) / 4
     assert m["recall_at_1"] == 0.25 and m["recall_at_k"] == 0.75
+
+
+def test_citation_validity_counts_reviewed_file_chunks():
+    from eval.run_eval import extra_checks
+    fs = [{"file": "heldout/door_lock.c", "function": "lock_get_state", "line": 21, "category": "misra",
+           "message": "", "source": "llm", "citations": ["heldout/door_lock.c:19-22", "ECU-R13"]}]
+    assert extra_checks(fs, [])["citation_validity"] == 1.0
