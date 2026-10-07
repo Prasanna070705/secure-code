@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.x"/>
+    <errors>
+        <error id="arrayIndexOutOfBounds" severity="error" msg="Array &apos;adc_window[16]&apos; accessed at index 16, which is out of bounds." verbose="v" cwe="788" file0="data/ecu_src/sensor_adc.c">
+            <location file="data/ecu_src/sensor_adc.c" line="71" column="20" info="Array index out of bounds"/>
+        </error>
+        <error id="resourceLeak" severity="error" msg="Resource leak: fp" verbose="v" cwe="775" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="66" column="16"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation" verbose="v" file0="data/ecu_src/main.c">
+            <location file="data/ecu_src/main.c" line="35" column="5"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation" verbose="v" file0="data/ecu_src/main.c">
+            <location file="data/ecu_src/main.c" line="40" column="5"/>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;x&apos; is never used." verbose="v" file0="data/ecu_src/main.c">
+            <location file="data/ecu_src/main.c" line="3" column="1"/>
+        </error>
+        <error id="checkersReport" severity="information" msg="Active checkers" verbose="v"/>
+    </errors>
+</results>

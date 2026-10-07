@@ -1,0 +1,4 @@
+nvm_storage.c:38:16: warning: Potential leak of memory pointed to by 'frame' [unix.Malloc]
+   38 |         return ECU_ERR_IO;
+state_machine.c:58:5: warning: Undefined or garbage value returned to caller [core.uninitialized.UndefReturn]
+state_machine.c:84:9: warning: Value stored to 'pattern' is never read [deadcode.DeadStores]

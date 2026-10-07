@@ -1,0 +1,6 @@
+sensor_adc.c:24:9: warning: variable 'sum' is uninitialized when used here [-Wuninitialized]
+   24 |         sum += adc_window[i];
+sensor_adc.c:21:17: note: initialize the variable 'sum' to silence this warning
+foo.c:12:5: warning: unused variable 'x' [-Wunused-variable]
+bar.c:3:1: error: unknown type name 'uint9_t'
+1 warning generated.
