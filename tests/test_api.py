@@ -112,3 +112,51 @@ def test_health_reports_ollama_state(client, monkeypatch):
     monkeypatch.setattr(api.requests, "get", down)
     h = client.get("/health").json()
     assert h == {"api": True, "ollama": False, "llm_model": False, "embed_model": False, "llm_name": api.LLM_MODEL}
+
+
+def test_log_analyze_survives_non_object_json(client, monkeypatch):
+    monkeypatch.setattr(api, "chat", lambda *a, **k: '[{"index": 0}]')
+    r = client.post("/logs/analyze", json={"text": "can_handler.c:24:9: warning: x [-Wfoo]"},
+                    headers=login(client, "lead1", "lead1pass"))
+    assert r.status_code == 200 and r.json()[0]["file"] == "can_handler.c"
+
+
+def test_logout_revokes_token(client):
+    h = login(client, "lead1", "lead1pass")
+    assert client.post("/logout", headers=h).status_code == 200
+    assert client.get("/files", headers=h).status_code == 401
+
+
+def test_missing_tool_is_503(client, monkeypatch):
+    from app.analyzers import ToolUnavailable
+
+    def missing(*a, **k):
+        raise ToolUnavailable("cppcheck is not installed")
+    monkeypatch.setattr(api, "review_file", missing)
+    r = client.post("/review", json={"file": "can_handler.c", "mode": "tools"}, headers=login(client, "lead1", "lead1pass"))
+    assert r.status_code == 503 and "cppcheck" in r.json()["detail"]
+
+
+def test_lazy_db_init_is_thread_safe(tmp_path, monkeypatch):
+    import threading
+    monkeypatch.setattr(api, "CON", None)
+    monkeypatch.setattr(api, "DB_PATH", tmp_path / "race.sqlite")
+    errors = []
+
+    def go():
+        try:
+            api.con()
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+    ts = [threading.Thread(target=go) for _ in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert not errors and api.CON.execute("select count(*) from users").fetchone()[0] == 2
+
+
+def test_only_reviewers_run_fix_checks(client):
+    lead = login(client, "lead1", "lead1pass")
+    fid = client.post("/review", json={"file": "can_handler.c"}, headers=lead).json()[0]["id"]
+    dev = login(client, "dev1", "dev1pass")
+    r = client.post(f"/findings/{fid}/validate", json={"original": "a", "replacement": "b"}, headers=dev)
+    assert r.status_code == 403

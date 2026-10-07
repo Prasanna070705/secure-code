@@ -50,3 +50,16 @@ def test_history_about_forbidden_files_filtered(monkeypatch):
     monkeypatch.setattr(rag, "_search", search)
     ids = [c["id"] for c in rag.retrieve("q", DEV, k=12)]
     assert ids == ["HF-2"]
+
+
+def test_embedding_server_down_is_llm_unavailable(monkeypatch):
+    import pytest
+    import requests
+    from app import ingest
+    from app.llm import LLMUnavailable
+
+    def down(*a, **k):
+        raise requests.ConnectionError("refused")
+    monkeypatch.setattr(ingest.requests, "post", down)
+    with pytest.raises(LLMUnavailable):
+        ingest.embed(["x"])

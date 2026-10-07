@@ -31,7 +31,8 @@ an assistant where **everything runs on one computer**: the code, the AI model a
 9. **Findings are saved** with status *open*, and every action is written to the audit log.
 10. **A human decides**: accept, reject, or check a fix.
 11. **Fix check**: the suggested change is applied to a *temporary copy* of the code, which is then compiled,
-    re-scanned, and unit-tested. Only if all four steps pass can the finding be marked *fixed*. The real code is
+    re-scanned, and unit-tested inside a macOS sandbox with no network and no access to the database or index.
+    Only reviewers can run it. Only if all four steps pass can the finding be marked *fixed*. The real code is
     never touched. (`app/fixcheck.py`)
 12. **Export** writes approved findings to `outbox/` as JSON and Markdown for the team's workflow tool.
 

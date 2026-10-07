@@ -74,7 +74,8 @@ def seed_demo_users(con) -> None:
 
 
 def verify_user(con, username: str, password: str) -> dict | None:
-    row = con.execute("select * from users where username=?", (username,)).fetchone()
+    with _LOCK:
+        row = con.execute("select * from users where username=?", (username,)).fetchone()
     # Hash even for unknown users so response time does not reveal which usernames exist.
     digest = _hash(password, row["salt"] if row else _DUMMY_SALT)
     if row is None or not hmac.compare_digest(row["pw_hash"], digest):
@@ -106,6 +107,12 @@ def add_findings(con, findings: list[Finding], user: str) -> list[int]:
         for f in findings:
             if (f.get("category") not in CATEGORIES or f.get("source") not in SOURCES
                     or f.get("confidence") not in CONFIDENCES):
+                continue
+            # Re-reviewing a file must not duplicate a finding or lose the decision already taken on it.
+            old = con.execute("select id from findings where file=? and line=? and category=?",
+                              (f["file"], f["line"], f["category"])).fetchone()
+            if old:
+                ids.append(old["id"])
                 continue
             cur = con.execute(
                 "insert into findings(file, function, line, category, rule, message, evidence, fix, source,"
@@ -151,7 +158,8 @@ def list_findings(con, user: dict | None = None, **filters) -> list[dict]:
         raise ValueError(f"unknown filter(s): {sorted(unknown)}")
     items = [(k, v) for k, v in filters.items() if v is not None]
     sql = "select * from findings" + (" where " + " and ".join(f"{k}=?" for k, _ in items) if items else "")
-    rows = [dict(r) for r in con.execute(sql + " order by id", [v for _, v in items])]
+    with _LOCK:
+        rows = [dict(r) for r in con.execute(sql + " order by id", [v for _, v in items])]
     for r in rows:
         r["citations"] = json.loads(r["citations"] or "[]")
     return [r for r in rows if user is None or is_allowed(user, r["file"])]

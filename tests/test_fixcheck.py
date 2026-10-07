@@ -59,3 +59,27 @@ def test_scan_window_survives_line_removal(monkeypatch):
     monkeypatch.setattr(fixcheck, "run_tools", lambda paths: [{**FINDING, "line": 4}])
     r = fixcheck.validate_fix("a.c", "    int *p = malloc(sizeof(int));\n    int v;\n\n", "", FINDING, src_dir=MINI)
     assert r["applied"] and not r["scan_clean"]
+
+
+def test_sandbox_blocks_secret_reads_and_network(tmp_path):
+    secret = tmp_path / "secret.db"
+    secret.write_text("hashes")
+    ok_read = fixcheck._sandboxed(["cat", str(secret)], tmp_path, deny=[secret])
+    assert ok_read.returncode != 0
+    import socket
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen()
+    port = str(srv.getsockname()[1])
+    plain = fixcheck.subprocess.run(["/usr/bin/nc", "-z", "-w", "2", "127.0.0.1", port], capture_output=True)
+    boxed = fixcheck._sandboxed(["/usr/bin/nc", "-z", "-w", "2", "127.0.0.1", port], tmp_path, deny=[])
+    srv.close()
+    assert plain.returncode == 0 and boxed.returncode != 0
+
+
+def test_make_timeout_is_a_failed_step_not_a_crash(monkeypatch):
+    def hang(*a, **k):
+        raise fixcheck.subprocess.TimeoutExpired("make", 300)
+    monkeypatch.setattr(fixcheck, "_sandboxed", hang)
+    ok, log = fixcheck._make("test", MINI)
+    assert not ok and "timed out" in log

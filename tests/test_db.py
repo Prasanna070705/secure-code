@@ -105,3 +105,11 @@ def test_add_findings_skips_invalid_and_tolerates_missing_optional(con):
     minimal = {k: v for k, v in F.items() if k not in ("fix", "rule", "function")}
     ids = db.add_findings(con, [minimal, {**F, "category": "buffer-overflow"}], "lead1")
     assert len(ids) == 1
+
+
+def test_re_adding_same_finding_returns_existing_id(con):
+    (a,) = db.add_findings(con, [F], "lead1")
+    db.set_status(con, a, "rejected", "lead1")
+    (b,) = db.add_findings(con, [F], "lead1")
+    assert a == b and len(db.list_findings(con)) == 1
+    assert db.list_findings(con, id=a)[0]["status"] == "rejected"

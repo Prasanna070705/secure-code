@@ -79,7 +79,7 @@ finding → build a prompt with tool hints → call the local LLM in JSON mode �
 | Static analysis | `app/analyzers.py` | cppcheck (+MISRA), clang analyzer, compiler warnings mapped to categories and guideline rules; a missing tool is skipped |
 | LLM guardrails | `app/llm.py` | Untrusted-code delimiters with escaping of all variants; fixed system prompt; output validated (line inside chunk, known category, known rule) |
 | Review engine | `app/review.py` | Merge rule (same file and category, ≤ 3 lines apart = hybrid), deterministic confidence rule, summaries with include/call lists |
-| Fix validator | `app/fixcheck.py` | Snippet must match exactly once; temporary copy; `make build`, re-scan around the changed lines, `make test` |
+| Fix validator | `app/fixcheck.py` | Reviewer-only; snippet must match exactly once; temporary copy; `make build`, re-scan around the changed lines, `make test`, all inside a macOS `sandbox-exec` profile (no network, no access to database, index or project files) |
 | Store and access control | `app/db.py` | scrypt password hashes, timing-safe login, path-traversal-safe authorization, atomic status changes, audit of every mutation |
 | API | `app/api.py` | 14 endpoints; 401/403/503 mapped to clear messages |
 | UI | `ui/streamlit_app.py` | Start (readiness lamps), Review, Findings, Ask, Build-log explainer, Report, Activity log, Glossary (74 terms) |
@@ -99,7 +99,7 @@ select file ─► authz check ─► tools ─► per-function: retrieve rules/
 
 **Engineering process.** Built with test-driven development: 80 Python tests (authorization, traversal,
 injection escaping, output validation, merge/confidence rules, fix validator, API errors) plus C unit tests. After
-each group of tasks an automated code review ran; all 18 actionable findings were reproduced with a failing test
+each group of tasks an automated code review ran (three reviews in total); all 27 actionable findings were reproduced with a failing test
 before being fixed (for example: a path-prefix check that also allowed `can_handler_secret.c`, and a re-scan
 window that could miss a defect after a fix deleted lines).
 
@@ -119,7 +119,7 @@ containing the injection comment, average time per file, and retrieval hit-rate 
 |---|---|
 | Grounding | RAG over approved code, rules and past findings; findings cite code chunk and rule; Q&A answers only from retrieved chunks and says "Not found in the indexed code" otherwise; invented rule ids are discarded |
 | Privacy / IP protection | Local LLM and embeddings; local ChromaDB and SQLite; all services on 127.0.0.1; works fully offline; usage statistics disabled; FileVault disk encryption |
-| Security | Authentication (scrypt), per-user path authorization with traversal protection, audit log, prompt-injection defences, strict output validation, HTML escaping of all model text in the UI |
+| Security | Authentication (scrypt), per-user path authorization with traversal protection, audit log, prompt-injection defences, strict output validation, HTML escaping of all model text in the UI, sandboxed fix execution, token revocation on sign-out |
 | Human oversight | No automatic acceptance; fixes require build + re-scan + tests + reviewer action; every decision attributed and timestamped |
 | Transparency | Confidence level and source (tool / AI / both) on every finding; evaluation reports misses and false alarms |
 

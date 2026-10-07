@@ -1,16 +1,38 @@
 """Validate a suggested fix in a throw-away copy: apply, compile, re-scan, run unit tests."""
+import json
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
 from app.analyzers import run_tools
-from app.config import SRC_DIR
+from app.config import CHROMA_DIR, DB_PATH, OUTBOX_DIR, ROOT, SRC_DIR
 from app.schema import Finding
 
 
+# Data a submitted fix must never reach while it is compiled and executed.
+SENSITIVE = [DB_PATH, CHROMA_DIR, OUTBOX_DIR]
+
+
+def _sandboxed(cmd: list[str], cwd: Path, deny: list[Path]) -> subprocess.CompletedProcess:
+    """Run cmd with no network, no access to `deny`, and no writes inside the project (macOS sandbox-exec)."""
+    if not shutil.which("sandbox-exec"):
+        # ponytail: no sandbox off macOS; use a network-less container (docker --network none) there.
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=300)
+    rules = ["(version 1)", "(allow default)", "(deny network*)",
+             f"(deny file-write* (subpath {json.dumps(str(ROOT.resolve()))}))"]
+    rules += [f"(deny file-read* file-write* (subpath {json.dumps(str(Path(p).resolve()))}))" for p in deny]
+    return subprocess.run(["sandbox-exec", "-p", " ".join(rules), *cmd], cwd=cwd, capture_output=True,
+                          text=True, timeout=300)
+
+
 def _make(target: str, cwd: Path) -> tuple[bool, str]:
-    r = subprocess.run(["make", target], cwd=cwd, capture_output=True, text=True, timeout=300)
+    try:
+        r = _sandboxed(["make", target], cwd, SENSITIVE)
+    except subprocess.TimeoutExpired:
+        return False, f"$ make {target}\ntimed out after 300 s (infinite loop?)"
+    except FileNotFoundError:
+        return False, f"$ make {target}\n'make' is not installed (xcode-select --install)"
     return r.returncode == 0, f"$ make {target}\n{r.stdout}{r.stderr}"
 
 
@@ -38,6 +60,8 @@ def validate_fix(rel: str, original: str, replacement: str, finding: Finding, sr
         remaining = [f for f in run_tools([target])
                      if f["category"] == finding["category"] and f["line"] in span]
         res["scan_clean"] = not remaining
+        if finding["source"] == "llm":
+            res["log"] += "\nnote: the tools never flagged this finding, so the re-scan cannot confirm it; review the fix manually."
         res["log"] += "\n$ re-scan: " + ("finding cleared" if not remaining else
                                          "; ".join(f"line {f['line']}: {f['evidence']}" for f in remaining))
         res["tests_passed"], log = _make("test", work)

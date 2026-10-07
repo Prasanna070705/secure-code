@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from app import analyzers
 
 FIX = Path(__file__).parent / "fixtures"
@@ -41,8 +43,9 @@ def test_run_tools_with_relative_path():
     assert ("a.c", 9, "null-pointer") in {(f["file"], f["line"], f["category"]) for f in fs}
 
 
-def test_missing_tool_is_skipped_not_fatal(monkeypatch):
+def test_missing_tool_is_reported_not_silent(monkeypatch):
     def missing(*a, **k):
         raise FileNotFoundError("cppcheck")
     monkeypatch.setattr(analyzers.subprocess, "run", missing)
-    assert analyzers.run_tools([Path("tests/fixtures/mini_src/a.c")]) == []
+    with pytest.raises(analyzers.ToolUnavailable):
+        analyzers.run_tools([Path("tests/fixtures/mini_src/a.c")])

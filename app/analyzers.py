@@ -37,6 +37,10 @@ WARN_MAP = {"-Wuninitialized": ("uninitialised-var", "ECU-R07"),
             "-Wsometimes-uninitialized": ("uninitialised-var", "ECU-R07"),
             "-Warray-bounds": ("out-of-bounds", "ECU-R05"),
             "-Wshift-count-overflow": ("integer-overflow", "ECU-R09")}
+class ToolUnavailable(Exception):
+    pass
+
+
 DIAG = re.compile(r"^(?P<file>[\w./-]+\.[ch]):(?P<line>\d+):\d+: (?P<sev>warning|error): (?P<msg>.*?)(?: \[(?P<flag>[^\]]+)\])?$")
 
 
@@ -94,11 +98,13 @@ def findings_from_build_log(text: str) -> list[Finding]:
 
 
 def _run(cmd: list[str], cwd: Path) -> str:
-    """Tool stderr; a missing or hanging tool yields no output instead of aborting the review."""
+    """Tool stderr. A missing or hanging tool is an error: silently returning nothing would look like clean code."""
     try:
         return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=300).stderr
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return ""
+    except FileNotFoundError:
+        raise ToolUnavailable(f"{cmd[0]} is not installed (see README prerequisites)") from None
+    except subprocess.TimeoutExpired:
+        raise ToolUnavailable(f"{cmd[0]} did not finish within 300 s") from None
 
 
 def run_cppcheck(paths: list[Path]) -> list[Finding]:

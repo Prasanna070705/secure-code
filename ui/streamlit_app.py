@@ -161,6 +161,9 @@ def finding_actions(f: dict):
     if row.button("Mark as fixed", key=f"fix{fid}", disabled=not f["validated"] or f["status"] == "fixed",
                  help="Available only after a fix check passes all four steps."):
         call("POST", f"/findings/{fid}/status", json={"status": "fixed"}) and st.rerun()
+    if st.session_state.get("role") != "reviewer":
+        st.caption("A reviewer can check a fix for this finding: build, re-scan and unit tests in a sandbox.")
+        return
     with st.expander("Check a fix for this finding"):
         st.caption("The fix is tried in a temporary copy. Your code is never changed. It must build, the problem must "
                    "disappear on a re-scan, and all unit tests must pass.")
@@ -314,7 +317,8 @@ def page_logs():
     if st.button("Load the sample build log"):
         st.session_state["log_text"] = (ROOT / "data" / "logs" / "build.log").read_text()
     up = st.file_uploader("...or upload a log file", type=["log", "txt"])
-    if up:
+    if up and st.session_state.get("log_file_id") != up.file_id:  # load once, then keep the user's edits
+        st.session_state["log_file_id"] = up.file_id
         st.session_state["log_text"] = up.getvalue().decode(errors="replace")
     text = st.text_area("Build log", key="log_text", height=200,
                         placeholder="sensor_adc.c:24:9: warning: variable 'sum' is uninitialized ...")
@@ -382,6 +386,7 @@ with st.sidebar:
     if "token" in st.session_state:
         st.markdown(f"Signed in as **{st.session_state['username']}** ({st.session_state['role']})")
         if st.button("Sign out"):
+            call("POST", "/logout", quiet=True)
             st.session_state.clear()
             st.rerun()
     else:

@@ -89,7 +89,13 @@ def chunk_history(items: list[dict]) -> list[Chunk]:
 
 
 def embed(texts: list[str]) -> list[list[float]]:
-    r = requests.post(f"{OLLAMA_URL}/api/embed", json={"model": EMBED_MODEL, "input": texts}, timeout=300)
+    from app.llm import LLMUnavailable
+    try:
+        r = requests.post(f"{OLLAMA_URL}/api/embed", json={"model": EMBED_MODEL, "input": texts}, timeout=300)
+    except requests.RequestException as e:
+        raise LLMUnavailable("Local search model unavailable: start Ollama") from e
+    if r.status_code == 404:
+        raise LLMUnavailable(f"Local search model missing: run 'ollama pull {EMBED_MODEL}'")
     r.raise_for_status()
     return r.json()["embeddings"]
 
