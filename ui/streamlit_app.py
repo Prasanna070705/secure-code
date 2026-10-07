@@ -25,11 +25,11 @@ st.html("""<style>
 .block-container { max-width: 1120px; padding-top: 2.2rem; }
 h1 { font-weight: 700; letter-spacing: -0.01em; }
 .lede { color: var(--steel); font-size: 1.08rem; max-width: 70ch; margin: -0.4rem 0 1.2rem; }
-.notice { border-left: 4px solid var(--blue); background: #fff; padding: .55rem .9rem; color: var(--ink);
-          font-size: .95rem; margin-bottom: 1.4rem; }
-.finding { position: relative; padding: .1rem 0 .1rem 1.1rem; }
-.finding::before { content: ""; position: absolute; left: 0; top: .15rem; bottom: .15rem; width: 6px;
-                   border-radius: 3px; background: var(--lamp); }
+.notice { display: flex; gap: .6rem; align-items: baseline; background: #fff; border: 1px solid #CBD3DB;
+          padding: .6rem .9rem; color: var(--ink); font-size: .95rem; margin-bottom: 1.4rem; max-width: 75ch; }
+.notice i { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--blue);
+            transform: translateY(.05rem); }
+.finding { padding: .1rem 0; }
 div[data-testid="stVerticalBlockBorderWrapper"]:has(.finding) { background: #fff; }
 .lamp-open { --lamp: var(--amber); } .lamp-accepted { --lamp: var(--blue); }
 .lamp-rejected { --lamp: #9AA6B2; } .lamp-fixed { --lamp: var(--green); }
@@ -38,7 +38,9 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.finding) { background: #fff
 .f-cat { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 1.12rem; }
 .f-meta { color: var(--steel); font-size: .9rem; }
 .f-msg { margin: .35rem 0 0; max-width: 85ch; }
-.status { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; font-size: .9rem; }
+.status { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .88rem;
+          padding: .1rem .6rem .1rem .45rem; border-radius: 999px; color: var(--ink);
+          background: color-mix(in srgb, var(--lamp) 14%, #fff); border: 1px solid color-mix(in srgb, var(--lamp) 45%, #fff); }
 .status i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--lamp); display: inline-block;
             box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp) 22%, transparent); }
 .gauge { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: .35rem; }
@@ -52,6 +54,11 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.finding) { background: #fff
 .pass i { background: var(--green); } .fail i { background: var(--red); } .skip i { background: #B7C1CB; }
 dl.gloss { margin: 0; } dl.gloss dt { font-weight: 600; margin-top: .9rem; }
 dl.gloss dd { margin: .15rem 0 0; color: #33424F; max-width: 75ch; }
+::selection { background: color-mix(in srgb, var(--blue) 22%, #fff); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.f-loc, .f-meta, [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .readiness .check { flex-wrap: wrap; } .readiness b { min-width: 0; width: 100%; }
+  .block-container { padding-top: 1.2rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>""")
 
@@ -85,8 +92,8 @@ def header(title: str, lede: str):
 
 
 def notice():
-    st.html('<div class="notice">AI suggestions are drafts. A qualified reviewer makes every final decision, '
-            'and no fix counts until it builds, passes a re-scan and passes the unit tests.</div>')
+    st.html('<div class="notice"><i></i><span>AI suggestions are drafts. A qualified reviewer makes every final decision, '
+            'and no fix counts until it builds, passes a re-scan and passes the unit tests.</span></div>')
 
 
 def gauge(conf: str) -> str:
@@ -119,9 +126,8 @@ def render_finding(f: dict, actions: bool = True):
 def _render_finding(f: dict, actions: bool):
     e = html.escape  # finding text comes from tools and the AI: never render it as HTML
     st.html(f"""<div class="finding lamp-{f['status']}">
-      <div class="f-top"><span class="f-cat">{e(CATEGORY_LABEL.get(f['category'], f['category']))}</span>
-        <span class="f-loc">{e(f['file'])}:{f['line']}{' in ' + e(f['function']) + '()' if f['function'] else ''}</span>
-        {lamp(f['status'])}</div>
+      <div class="f-top">{lamp(f['status'])}<span class="f-cat">{e(CATEGORY_LABEL.get(f['category'], f['category']))}</span>
+        <span class="f-loc">{e(f['file'])}:{f['line']}{' in ' + e(f['function']) + '()' if f['function'] else ''}</span></div>
       <div class="f-meta">{gauge(f['confidence'])}, {SOURCE_LABEL.get(f['source'], f['source'])}{
         ', breaks rule ' + e(f['rule']) if f['rule'] else ''}</div>
       <p class="f-msg">{e(f['message'] or f['evidence'])}</p></div>""")
@@ -129,8 +135,8 @@ def _render_finding(f: dict, actions: bool):
         lines = source_lines(f["file"])
         if lines:
             lo, hi = max(1, f["line"] - 4), min(len(lines), f["line"] + 4)
-            st.caption(f"Code around line {f['line']} (the line is marked with ▶)")
-            st.code("\n".join(f"{'▶' if n == f['line'] else ' '} {n:>4}  {lines[n - 1]}" for n in range(lo, hi + 1)),
+            st.caption(f"Code around line {f['line']} (the line is marked with >)")
+            st.code("\n".join(f"{'>' if n == f['line'] else ' '} {n:>4}  {lines[n - 1]}" for n in range(lo, hi + 1)),
                     language="c")
         st.caption("Evidence from the tools / AI")
         st.text(f["evidence"])
@@ -291,7 +297,7 @@ def page_review():
 
 def page_findings():
     header("Findings", "Every problem found so far. Accept real problems, reject false alarms, and check fixes. "
-           "The coloured strip shows the status: amber open, blue accepted, grey rejected, green fixed.")
+           "The lamp on each finding shows its status: amber open, blue accepted, grey rejected, green fixed.")
     notice()
     c1, c2 = st.columns([2, 1])
     status = c1.segmented_control("Show", ["All", "Open", "Accepted", "Rejected", "Fixed"], default="Open",
@@ -400,14 +406,29 @@ with st.sidebar:
                     st.session_state.update(token=res["token"], username=res["username"], role=res["role"])
                     st.rerun()
 
-pages = [st.Page(page_start, title="Start here", icon=":material/home:", default=True)]
-if "token" in st.session_state:
-    pages += [st.Page(page_review, title="Review a file", icon=":material/search_check:", url_path="review"),
-              st.Page(page_findings, title="Findings", icon=":material/fact_check:", url_path="findings"),
-              st.Page(page_ask, title="Ask about the code", icon=":material/forum:", url_path="ask"),
-              st.Page(page_logs, title="Explain a build log", icon=":material/terminal:", url_path="logs"),
-              st.Page(page_report, title="Report", icon=":material/description:", url_path="report")]
-    if st.session_state.get("role") == "reviewer":
-        pages.append(st.Page(page_activity, title="Activity log", icon=":material/history:", url_path="activity"))
+def signed_in(page, reviewer_only: bool = False):
+    """Every page stays reachable by its link; protected ones explain what is needed instead of vanishing."""
+    def run():
+        if "token" not in st.session_state:
+            header(page.__doc__ or "Sign in required", "Sign in with the form in the sidebar to use this page.")
+            st.info("Use a demo account from the **Start here** page, for example lead1 / lead1pass.")
+        elif reviewer_only and st.session_state.get("role") != "reviewer":
+            header(page.__doc__ or "Reviewers only", "This page is available to reviewer accounts only.")
+        else:
+            page()
+    run.__name__ = page.__name__
+    return run
+
+
+page_review.__doc__, page_findings.__doc__, page_ask.__doc__ = "Review a file", "Findings", "Ask about the code"
+page_logs.__doc__, page_report.__doc__, page_activity.__doc__ = "Explain a build log", "Report", "Activity log"
+pages = [st.Page(page_start, title="Start here", icon=":material/home:", default=True),
+         st.Page(signed_in(page_review), title="Review a file", icon=":material/search_check:", url_path="review"),
+         st.Page(signed_in(page_findings), title="Findings", icon=":material/fact_check:", url_path="findings"),
+         st.Page(signed_in(page_ask), title="Ask about the code", icon=":material/forum:", url_path="ask"),
+         st.Page(signed_in(page_logs), title="Explain a build log", icon=":material/terminal:", url_path="logs"),
+         st.Page(signed_in(page_report), title="Report", icon=":material/description:", url_path="report")]
+pages.append(st.Page(signed_in(page_activity, reviewer_only=True), title="Activity log",
+                     icon=":material/history:", url_path="activity"))
 pages.append(st.Page(page_glossary, title="Glossary", icon=":material/menu_book:", url_path="glossary"))
 st.navigation(pages).run()
