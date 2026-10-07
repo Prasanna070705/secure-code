@@ -1,0 +1,71 @@
+from app import ingest
+
+C_SRC = '''#include "x.h"
+
+static int table[4];
+
+int add(int a, int b)
+{
+    const char *s = "not a } brace {";
+    /* comment with } brace */
+    return a + b;
+}
+
+// trailing } comment
+void reset(void)
+{
+    if (table[0]) {
+        table[0] = 0;
+    }
+}
+'''
+
+GUIDE = """# Title
+
+## ECU-R01: First
+Category: null-pointer
+text one
+
+## ECU-R02: Second
+text two
+
+## ECU-R03: Third
+text three
+"""
+
+
+def test_chunk_c_file_functions(tmp_path):
+    p = tmp_path / "x.c"
+    p.write_text(C_SRC)
+    chunks = ingest.chunk_c_file(p, "x.c")
+    funcs = [c for c in chunks if c["function"]]
+    assert [(c["function"], c["start_line"], c["end_line"]) for c in funcs] == [("add", 5, 10), ("reset", 13, 18)]
+    assert funcs[0]["id"] == "x.c:5-10" and funcs[0]["kind"] == "code"
+    assert "return a + b;" in funcs[0]["text"]
+
+
+def test_chunk_c_file_header_chunk(tmp_path):
+    p = tmp_path / "x.c"
+    p.write_text(C_SRC)
+    header = [c for c in ingest.chunk_c_file(p, "x.c") if c["function"] is None]
+    assert len(header) == 1 and "static int table[4];" in header[0]["text"]
+
+
+def test_chunk_c_file_text_has_line_numbers(tmp_path):
+    p = tmp_path / "x.c"
+    p.write_text(C_SRC)
+    add = [c for c in ingest.chunk_c_file(p, "x.c") if c["function"] == "add"][0]
+    assert add["text"].splitlines()[-1].startswith("10:")
+
+
+def test_chunk_guidelines():
+    chunks = ingest.chunk_guidelines(GUIDE)
+    assert [c["id"] for c in chunks] == ["ECU-R01", "ECU-R02", "ECU-R03"]
+    assert chunks[0]["kind"] == "rule" and "text one" in chunks[0]["text"]
+    assert "text two" not in chunks[0]["text"]
+
+
+def test_chunk_history():
+    chunks = ingest.chunk_history([{"id": "HF-1", "file": "a.c", "function": "f", "category": "misra",
+                                    "rule": "ECU-R13", "finding": "x", "resolution": "y"}])
+    assert chunks[0]["id"] == "HF-1" and chunks[0]["kind"] == "history"
