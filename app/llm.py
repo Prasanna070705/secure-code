@@ -44,7 +44,8 @@ class LLMUnavailable(Exception):
 
 
 def chat(system: str, user: str, json_mode: bool = False, model: str = LLM_MODEL) -> str:
-    body = {"model": model, "stream": False, "options": {"temperature": 0, "num_ctx": 8192},
+    # think=False: reasoning models (e.g. qwen3) otherwise spend the reply on hidden thoughts and break JSON mode.
+    body = {"model": model, "stream": False, "think": False, "options": {"temperature": 0, "num_ctx": 8192},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if json_mode:
         body["format"] = "json"
