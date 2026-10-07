@@ -10,9 +10,9 @@ from pydantic import BaseModel
 
 from app import db, review
 from app.analyzers import parse_build_log
-from app.config import DB_PATH, OUTBOX_DIR, SRC_DIR
+from app.config import DATA_DIR, DB_PATH, OUTBOX_DIR, SRC_DIR
 from app.fixcheck import validate_fix
-from app.ingest import chunk_c_file
+from app.ingest import chunk_c_file, chunk_guidelines
 from app.llm import LLMUnavailable, chat, wrap_untrusted
 from app.rag import answer
 from app.review import review_file, summarize
@@ -113,6 +113,20 @@ def login(body: Login):
 @app.get("/files")
 def files(user: dict = Depends(current_user)):
     return [p.name for p in sorted(SRC_DIR.glob("*.[ch]")) if db.is_allowed(user, p.name)]
+
+
+@app.get("/rules")
+def rules(user: dict = Depends(current_user)):
+    return {c["id"]: c["text"] for c in chunk_guidelines((DATA_DIR / "guidelines" / "coding_guideline.md").read_text())}
+
+
+@app.get("/source")
+def source(file: str, user: dict = Depends(current_user)):
+    if not db.is_allowed(user, file) or not (SRC_DIR / file).is_file():
+        raise PermissionError(f"access to {file!r} is not permitted")
+    return {"lines": (SRC_DIR / file).read_text().splitlines(),
+            "functions": [{"name": c["function"], "start": c["start_line"], "end": c["end_line"]}
+                          for c in chunk_c_file(SRC_DIR / file, file) if c["function"]]}
 
 
 @app.post("/ask")

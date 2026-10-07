@@ -91,3 +91,16 @@ def test_actions_are_audited(client):
     client.post("/review", json={"file": "can_handler.c"}, headers=h)
     actions = [r[0] for r in api.CON.execute("select action from audit")]
     assert "login" in actions and "review" in actions
+
+
+def test_rules_endpoint(client):
+    rules = client.get("/rules", headers=login(client, "dev1", "dev1pass")).json()
+    assert len(rules) == 30 and rules["ECU-R05"].startswith("## ECU-R05")
+
+
+def test_source_endpoint_scoped(client):
+    dev = login(client, "dev1", "dev1pass")
+    src = client.get("/source", params={"file": "can_handler.c"}, headers=dev).json()
+    assert src["lines"][23].strip().startswith("if (slot > CAN_RX_SLOTS)")
+    assert {"name": "can_store_frame", "start": 19, "end": 30} in src["functions"]
+    assert client.get("/source", params={"file": "nvm_storage.c"}, headers=dev).status_code == 403
