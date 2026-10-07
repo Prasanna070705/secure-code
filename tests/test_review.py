@@ -71,3 +71,19 @@ def test_summarize_extracts_includes_and_calls(monkeypatch):
     assert "can_get_frame" in s["calls"] and "can_extract_signal" in s["calls"]
     assert "can_handler.h" in s["includes"]
     assert s["citations"] == ["can_handler.c:56-68"]
+
+
+def test_header_tool_hits_not_attributed_to_c_functions(monkeypatch):
+    monkeypatch.setattr(review, "run_tools", lambda paths: [{**f(61, source="tool"), "file": "can_handler.h"}])
+    (x,) = review.review_file("can_handler.c", LEAD, mode="tools")
+    assert x["function"] is None
+
+
+def test_invented_rule_does_not_raise_confidence(monkeypatch):
+    monkeypatch.setattr(review, "run_tools", lambda paths: [])
+    monkeypatch.setattr(review, "_search", lambda kind, q, n: [])
+    monkeypatch.setattr(review, "chat", lambda *a, **k: json.dumps({"findings": [
+        {"line": 24, "category": "out-of-bounds", "rule": "ECU-R99", "message": "m", "evidence": "e", "fix": "y"}]})
+        if "can_store_frame" in a[1] else '{"findings": []}')
+    (x,) = review.review_file("can_handler.c", LEAD, mode="llm")
+    assert x["rule"] is None and x["confidence"] == "Low"

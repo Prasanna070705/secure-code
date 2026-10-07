@@ -69,3 +69,27 @@ def test_chunk_history():
     chunks = ingest.chunk_history([{"id": "HF-1", "file": "a.c", "function": "f", "category": "misra",
                                     "rule": "ECU-R13", "finding": "x", "resolution": "y"}])
     assert chunks[0]["id"] == "HF-1" and chunks[0]["kind"] == "history"
+
+
+def test_comment_opener_inside_string_or_line_comment(tmp_path):
+    src = 'void a(void)\n{\n    log("path/*");\n}\n\n// see drivers/*.c\nvoid b(void)\n{\n}\n'
+    p = tmp_path / "y.c"
+    p.write_text(src)
+    funcs = [(c["function"], c["start_line"], c["end_line"]) for c in ingest.chunk_c_file(p, "y.c") if c["function"]]
+    assert funcs == [("a", 1, 4), ("b", 7, 9)]
+
+
+def test_build_index_keeps_old_index_when_embedding_fails(monkeypatch, tmp_path):
+    import chromadb
+    monkeypatch.setattr(ingest, "CHROMA_DIR", tmp_path)
+    client = chromadb.PersistentClient(path=str(tmp_path))
+    ingest.collection("code", client).add(ids=["old"], documents=["d"], embeddings=[[0.1, 0.2]])
+
+    def down(texts):
+        raise ConnectionError("ollama down")
+    monkeypatch.setattr(ingest, "embed", down)
+    try:
+        ingest.build_index()
+    except ConnectionError:
+        pass
+    assert ingest.collection("code", chromadb.PersistentClient(path=str(tmp_path))).count() == 1

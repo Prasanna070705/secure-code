@@ -14,22 +14,24 @@ STRIP = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//.*')
 
 
 def _code_only(lines: list[str]) -> list[str]:
-    """Same lines with strings, char literals and comments blanked, so braces can be counted."""
+    """Same lines with strings, char literals and comments removed, so braces can be counted."""
     out, in_block = [], False
     for line in lines:
-        s, res = line, ""
-        while s:
+        res, i = "", 0
+        while i < len(line):
             if in_block:
-                end = s.find("*/")
-                if end < 0:
-                    s = ""
-                else:
-                    s, in_block = s[end + 2:], False
+                end = line.find("*/", i)
+                i, in_block = (len(line), True) if end < 0 else (end + 2, False)
+            elif line.startswith("//", i):
+                break
+            elif line.startswith("/*", i):
+                i, in_block = i + 2, True
+            elif line[i] in "\"'":
+                m = STRIP.match(line, i)
+                i = m.end() if m else len(line)
             else:
-                start = s.find("/*")
-                part = s if start < 0 else s[:start]
-                res += STRIP.sub("", part)
-                s, in_block = ("", False) if start < 0 else (s[start + 2:], True)
+                res += line[i]
+                i += 1
         out.append(res)
     return out
 
@@ -81,7 +83,7 @@ def chunk_guidelines(md: str) -> list[Chunk]:
 
 def chunk_history(items: list[dict]) -> list[Chunk]:
     return [{"id": h["id"], "kind": "history", "path": "history/approved_findings.json", "function": h["function"],
-             "start_line": 0, "end_line": 0,
+             "file": h["file"], "start_line": 0, "end_line": 0,
              "text": f"{h['id']} [{h['category']}, {h['rule']}] {h['file']}:{h['function']} - "
                      f"Finding: {h['finding']} Resolution: {h['resolution']}"} for h in items]
 
@@ -108,17 +110,17 @@ def collection(name: str, client=None):
 def build_index() -> dict[str, int]:
     import chromadb
     client = chromadb.PersistentClient(path=str(CHROMA_DIR))
-    counts = {}
-    for name, chunks in all_chunks().items():
+    # Embed first: if Ollama is down, the existing index is left untouched.
+    data = {name: (chunks, embed([f"search_document: {c['path']} {c['function'] or ''}\n{c['text']}" for c in chunks]))
+            for name, chunks in all_chunks().items()}
+    for name, (chunks, vectors) in data.items():
         if name in [c.name for c in client.list_collections()]:
             client.delete_collection(name)
-        col = collection(name, client)
-        col.add(ids=[c["id"] for c in chunks], documents=[c["text"] for c in chunks],
-                embeddings=embed([f"search_document: {c['path']} {c['function'] or ''}\n{c['text']}" for c in chunks]),
-                metadatas=[{"kind": c["kind"], "path": c["path"], "function": c["function"] or "",
-                            "start_line": c["start_line"], "end_line": c["end_line"]} for c in chunks])
-        counts[name] = len(chunks)
-    return counts
+        collection(name, client).add(
+            ids=[c["id"] for c in chunks], documents=[c["text"] for c in chunks], embeddings=vectors,
+            metadatas=[{"kind": c["kind"], "path": c["path"], "function": c["function"] or "", "file": c.get("file", ""),
+                        "start_line": c["start_line"], "end_line": c["end_line"]} for c in chunks])
+    return {name: len(chunks) for name, (chunks, _) in data.items()}
 
 
 if __name__ == "__main__":

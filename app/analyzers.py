@@ -94,7 +94,11 @@ def findings_from_build_log(text: str) -> list[Finding]:
 
 
 def _run(cmd: list[str], cwd: Path) -> str:
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=300).stderr
+    """Tool stderr; a missing or hanging tool yields no output instead of aborting the review."""
+    try:
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=300).stderr
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return ""
 
 
 def run_cppcheck(paths: list[Path]) -> list[Finding]:

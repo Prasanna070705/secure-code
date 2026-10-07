@@ -51,3 +51,11 @@ def test_snippet_absent():
 def test_snippet_ambiguous():
     r = fixcheck.validate_fix("a.c", "p", "q", FINDING, src_dir=MINI)
     assert not r["applied"] and "ambiguous" in r["log"]
+
+
+def test_scan_window_survives_line_removal(monkeypatch):
+    # fix deletes 3 lines above the finding; the defect (still present) moves up to line 4
+    monkeypatch.setattr(fixcheck, "_make", lambda target, cwd: (True, ""))
+    monkeypatch.setattr(fixcheck, "run_tools", lambda paths: [{**FINDING, "line": 4}])
+    r = fixcheck.validate_fix("a.c", "    int *p = malloc(sizeof(int));\n    int v;\n\n", "", FINDING, src_dir=MINI)
+    assert r["applied"] and not r["scan_clean"]

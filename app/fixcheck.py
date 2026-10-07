@@ -33,7 +33,8 @@ def validate_fix(rel: str, original: str, replacement: str, finding: Finding, sr
         if not res["compiled"]:
             return res
         # The fix may shift lines; search the finding's line through the end of the inserted text.
-        span = range(finding["line"] - 3, finding["line"] + replacement.count("\n") - original.count("\n") + 4)
+        delta = replacement.count("\n") - original.count("\n")
+        span = range(finding["line"] + min(0, delta) - 3, finding["line"] + max(0, delta) + 4)
         remaining = [f for f in run_tools([target])
                      if f["category"] == finding["category"] and f["line"] in span]
         res["scan_clean"] = not remaining

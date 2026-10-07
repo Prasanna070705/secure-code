@@ -1,6 +1,7 @@
 """Authorized retrieval over the local index and cited code Q&A."""
 import re
 
+from app.config import SRC_DIR
 from app.db import is_allowed
 from app.ingest import collection, embed
 from app.llm import QA_SYSTEM, chat, wrap_untrusted
@@ -12,9 +13,17 @@ def _search(kind: str, query: str, n: int) -> list[tuple[Chunk, float]]:
     out = []
     for cid, doc, meta, dist in zip(res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0]):
         out.append(({"id": cid, "kind": meta["kind"], "text": doc, "path": meta["path"],
-                     "function": meta["function"] or None, "start_line": meta["start_line"],
+                     "function": meta["function"] or None, "file": meta.get("file", ""), "start_line": meta["start_line"],
                      "end_line": meta["end_line"]}, dist))
     return out
+
+
+def _visible(c: Chunk, user: dict) -> bool:
+    """Code needs path access; past findings about a file in this repo need access to that file."""
+    if c["kind"] == "code":
+        return is_allowed(user, c["path"])
+    f = c.get("file")
+    return not (c["kind"] == "history" and f and (SRC_DIR / f).exists() and not is_allowed(user, f))
 
 
 def retrieve(query: str, user: dict, kinds=("code", "rules", "history"), k: int = 6) -> list[Chunk]:
@@ -22,7 +31,7 @@ def retrieve(query: str, user: dict, kinds=("code", "rules", "history"), k: int 
     quota = {"code": k, "rules": max(1, k // 3), "history": max(1, k // 6)}
     hits = []
     for kind in kinds:
-        allowed = [(c, d) for c, d in _search(kind, query, 4 * k) if c["kind"] != "code" or is_allowed(user, c["path"])]
+        allowed = [(c, d) for c, d in _search(kind, query, 4 * k) if _visible(c, user)]
         hits += allowed[:quota[kind]]
     return [c for c, _ in sorted(hits, key=lambda h: h[1])]
 

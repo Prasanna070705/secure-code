@@ -39,3 +39,10 @@ def test_compiler_warning_becomes_finding():
 def test_run_tools_with_relative_path():
     fs = analyzers.run_tools([Path("tests/fixtures/mini_src/a.c")])
     assert ("a.c", 9, "null-pointer") in {(f["file"], f["line"], f["category"]) for f in fs}
+
+
+def test_missing_tool_is_skipped_not_fatal(monkeypatch):
+    def missing(*a, **k):
+        raise FileNotFoundError("cppcheck")
+    monkeypatch.setattr(analyzers.subprocess, "run", missing)
+    assert analyzers.run_tools([Path("tests/fixtures/mini_src/a.c")]) == []

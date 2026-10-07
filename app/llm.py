@@ -1,5 +1,6 @@
 """Local LLM access (Ollama) with prompt-injection guards and strict output validation."""
 import json
+import re
 
 import requests
 
@@ -7,6 +8,7 @@ from app.config import LLM_MODEL, OLLAMA_URL
 from app.schema import CATEGORIES, Chunk, Finding
 
 OPEN, CLOSE = "<untrusted_code>", "</untrusted_code>"
+DELIM = re.compile(r"<(\s*/?\s*untrusted_code\s*)>", re.I)
 
 REVIEW_SYSTEM = f"""You are a senior automotive embedded C code reviewer working inside a secure, offline environment.
 
@@ -54,7 +56,7 @@ def chat(system: str, user: str, json_mode: bool = False, model: str = LLM_MODEL
 
 
 def wrap_untrusted(text: str) -> str:
-    return f"{OPEN}\n{text.replace(CLOSE, '&lt;/untrusted_code&gt;')}\n{CLOSE}"
+    return f"{OPEN}\n{DELIM.sub(r'&lt;\1&gt;', text)}\n{CLOSE}"
 
 
 def build_review_prompt(chunk: Chunk, rules: list[Chunk], history: list[Chunk],

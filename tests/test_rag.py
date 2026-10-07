@@ -38,3 +38,15 @@ def test_code_context_is_wrapped_untrusted(monkeypatch):
     monkeypatch.setattr(rag, "chat", lambda s, u, **k: seen.setdefault("u", u) and "Not found in the indexed code.")
     rag.answer("q", DEV)
     assert "<untrusted_code>" in seen["u"]
+
+
+def test_history_about_forbidden_files_filtered(monkeypatch):
+    def search(kind, query, n):
+        if kind != "history":
+            return []
+        return [({**chunk("HF-1", "history/approved_findings.json", "history"), "function": "nvm_write",
+                  "file": "nvm_storage.c"}, 0.1),
+                ({**chunk("HF-2", "history/approved_findings.json", "history"), "file": "lin_master.c"}, 0.2)]
+    monkeypatch.setattr(rag, "_search", search)
+    ids = [c["id"] for c in rag.retrieve("q", DEV, k=12)]
+    assert ids == ["HF-2"]

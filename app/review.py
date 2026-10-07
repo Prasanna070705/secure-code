@@ -5,11 +5,13 @@ import sys
 from app.analyzers import run_tools
 from app.config import LLM_MODEL, SRC_DIR
 from app.db import is_allowed
-from app.ingest import chunk_c_file
+from app.config import DATA_DIR
+from app.ingest import chunk_c_file, chunk_guidelines
 from app.llm import build_review_prompt, chat, parse_findings, wrap_untrusted
 from app.rag import _search
 from app.schema import Chunk, Finding
 
+RULE_IDS = {c["id"] for c in chunk_guidelines((DATA_DIR / "guidelines" / "coding_guideline.md").read_text())}
 C_KEYWORDS = {"if", "for", "while", "switch", "return", "sizeof", "case", "do", "else"}
 
 SUMMARY_SYSTEM = """You explain embedded C code to engineers. Using only the code given, write a short summary:
@@ -63,12 +65,13 @@ def review_file(rel: str, user: dict, mode: str = "hybrid", model: str = LLM_MOD
         for c in chunks:
             rules = [r for r, _ in _search("rules", c["text"][:1500], 3)]
             hist = [h for h, _ in _search("history", c["text"][:1500], 1)]
-            hints = [t for t in tool if c["function"] and c["start_line"] <= t["line"] <= c["end_line"]]
+            hints = [t for t in tool if t["file"] == rel and c["function"] and c["start_line"] <= t["line"] <= c["end_line"]]
             system, prompt = build_review_prompt(c, rules, hist, hints)
-            llm += parse_findings(chat(system, prompt, json_mode=True, model=model), c)
+            llm += parse_findings(chat(system, prompt, json_mode=True, model=model), c, known_rules=RULE_IDS)
     out = merge(tool, llm)
     for f in out:
-        f["function"] = f["function"] or _function_at(chunks, f["line"])
+        if f["file"] == rel:
+            f["function"] = f["function"] or _function_at(chunks, f["line"])
         f["confidence"] = assign_confidence(f)
     return sorted(out, key=lambda f: f["line"])
 
