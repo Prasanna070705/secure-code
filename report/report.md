@@ -1,8 +1,8 @@
 # Secure Code Debugging and Review Assistant
 
 **Technical report, Case Study 4, TechPulse FY-26 Applied AI/ML**
-Student: Dsaigi Prasanna Jagannath · Roll No. CB.AI.U4AID23065 · prasanna123sonu@gmail.com  
-University: ______________________  
+Student: Dasigi Prasanna Jagannath · Roll No. CB.AI.U4AID23065 · prasanna123sonu@gmail.com  
+University: Amrita Vishwa Vidyapeetham  
 Date: October 2026
 
 ## 1. Problem statement and intended users
