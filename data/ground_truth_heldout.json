@@ -1,0 +1,102 @@
+[
+  {
+    "id": "H-01",
+    "file": "heldout/door_lock.c",
+    "line": 37,
+    "function": "lock_request_unlock",
+    "category": "invalid-state",
+    "rule": "ECU-R17",
+    "description": "Unlock is accepted in any state, including LOCK_ALARM_ARMED/TRIGGERED, bypassing the anti-theft alarm.",
+    "fix": "Reject unlock (or require re-authentication) while the alarm is armed or triggered."
+  },
+  {
+    "id": "H-02",
+    "file": "heldout/door_lock.c",
+    "line": 28,
+    "function": "lock_all_doors_closed",
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "Public function dereferences 'in' without a NULL check.",
+    "fix": "Return false (or an error) when in == NULL."
+  },
+  {
+    "id": "H-03",
+    "file": "heldout/door_lock.c",
+    "line": 42,
+    "function": "lock_request_unlock",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "uint8_t failed-attempt counter wraps from 255 to 0, resetting any lockout logic.",
+    "fix": "Saturate the counter at its maximum."
+  },
+  {
+    "id": "H-04",
+    "file": "heldout/lin_master.c",
+    "line": 24,
+    "function": "lin_next_id",
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Wrap check uses '>' so lin_slot reaches LIN_SCHED_LEN and lin_schedule[6] is read.",
+    "fix": "Use 'lin_slot >= LIN_SCHED_LEN'."
+  },
+  {
+    "id": "H-05",
+    "file": "heldout/lin_master.c",
+    "line": 34,
+    "function": "lin_classic_checksum",
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "'f' is dereferenced without a NULL check.",
+    "fix": "Return 0 when f == NULL."
+  },
+  {
+    "id": "H-06",
+    "file": "heldout/lin_master.c",
+    "line": 47,
+    "function": "lin_parse_response",
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Length byte from the bus is used unchecked: copies up to 255 bytes into an 8-byte buffer and past raw_len.",
+    "fix": "Reject out->len > LIN_MAX_DATA or > raw_len - 2."
+  },
+  {
+    "id": "H-07",
+    "file": "heldout/lin_master.c",
+    "line": 69,
+    "function": "lin_frame_time_us",
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "description": "'bits' is uninitialised (and the division is by zero) when baud == 0.",
+    "fix": "Return 0 early when baud == 0 and initialise bits."
+  },
+  {
+    "id": "H-08",
+    "file": "heldout/dtc_manager.c",
+    "line": 47,
+    "function": "dtc_status_name",
+    "category": "misra",
+    "rule": "ECU-R14",
+    "description": "switch has no default clause (MISRA C:2012 Rule 16.4).",
+    "fix": "Add 'default: break;'."
+  },
+  {
+    "id": "H-09",
+    "file": "heldout/dtc_manager.c",
+    "line": 72,
+    "function": "dtc_format_list",
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "description": "Unbounded strcat into a heap buffer.",
+    "fix": "Track the remaining size and use snprintf/strncat."
+  },
+  {
+    "id": "H-10",
+    "file": "heldout/dtc_manager.c",
+    "line": 87,
+    "function": "dtc_export",
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "description": "Heap buffer 'text' is leaked when fopen fails.",
+    "fix": "free(text) before returning ECU_ERR_IO."
+  }
+]
