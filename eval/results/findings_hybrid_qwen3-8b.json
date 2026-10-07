@@ -1,0 +1,1029 @@
+[
+ {
+  "file": "can_handler.c",
+  "function": "can_store_frame",
+  "line": 27,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "The 'slot' index is used to access 'can_rx_buffer', which is declared as an array of size 8. Accessing index 8 is out of bounds.",
+  "evidence": "cppcheck[arrayIndexOutOfBoundsCond]: Either the condition 'slot>8u' is redundant or the array 'can_rx_buffer[8]' is accessed at index 8, which is out of bounds. | LLM: can_rx_buffer[slot] = *frame;",
+  "fix": "Ensure the 'slot' index is within the bounds of the array. For example, check if 'slot <= 7u' before accessing the array.",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "can_handler.c:19-30",
+   "ECU-R03",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_store_frame",
+  "line": 28,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "The 'slot' index is used to access 'can_slot_used', which is declared as an array of size 8. Accessing index 8 is out of bounds.",
+  "evidence": "cppcheck[arrayIndexOutOfBoundsCond]: Either the condition 'slot>8u' is redundant or the array 'can_slot_used[8]' is accessed at index 8, which is out of bounds. | LLM: can_slot_used[slot] = true;",
+  "fix": "Ensure the 'slot' index is within the bounds of the array. For example, check if 'slot <= 7u' before accessing the array.",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "can_handler.c:19-30",
+   "ECU-R03",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_get_frame",
+  "line": 36,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function returns a pointer to can_rx_buffer[i] without checking if the buffer is valid. This could lead to a null-pointer dereference if can_rx_buffer[i] is not initialized.",
+  "evidence": "return &can_rx_buffer[i];",
+  "fix": "Add a check to ensure can_rx_buffer[i] is valid before returning it. For example: if (can_rx_buffer[i].id == id) { return &can_rx_buffer[i]; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:32-40",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 42,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "The function uses 'uint32_t' which is not a fixed-width integer type. According to ECU-R06, fixed-width integer types from <stdint.h> should be used instead.",
+  "evidence": "uint32_t can_extract_signal(const can_frame_t *frame, uint8_t start_bit, uint8_t length)",
+  "fix": "Replace 'uint32_t' with 'uint32_t' (it is already a fixed-width type). No change is needed. However, if the intention was to use a different type, ensure it is a fixed-width type from <stdint.h>.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 46,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function does not check if the 'frame' pointer is NULL before accessing 'frame->dlc' and 'frame->data'. According to ECU-R28, the message presence and DLC must be checked before decoding signals.",
+  "evidence": "if ((frame == NULL) || (length == 0u)) { return 0u; }",
+  "fix": "Check for NULL pointer and DLC before accessing the data. For example: if ((frame == NULL) || (frame->dlc == 0u)) { return 0u; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 53,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The expression (1u << length) can overflow if 'length' is greater than or equal to 32. This can lead to incorrect masking of the signal.",
+  "evidence": "return (uint32_t)(raw & ((1u << length) - 1u));",
+  "fix": "Use a 64-bit mask to avoid overflow. For example: return (uint32_t)(raw & ((uint64_t)(1u << length) - 1u));",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_process_speed",
+  "line": 56,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The code does not check if the frame pointer is NULL before accessing its members, which could lead to a null-pointer dereference.",
+  "evidence": "can_frame_t *frame = can_get_frame(CAN_ID_VEHICLE_SPEED);",
+  "fix": "Check if the frame pointer is NULL before accessing its members:\n\nif (frame == NULL) {\n    return 0u;\n}\n\n/* Then check the DLC */\nif (frame->dlc < 2u) {\n    return 0u;\n}",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:56-68",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_process_speed",
+  "line": 64,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "The code does not validate the result of can_extract_signal, which could be out of bounds if the signal extraction fails or returns an invalid value.",
+  "evidence": "raw_speed = can_extract_signal(frame, 0u, 16u);",
+  "fix": "Validate the result of can_extract_signal to ensure it is within expected bounds:\n\nraw_speed = can_extract_signal(frame, 0u, 16u);\nif (raw_speed > UINT16_MAX) {\n    return 0u;\n}",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:56-68",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "crc_util.c",
+  "function": "crc16_ccitt",
+  "line": 14,
+  "category": "integer-overflow",
+  "rule": "ECU-R06",
+  "message": "Shifting a uint8_t (8 bits) left by 8 bits results in a uint16_t, which can overflow if the value is not properly handled. The cast to uint16_t may not be sufficient to prevent overflow in all cases.",
+  "evidence": "crc ^= (uint16_t)((uint16_t)data[i] << 8);",
+  "fix": "Use a fixed-width type that can hold the shifted value, such as uint16_t, and ensure the shift operation does not exceed the type's capacity.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "crc_util.c:6-24",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "crc_util.c",
+  "function": "crc8_sae_j1850",
+  "line": 26,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "The function uses 'uint8_t' and 'size_t' types, which are compliant with ECU-R06. However, the function should use fixed-width integer types for all variables to ensure explicit size on every target.",
+  "evidence": "uint8_t crc8_sae_j1850(const uint8_t *data, size_t len)",
+  "fix": "Use fixed-width integer types for all variables, e.g., 'uint8_t' for 'crc' and 'data[i]' and 'size_t' for 'len'.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "crc_util.c:26-44",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "crc_util.c",
+  "function": "crc8_sae_j1850",
+  "line": 30,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function checks if 'data' is NULL and returns 0u, but it does not handle the case where 'data' is NULL in a way that ensures the message presence and length are checked. This could lead to a null-pointer dereference if 'data' is not properly validated.",
+  "evidence": "if (data == NULL) { return 0u; }",
+  "fix": "Ensure that the function checks for message presence and length before decoding, e.g., return an error code if 'data' is NULL.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "crc_util.c:26-44",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "crc_util.c",
+  "function": "crc8_sae_j1850",
+  "line": 34,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "The function accesses 'data[i]' without checking if 'i' is within the bounds of the 'data' array. This could lead to an out-of-bounds access if 'len' is not properly validated.",
+  "evidence": "crc ^= data[i];",
+  "fix": "Ensure that 'i' is within the bounds of the 'data' array by checking if 'i' is less than 'len' before accessing 'data[i]'.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "crc_util.c:26-44",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "crc_util.c",
+  "function": "crc16_verify",
+  "line": 48,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function does not check if the input data pointer is NULL before calling crc16_ccitt, which could lead to a null-pointer dereference.",
+  "evidence": "return crc16_ccitt(data, len) == expected;",
+  "fix": "Add a check for the data pointer being NULL before calling crc16_ccitt:\n\nreturn (data != NULL) && (crc16_ccitt(data, len) == expected);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "crc_util.c:46-49",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 35,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 35,
+  "category": "insecure-api",
+  "rule": "ECU-R02",
+  "message": "The result of nvm_write_block is not checked for NULL, which could lead to a null-pointer dereference or undefined behavior.",
+  "evidence": "nvm_write_block(\".\", 1u, calib, sizeof(calib));",
+  "fix": "Check the result of nvm_write_block and handle errors appropriately.\n\nnvm_write_block(\".\", 1u, calib, sizeof(calib));\nif (result == NULL) { /* handle error */ }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "main.c:13-45",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 41,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "The function printf is used, which is not allowed in a secure, embedded environment due to potential vulnerabilities and lack of control over output.",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation | LLM: printf(\"state=%d adc=%u compare=%u kicks=%u\\n\",\n            (int)sm_state(), (unsigned)adc_raw_to_millivolts(1000u),\n            (unsigned)pwm_compare_value(&fan), (unsigned)wdg_kick_count());",
+  "fix": "Replace printf with a secure, controlled logging mechanism that is suitable for embedded systems.",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "main.c:13-45",
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_block_path",
+  "line": 13,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "The use of snprintf without checking the output length can still lead to buffer overflow if the formatted string exceeds the buffer size. A safer approach is to use snprintf with a check for the number of characters written.",
+  "evidence": "(void)snprintf(out, out_len, \"%s/block_%03u.bin\", dir, (unsigned)block_id);",
+  "fix": "Check the number of characters written by snprintf and ensure it does not exceed the buffer size.\n\n(void)snprintf(out, out_len, \"%s/block_%03u.bin\", dir, (unsigned)block_id);\nif (out_len > 0 && strlen(out) >= out_len) {\n    // Handle buffer overflow\n}",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:11-14",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_write_block",
+  "line": 38,
+  "category": "resource-leak",
+  "rule": "ECU-R12",
+  "message": "The file handle 'fp' is not closed if the 'fopen' call fails. According to ECU-R12, files and handles must be closed even when an operation fails.",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'frame' | LLM: if (fp == NULL) { return ECU_ERR_IO; }",
+  "fix": "Close the file handle before returning an error. For example: (void)fclose(fp); return ECU_ERR_IO;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "nvm_storage.c:16-48",
+   "ECU-R12",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_write_block",
+  "line": 45,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "The 'frame' memory is freed after the 'fwrite' call, but there is no cleanup section for error paths. According to ECU-R11, resources must be released on every exit path, including error paths.",
+  "evidence": "free(frame);",
+  "fix": "Move the 'free(frame)' and 'fclose(fp)' calls to a single cleanup section, and ensure they are called on all return paths.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:16-48",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_read_block",
+  "line": 66,
+  "category": "resource-leak",
+  "rule": "ECU-R12",
+  "message": "The file handle 'fp' is not closed if the fread operation fails. According to ECU-R12, the file handle must be closed even when an operation fails.",
+  "evidence": "cppcheck[resourceLeak]: Resource leak: fp | LLM: if (fread(frame, 1u, len + 2u, fp) != (len + 2u)) { return ECU_ERR_IO; }",
+  "fix": "Close the file handle before returning an error. Example: if (fread(...) != ...) { (void)fclose(fp); return ECU_ERR_IO; }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "nvm_storage.c:50-75",
+   "ECU-R12",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_backup_block",
+  "line": 83,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "The allocated memory for 'copy' may be NULL, but it is dereferenced on line 83. The result of 'malloc' must be checked for NULL before use.",
+  "evidence": "cppcheck[nullPointerOutOfMemory]: If memory allocation fails, then there is a possible null pointer dereference: copy | LLM: copy[0] = 0u;",
+  "fix": "Check the result of 'malloc' and return an error if it is NULL. Example:\n\nif (copy == NULL) { return ECU_ERR_NOMEM; }\ncopy[0] = 0u;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "nvm_storage.c:77-91",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_backup_block",
+  "line": 84,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "The return value of 'nvm_read_block' is not checked. The status code must be validated to ensure the operation was successful.",
+  "evidence": "st = nvm_read_block(dir, block_id, copy, NVM_BLOCK_SIZE);",
+  "fix": "Check the return value of 'nvm_read_block' and handle errors appropriately. Example:\n\nst = nvm_read_block(...);\nif (st != ECU_OK) { return st; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:77-91",
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_block_label",
+  "line": 95,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "The return value of snprintf is not checked, which violates MISRA C:2012 Rule 17.7. The function may fail to write the entire string, leading to potential data corruption.",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation | LLM: snprintf(out, \"%s-block-%u\", owner, (unsigned)block_id);",
+  "fix": "Check the return value of snprintf to ensure the entire string was written. Example: if (snprintf(out, sizeof(out), \"%s-block-%u\", owner, (unsigned)block_id) < 0) { /* handle error */ }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "nvm_storage.c:93-96",
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_block_label",
+  "line": 95,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "The function sprintf is used, which is a banned unbounded string function. This can lead to buffer overflow vulnerabilities.",
+  "evidence": "sprintf(out, \"%s-block-%u\", owner, (unsigned)block_id);",
+  "fix": "Use snprintf with an explicit destination size to prevent buffer overflow. Example: snprintf(out, sizeof(out), \"%s-block-%u\", owner, (unsigned)block_id);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:93-96",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": null,
+  "line": 6,
+  "category": "misra",
+  "rule": "ECU-R16",
+  "message": "Octal constant '0750u' is not allowed per ECU-R16. Use decimal or hexadecimal notation instead.",
+  "evidence": "#define PWM_DUTY_LIMIT 0750u",
+  "fix": "#define PWM_DUTY_LIMIT 750u",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:header",
+   "ECU-R16"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": "pwm_set_frequency",
+  "line": 14,
+  "category": "integer-overflow",
+  "rule": "ECU-R10",
+  "message": "Division by zero can occur if freq_hz is zero, which is not checked before the division. This can lead to an integer overflow or undefined behavior.",
+  "evidence": "ch->period_ticks = timer_clock_hz / freq_hz;",
+  "fix": "Check that freq_hz is not zero before performing the division. For example:\nif (freq_hz == 0u) { return ECU_ERR_PARAM; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:8-16",
+   "ECU-R10"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": "pwm_compare_value",
+  "line": 18,
+  "category": "misra",
+  "rule": "ECU-R16",
+  "message": "Octal constants are not allowed. The value 1000u is written in decimal, which is acceptable, but the use of 'u' suffix for uint16_t is not required and may be considered a style violation.",
+  "evidence": "uint16_t pwm_compare_value(const pwm_channel_t *ch)",
+  "fix": "uint16_t pwm_compare_value(const pwm_channel_t *ch)",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:18-27",
+   "ECU-R16"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": "pwm_compare_value",
+  "line": 25,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The code does not check if the 'ch' pointer is NULL before accessing its members. This can lead to a null-pointer dereference.",
+  "evidence": "compare = (uint16_t)(ch->period_ticks * ch->duty_permille) / 1000u;",
+  "fix": "if (ch == NULL) { return 0u; } compare = (uint16_t)(ch->period_ticks * ch->duty_permille) / 1000u;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:18-27",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": "pwm_limit_duty",
+  "line": 29,
+  "category": "misra",
+  "rule": "ECU-R16",
+  "message": "Octal constants are not allowed. The constant PWM_DUTY_LIMIT should be written in decimal or hexadecimal format.",
+  "evidence": "uint16_t pwm_limit_duty(uint16_t requested_permille)",
+  "fix": "uint16_t pwm_limit_duty(uint16_t requested_permille)",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:29-32",
+   "ECU-R16"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": "pwm_ramp",
+  "line": 37,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The subtraction (target - current) could result in an overflow if target is less than current, leading to undefined behavior.",
+  "evidence": "return ((target - current) > step) ? (uint16_t)(current + step) : target;",
+  "fix": "Use a 32-bit integer type for the subtraction to prevent overflow. Example: (int32_t)(target - current) > step",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:34-40",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": "pwm_ramp",
+  "line": 39,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The subtraction (current - target) could result in an overflow if current is less than target, leading to undefined behavior.",
+  "evidence": "return ((current - target) > step) ? (uint16_t)(current - step) : target;",
+  "fix": "Use a 32-bit integer type for the subtraction to prevent overflow. Example: (int32_t)(current - target) > step",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:34-40",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "ring_buffer.c",
+  "function": "rb_put",
+  "line": 23,
+  "category": "integer-overflow",
+  "rule": "ECU-R05",
+  "message": "The expression (rb->head + 1u) may overflow if rb->head is close to the maximum value for uint8_t. This can lead to incorrect head index calculation and data corruption.",
+  "evidence": "rb->head = (uint8_t)((rb->head + 1u) % (RB_SIZE + 1u));",
+  "fix": "Use a larger data type for the intermediate calculation to prevent overflow. For example: rb->head = (uint8_t)(((uint16_t)rb->head + 1u) % (RB_SIZE + 1u));",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "ring_buffer.c:14-26",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "ring_buffer.c",
+  "function": "rb_get",
+  "line": 36,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "The code accesses rb->data[rb->tail] without validating that rb->tail is within the bounds of the data array. This could lead to an out-of-bounds access if rb->tail is greater than or equal to RB_SIZE.",
+  "evidence": "*byte = rb->data[rb->tail];",
+  "fix": "Add a check to ensure rb->tail is within the bounds of the data array before accessing it. For example: if (rb->tail >= RB_SIZE) { return ECU_ERR_RANGE; } *byte = rb->data[rb->tail];",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "ring_buffer.c:28-40",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "ring_buffer.c",
+  "function": "rb_count",
+  "line": 42,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "The function does not check the input pointer for NULL before accessing the member 'count', which could lead to a null-pointer dereference.",
+  "evidence": "uint8_t rb_count(const ring_buffer_t *rb)",
+  "fix": "Add a NULL check for the input pointer before accessing the member 'count'. Example: if (rb == NULL) { return 0u; } return rb->count;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "ring_buffer.c:42-45",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "ring_buffer.c",
+  "function": "rb_is_full",
+  "line": 49,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function does not check if the message (ring buffer) is present before accessing its count field.",
+  "evidence": "return (rb != NULL) && (rb->count >= RB_SIZE);",
+  "fix": "Check if the ring buffer is present and its DLC covers the signal. For example: if ((rb == NULL) || (rb->count >= RB_SIZE)) { return true; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "ring_buffer.c:47-50",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_push_sample",
+  "line": 16,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "The variable 'adc_next' is being cast to uint8_t, which may lead to overflow or incorrect behavior if its value exceeds the range of uint8_t. Use a fixed-width integer type for adc_next.",
+  "evidence": "adc_next = (uint8_t)((adc_next + 1u) % ADC_FILTER_LEN);",
+  "fix": "adc_next = (uint16_t)((adc_next + 1u) % ADC_FILTER_LEN);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:10-17",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_filtered_value",
+  "line": 24,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "The variable 'sum' is used in the loop without being initialised, leading to undefined behavior.",
+  "evidence": "cppcheck[legacyUninitvar]: Uninitialized variable: sum | LLM: sum += adc_window[i];",
+  "fix": "Initialise 'sum' to zero before the loop. Example: uint32_t sum = 0u;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "sensor_adc.c:19-27",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_filtered_value",
+  "line": 26,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The cast from uint32_t to uint16_t may cause integer overflow if the division result exceeds the maximum value of uint16_t.",
+  "evidence": "return (uint16_t)(sum / ADC_FILTER_LEN);",
+  "fix": "Ensure the division result is within the range of uint16_t before casting. Example: return (uint16_t)(sum / ADC_FILTER_LEN); // Ensure sum / ADC_FILTER_LEN <= 0xFFFFu;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:19-27",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_window_sum",
+  "line": 34,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The cast from int16_t to int16_t is redundant and does not prevent integer overflow. The addition of two int16_t values can overflow, leading to incorrect results.",
+  "evidence": "acc = (int16_t)(acc + (int16_t)adc_window[i]);",
+  "fix": "Use a wider type for the accumulator to prevent overflow. For example, use int32_t for the accumulator and cast to int16_t at the end.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:29-37",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_raw_to_millivolts",
+  "line": 39,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "The function parameter 'raw' is declared as uint16_t, which is a fixed-width type. However, the calculation involves a uint32_t cast, which may lead to potential issues if the input is not properly validated. It is recommended to use fixed-width types consistently and ensure input validation.",
+  "evidence": "uint16_t adc_raw_to_millivolts(uint16_t raw)",
+  "fix": "Use fixed-width types consistently and ensure input validation. For example: uint16_t adc_raw_to_millivolts(uint16_t raw) { /* Add input validation here */ }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:39-43",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_raw_to_millivolts",
+  "line": 42,
+  "category": "misra",
+  "rule": "ECU-R16",
+  "message": "The constant 5000u is written in decimal format, which is acceptable. However, it is recommended to use hexadecimal format for clarity and to avoid any potential confusion with octal constants.",
+  "evidence": "return (uint16_t)(((uint32_t)raw * 5000u) / ADC_MAX_RAW);",
+  "fix": "Use hexadecimal format for the constant. For example: return (uint16_t)(((uint32_t)raw * 0x1F40u) / ADC_MAX_RAW);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:39-43",
+   "ECU-R16"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_scale_for_sensor",
+  "line": 45,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "The type 'int32_t' is a fixed-width integer type, but the code should use the explicit fixed-width type from <stdint.h> for clarity and consistency. However, 'int32_t' is already a fixed-width type. The issue is with the use of 'int' and 'uint16_t' in the code.",
+  "evidence": "int32_t adc_scale_for_sensor(sensor_kind_t kind, uint16_t millivolts)",
+  "fix": "Use explicit fixed-width types from <stdint.h> for all integer types. For example: 'int32_t' is already correct, but 'uint16_t' is also correct. No change is needed for 'int32_t' and 'uint16_t'.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:45-64",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_scale_for_sensor",
+  "line": 49,
+  "category": "misra",
+  "rule": "ECU-R16",
+  "message": "The code uses numeric constants without a leading zero, which is compliant with MISRA C:2012 Rule 7.1. No issue here.",
+  "evidence": "cppcheck[misra-c2012-16.4]: MISRA C:2012 Rule 16.4 violation | LLM: switch (kind) {",
+  "fix": "No fix is needed as the code is compliant with MISRA C:2012 Rule 7.1.",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "sensor_adc.c:45-64",
+   "ECU-R16",
+   "ECU-R14"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_peak",
+  "line": 71,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "The array 'adc_window' is accessed at index 16, which is out of bounds since the array has a size of 16 elements (indices 0-15).",
+  "evidence": "cppcheck[arrayIndexOutOfBounds]: Array 'adc_window[16]' accessed at index 16, which is out of bounds. | LLM: adc_window[i] > peak",
+  "fix": "Change the loop condition to 'i < ADC_FILTER_LEN' to ensure the loop runs from 0 to ADC_FILTER_LEN - 1.",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "sensor_adc.c:66-76",
+   "ECU-R03",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_next_state",
+  "line": 38,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "The variable 'next' is used uninitialized in the case where the 'if' condition is false. This can lead to undefined behavior.",
+  "evidence": "compiler[-Wsometimes-uninitialized]: variable 'next' is used uninitialized whenever 'if' condition is false | LLM:         if (event == EV_POWER_ON) {\n            next = SM_STANDBY;\n        }",
+  "fix": "Initialize 'next' before the conditional check to ensure it has a defined value in all cases.\n        if (event == EV_POWER_ON) {\n            next = SM_STANDBY;\n        } else {\n            next = SM_INIT;\n        }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "state_machine.c:26-59",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_next_state",
+  "line": 58,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "The variable 'next' is returned without being initialized in all paths. This can lead to undefined behavior.",
+  "evidence": "clang-analyzer[core.uninitialized.UndefReturn]: Undefined or garbage value returned to caller | LLM:     return next;",
+  "fix": "Initialize 'next' at declaration to ensure it has a defined value before being returned.\n    sm_state_t next = SM_INIT;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "state_machine.c:26-59",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_handle_event",
+  "line": 63,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "The state transition is not validated, which could allow invalid state transitions. The function should check if the next state is valid based on the current state and event.",
+  "evidence": "sm_state_t next = sm_next_state(current_state, event);",
+  "fix": "Validate the state transition before updating the state. For example:\nif (sm_is_valid_transition(current_state, event, next) == false) {\n    return ECU_ERR_STATE;\n}",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "state_machine.c:61-73",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_led_pattern",
+  "line": 85,
+  "category": "misra",
+  "rule": "ECU-R15",
+  "message": "Missing break statement after case SM_STANDBY, which causes fall-through to the next case SM_RUNNING. This may lead to unintended behavior.",
+  "evidence": "cppcheck[misra-c2012-16.3]: MISRA C:2012 Rule 16.3 violation | LLM: case SM_STANDBY:\n        pattern = 0x03u;\n85:     case SM_RUNNING:",
+  "fix": "Add a break statement after the case SM_STANDBY to prevent fall-through.\n\n        case SM_STANDBY:\n            pattern = 0x03u;\n            break;\n        case SM_RUNNING:",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "state_machine.c:75-96",
+   "ECU-R15"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_find_did",
+  "line": 35,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "The pointer returned from the function is dereferenced without a NULL check. The function returns NULL if the DID is not found, but the caller is not required to check for NULL before using the returned pointer.",
+  "evidence": "return &did_table[i];",
+  "fix": "Add a NULL check in the caller code before dereferencing the returned pointer.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:31-39",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_read_did",
+  "line": 44,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "The pointer 'entry' is dereferenced without checking if it is NULL, which can cause a null-pointer dereference.",
+  "evidence": "    const uds_did_entry_t *entry = uds_find_did(did);",
+  "fix": "Check if 'entry' is NULL before dereferencing it.\n    const uds_did_entry_t *entry = uds_find_did(did);\n    if (entry == NULL) {\n        return ECU_ERR_RANGE;\n    }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:42-55",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_read_did",
+  "line": 52,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "The 'resp' array is accessed without checking if the 'resp' buffer is large enough to hold the data being copied, which can lead to out-of-bounds access.",
+  "evidence": "    (void)memcpy(&resp[3], entry->value, entry->len);",
+  "fix": "Check the size of 'resp' before copying data.\n    if (entry->len + 3 > sizeof(resp)) {\n        return ECU_ERR_RANGE;\n    }\n    (void)memcpy(&resp[3], entry->value, entry->len);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:42-55",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_echo",
+  "line": 62,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "The code dereferences the 'req' pointer without checking if it is NULL, which could lead to a null-pointer dereference.",
+  "evidence": "resp[0] = (uint8_t)(req[0] + 0x40u);",
+  "fix": "Check if 'req' is NULL before dereferencing it.\n\nresp[0] = (uint8_t)(req[0] + 0x40u);\nif (req == NULL) {\n    return ECU_ERR_PARAM;\n}",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:57-65",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_set_session_name",
+  "line": 70,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_set_session_name",
+  "line": 70,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "The use of strcpy is prohibited as it can lead to buffer overflow vulnerabilities. Bounded alternatives like snprintf should be used instead.",
+  "evidence": "strcpy(session_name, name);",
+  "fix": "(void)snprintf(session_name, sizeof(session_name), \"%s\", name);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:67-72",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_request_seed",
+  "line": 81,
+  "category": "insecure-api",
+  "rule": "ECU-R22",
+  "message": "The code uses a linear congruential generator (LCG) for generating the seed, which is not cryptographically suitable. Security access seeds must come from a TRNG/HSM.",
+  "evidence": "seed_counter = (seed_counter * 1103515245u) + 12345u;",
+  "fix": "Use a cryptographically secure random number generator, such as hsm_random32(), to generate the seed.\nseed_counter = hsm_random32();",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:79-85",
+   "ECU-R22"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_request_seed",
+  "line": 83,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "The state transition to UDS_SEC_SEED_SENT is not validated. The function should check the previous state before transitioning to ensure it is valid.",
+  "evidence": "sec_state = UDS_SEC_SEED_SENT;",
+  "fix": "Validate the previous state before transitioning.\nif (sec_state != UDS_SEC_IDLE) { return ECU_ERR_STATE; }\nsec_state = UDS_SEC_SEED_SENT;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:79-85",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_send_key",
+  "line": 89,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "The transition to UDS_SEC_UNLOCKED state is not validated against the previous state, which could allow invalid state transitions.",
+  "evidence": "sec_state = UDS_SEC_UNLOCKED;",
+  "fix": "Validate the previous state before transitioning. Example: if (sec_state != UDS_SEC_LOCKED) { return ECU_ERR_STATE; } sec_state = UDS_SEC_UNLOCKED;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:87-95",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_send_key",
+  "line": 93,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "The transition to UDS_SEC_LOCKED state is not validated against the previous state, which could allow invalid state transitions.",
+  "evidence": "sec_state = UDS_SEC_LOCKED;",
+  "fix": "Validate the previous state before transitioning. Example: if (sec_state != UDS_SEC_UNLOCKED) { return ECU_ERR_STATE; } sec_state = UDS_SEC_LOCKED;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:87-95",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_register",
+  "line": 25,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "The variable 'task_id' is used in a condition without being initialised. This can lead to undefined behavior if 'task_id' is not properly set before the condition is evaluated.",
+  "evidence": "if (task_id < WDG_MAX_TASKS) {",
+  "fix": "Initialise 'task_id' before using it in the condition. For example: uint8_t task_id = 0u;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:23-30",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_alive",
+  "line": 34,
+  "category": "invalid-state",
+  "rule": "ECU-R18",
+  "message": "The watchdog is being serviced unconditionally, which may hide hangs and defeat the safety mechanism. The watchdog should only be serviced when all supervised tasks are confirmed healthy.",
+  "evidence": "if (task_id < WDG_MAX_TASKS) { tasks[task_id].last_alive_ms = now_ms; }",
+  "fix": "if (wdg_all_tasks_healthy(now)) { wdg_hw_kick(); }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:32-37",
+   "ECU-R18"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_all_tasks_healthy",
+  "line": 42,
+  "category": "invalid-state",
+  "rule": "ECU-R18",
+  "message": "The function wdg_all_tasks_healthy does not check if the task's last_alive_ms is valid (e.g., not initialized or zero), which could lead to incorrect watchdog servicing.",
+  "evidence": "if (tasks[i].registered && ((now_ms - tasks[i].last_alive_ms) > tasks[i].timeout_ms))",
+  "fix": "Add a check to ensure last_alive_ms is valid before calculating the time difference. For example: if (!tasks[i].registered || tasks[i].last_alive_ms == 0u || ((now_ms - tasks[i].last_alive_ms) > tasks[i].timeout_ms))",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:39-47",
+   "ECU-R18"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_service",
+  "line": 54,
+  "category": "invalid-state",
+  "rule": "ECU-R18",
+  "message": "The watchdog is being kicked unconditionally, which may hide hangs and defeat the safety mechanism. The watchdog should only be serviced when all supervised tasks are confirmed healthy.",
+  "evidence": "wdg_hw_kick();",
+  "fix": "Kick the watchdog only if all tasks are healthy: if (wdg_all_tasks_healthy(now_ms)) { wdg_hw_kick(); }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:49-55",
+   "ECU-R18"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_get_stats",
+  "line": 64,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "The variable 'snapshot' is declared but not initialised, which may lead to undefined behavior as its fields are read in subsequent lines.",
+  "evidence": "wdg_stats_t snapshot;",
+  "fix": "Initialise the 'snapshot' variable at declaration to ensure all fields have a defined value.\n\nwdg_stats_t snapshot = {0};",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:62-69",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_get_stats",
+  "line": 68,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Uninitialized variable: snapshot.window_open",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: snapshot.window_open",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ }
+]

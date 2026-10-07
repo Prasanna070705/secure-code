@@ -70,6 +70,10 @@ organisation. A local model keeps it on the machine.
 evaluation counts what was found (recall), how many reports were false alarms (precision), and compares
 tools-only, AI-only and hybrid. See `eval/results/results.md`.
 
+**Why Qwen2.5-Coder and not another model?** We measured it. Against Qwen3 8B (a newer general model) in
+the same tests, Qwen2.5-Coder found more planted bugs with fewer false alarms (hybrid F1 58% vs 40%, 2 vs 10
+false alarms on correct code) and was twice as fast (62 s vs 121 s per file). A model trained on code wins here.
+
 **What is RAG?** Before asking the AI, we search our index for the most relevant code and rules and include
 them in the question, so the AI answers from evidence instead of memory.
 

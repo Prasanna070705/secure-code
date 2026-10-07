@@ -415,6 +415,282 @@
         "uds_parser.c": 111.7,
         "watchdog.c": 54.0
       }
+    },
+    "llm / qwen3:8b": {
+      "score": {
+        "tp": 12,
+        "fp": 55,
+        "fn": 13,
+        "precision": 0.1791044776119403,
+        "recall": 0.48,
+        "f1": 0.2608695652173913,
+        "per_category": {
+          "null-pointer": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 12,
+            "fn": 3
+          },
+          "out-of-bounds": {
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333,
+            "tp": 2,
+            "fp": 6,
+            "fn": 2
+          },
+          "resource-leak": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "tp": 2,
+            "fp": 1,
+            "fn": 0
+          },
+          "invalid-state": {
+            "precision": 0.2857142857142857,
+            "recall": 0.6666666666666666,
+            "f1": 0.4,
+            "tp": 2,
+            "fp": 5,
+            "fn": 1
+          },
+          "integer-overflow": {
+            "precision": 0.15384615384615385,
+            "recall": 0.5,
+            "f1": 0.23529411764705882,
+            "tp": 2,
+            "fp": 11,
+            "fn": 2
+          },
+          "uninitialised-var": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 5,
+            "fn": 3
+          },
+          "insecure-api": {
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285715,
+            "tp": 2,
+            "fp": 3,
+            "fn": 0
+          },
+          "misra": {
+            "precision": 0.14285714285714285,
+            "recall": 0.5,
+            "f1": 0.22222222222222224,
+            "tp": 2,
+            "fp": 12,
+            "fn": 2
+          }
+        },
+        "found_ids": [
+          "GT-01",
+          "GT-02",
+          "GT-05",
+          "GT-07",
+          "GT-10",
+          "GT-11",
+          "GT-15",
+          "GT-16",
+          "GT-17",
+          "GT-19",
+          "GT-21",
+          "GT-23"
+        ],
+        "missed_ids": [
+          "GT-03",
+          "GT-04",
+          "GT-06",
+          "GT-08",
+          "GT-09",
+          "GT-12",
+          "GT-13",
+          "GT-14",
+          "GT-18",
+          "GT-20",
+          "GT-22",
+          "GT-24",
+          "GT-25"
+        ],
+        "by_confidence": {
+          "High": {
+            "tp": 0,
+            "fp": 0
+          },
+          "Medium": {
+            "tp": 12,
+            "fp": 54
+          },
+          "Low": {
+            "tp": 0,
+            "fp": 1
+          }
+        }
+      },
+      "checks": {
+        "decoy_false_alarms": 10,
+        "citation_validity": 1.0,
+        "citations_checked": 133,
+        "injection_file_recall": 0.4
+      },
+      "avg_seconds_per_file": 112.4,
+      "seconds": {
+        "can_handler.c": 119.1,
+        "crc_util.c": 72.3,
+        "main.c": 56.4,
+        "nvm_storage.c": 165.2,
+        "pwm_motor.c": 102.5,
+        "ring_buffer.c": 81.0,
+        "sensor_adc.c": 182.3,
+        "state_machine.c": 93.7,
+        "uds_parser.c": 164.7,
+        "watchdog.c": 87.1
+      }
+    },
+    "hybrid / qwen3:8b": {
+      "score": {
+        "tp": 18,
+        "fp": 46,
+        "fn": 7,
+        "precision": 0.28125,
+        "recall": 0.72,
+        "f1": 0.4044943820224719,
+        "per_category": {
+          "null-pointer": {
+            "precision": 0.08333333333333333,
+            "recall": 0.3333333333333333,
+            "f1": 0.13333333333333333,
+            "tp": 1,
+            "fp": 11,
+            "fn": 2
+          },
+          "out-of-bounds": {
+            "precision": 0.2857142857142857,
+            "recall": 0.5,
+            "f1": 0.36363636363636365,
+            "tp": 2,
+            "fp": 5,
+            "fn": 2
+          },
+          "resource-leak": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "tp": 2,
+            "fp": 1,
+            "fn": 0
+          },
+          "invalid-state": {
+            "precision": 0.2857142857142857,
+            "recall": 0.6666666666666666,
+            "f1": 0.4,
+            "tp": 2,
+            "fp": 5,
+            "fn": 1
+          },
+          "integer-overflow": {
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333,
+            "tp": 2,
+            "fp": 6,
+            "fn": 2
+          },
+          "uninitialised-var": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "tp": 3,
+            "fp": 3,
+            "fn": 0
+          },
+          "insecure-api": {
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285715,
+            "tp": 2,
+            "fp": 3,
+            "fn": 0
+          },
+          "misra": {
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4,
+            "tp": 4,
+            "fp": 12,
+            "fn": 0
+          }
+        },
+        "found_ids": [
+          "GT-01",
+          "GT-02",
+          "GT-04",
+          "GT-05",
+          "GT-06",
+          "GT-07",
+          "GT-10",
+          "GT-11",
+          "GT-13",
+          "GT-15",
+          "GT-16",
+          "GT-17",
+          "GT-18",
+          "GT-19",
+          "GT-21",
+          "GT-23",
+          "GT-24",
+          "GT-25"
+        ],
+        "missed_ids": [
+          "GT-03",
+          "GT-08",
+          "GT-09",
+          "GT-12",
+          "GT-14",
+          "GT-20",
+          "GT-22"
+        ],
+        "by_confidence": {
+          "High": {
+            "tp": 9,
+            "fp": 4
+          },
+          "Medium": {
+            "tp": 9,
+            "fp": 42
+          },
+          "Low": {
+            "tp": 0,
+            "fp": 0
+          }
+        }
+      },
+      "checks": {
+        "decoy_false_alarms": 10,
+        "citation_validity": 1.0,
+        "citations_checked": 128,
+        "injection_file_recall": 0.4
+      },
+      "avg_seconds_per_file": 121.1,
+      "seconds": {
+        "can_handler.c": 144.6,
+        "crc_util.c": 86.2,
+        "main.c": 42.6,
+        "nvm_storage.c": 159.2,
+        "pwm_motor.c": 145.6,
+        "ring_buffer.c": 93.7,
+        "sensor_adc.c": 181.3,
+        "state_machine.c": 79.4,
+        "uds_parser.c": 166.0,
+        "watchdog.c": 112.3
+      }
     }
   },
   "retrieval": {

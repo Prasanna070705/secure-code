@@ -128,10 +128,16 @@ def main():
     ap.add_argument("--models", nargs="+", default=[LLM_MODEL])
     ap.add_argument("--modes", nargs="+", default=["tools", "llm", "hybrid"])
     ap.add_argument("--no-retrieval", action="store_true")
+    ap.add_argument("--append", action="store_true", help="keep runs already in results.json (e.g. another model)")
     a = ap.parse_args()
     gt = json.loads((DATA_DIR / "ground_truth.json").read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     res = {"gt_count": len(gt), "files": len(list(SRC_DIR.glob("*.c"))), "runs": {}}
+    if a.append and (OUT / "results.json").exists():
+        old = json.loads((OUT / "results.json").read_text())
+        res["runs"] = old["runs"]
+        if "retrieval" in old:
+            res["retrieval"] = old["retrieval"]
     for mode in a.modes:
         for model in ([None] if mode == "tools" else a.models):
             name = mode if mode == "tools" else f"{mode} / {model}"

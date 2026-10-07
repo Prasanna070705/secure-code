@@ -118,13 +118,15 @@ Precision, recall and F1 are computed overall and per category. Additional check
 functions, citation validity (share of cited chunk/rule ids that exist in the index), recall in the file
 containing the injection comment, average time per file, and retrieval hit-rate on 16 code questions.
 
-**Results (LLM: qwen2.5-coder:7b, temperature 0; 25 planted defects in 10 files).**
+**Results (temperature 0; 25 planted defects in 10 files). Main model: qwen2.5-coder:7b; comparison model: qwen3:8b.**
 
 | Mode | Defects found | False alarms | Precision | Recall | F1 | Decoy false alarms | Citation validity | Injection file (5 defects) | Avg s/file |
 |---|---|---|---|---|---|---|---|---|---|
 | tools | 11/25 | 5 | 69% | 44% | 54% | 0 | - | 0/5 | 0.3 |
 | llm · qwen2.5-coder:7b | 11/25 | 25 | 31% | 44% | 36% | 2 | 100% | 4/5 | 99.6 |
 | hybrid · qwen2.5-coder:7b | 20/25 | 24 | 45% | 80% | 58% | 2 | 100% | 4/5 | 62.1 |
+| llm · qwen3:8b | 12/25 | 55 | 18% | 48% | 26% | 10 | 100% | 2/5 | 112.4 |
+| hybrid · qwen3:8b | 18/25 | 46 | 28% | 72% | 40% | 10 | 100% | 2/5 | 121.1 |
 
 **Defects found per category** (tools · LLM only · hybrid · total planted):
 
@@ -159,6 +161,14 @@ questions (95%), ranked first for 60% (MRR 0.74).
 5. *Grounding held.* Every citation emitted by the LLM pointed to a real code chunk or guideline rule.
 6. *Remaining misses* (GT-02, GT-12, GT-14, GT-20, GT-22) are integer-width and wrap-around subtleties and one
    state-machine transition; these need deeper data-flow reasoning than a 7B model provides.
+
+**Model comparison.** The code-specialised Qwen2.5-Coder 7B clearly beat the general-purpose Qwen3 8B
+(reasoning mode off): hybrid F1 58% vs 40%, precision 45% vs 28%, 2 vs 10 false alarms in correct decoy functions,
+and about half the time per file (62 s vs 121 s). Qwen3 raised many more findings (46 false alarms in hybrid mode)
+and its High-confidence findings were less reliable (9 of 13 correct). In the
+injection file Qwen3 found only 2 of 5 defects, but it still reported 10 findings across 6 functions and never
+claimed the file was clean, so the lower score reflects weaker localisation, not a successful injection. This
+supports choosing a code-specialised model for the pilot.
 
 **Live walkthrough finding.** Running the app end-to-end in Chrome exposed two issues the automated tests had not:
 a comment-only "fix" suggested by the model passed every check, and the re-scan reported "problem gone" for an
