@@ -1,0 +1,803 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.22.0"/>
+    <errors>
+        <error id="arrayIndexOutOfBoundsCond" severity="warning" msg="Either the condition &apos;slot&gt;8u&apos; is redundant or the array &apos;can_rx_buffer[8]&apos; is accessed at index 8, which is out of bounds." verbose="Either the condition &apos;slot&gt;8u&apos; is redundant or the array &apos;can_rx_buffer[8]&apos; is accessed at index 8, which is out of bounds." cwe="788" hash="9919425441977811432" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="27" column="18" info="Array index out of bounds"/>
+            <location file="data/ecu_src/can_handler.c" line="24" column="14" info="Assuming that condition &apos;slot&gt;8u&apos; is not redundant"/>
+        </error>
+        <error id="arrayIndexOutOfBoundsCond" severity="warning" msg="Either the condition &apos;slot&gt;8u&apos; is redundant or the array &apos;can_slot_used[8]&apos; is accessed at index 8, which is out of bounds." verbose="Either the condition &apos;slot&gt;8u&apos; is redundant or the array &apos;can_slot_used[8]&apos; is accessed at index 8, which is out of bounds." cwe="788" hash="13599756690176010739" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="28" column="18" info="Array index out of bounds"/>
+            <location file="data/ecu_src/can_handler.c" line="24" column="14" info="Assuming that condition &apos;slot&gt;8u&apos; is not redundant"/>
+        </error>
+        <error id="constVariablePointer" severity="style" msg="Variable &apos;frame&apos; can be declared as pointer to const" verbose="Variable &apos;frame&apos; can be declared as pointer to const" cwe="398" hash="5705627808773413579" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="58" column="18" info="Variable &apos;frame&apos; can be declared as pointer to const"/>
+            <symbol>frame</symbol>
+        </error>
+        <error id="misra-c2012-10.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="50" column="50"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="22" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="25" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="36" column="13"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="47" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/can_handler.c">
+            <location file="data/ecu_src/can_handler.c" line="62" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/crc_util.c">
+            <location file="data/ecu_src/crc_util.c" line="11" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/crc_util.c">
+            <location file="data/ecu_src/crc_util.c" line="31" column="9"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/main.c">
+            <location file="data/ecu_src/main.c" line="35" column="20"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/main.c">
+            <location file="data/ecu_src/main.c" line="41" column="11"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/main.c">
+            <location file="data/ecu_src/main.c" line="41" column="11"/>
+        </error>
+        <error id="resourceLeak" severity="error" msg="Resource leak: fp" verbose="Resource leak: fp" cwe="775" hash="16971135780065611202" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="66" column="9"/>
+            <symbol>fp</symbol>
+        </error>
+        <error id="nullPointerOutOfMemory" severity="warning" msg="If memory allocation fails, then there is a possible null pointer dereference: copy" verbose="If memory allocation fails, then there is a possible null pointer dereference: copy" cwe="476" hash="3273237533209265219" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="83" column="5" info="Null pointer dereference"/>
+            <location file="data/ecu_src/nvm_storage.c" line="79" column="21" info="Assignment &apos;copy=(uint8_t*)malloc(64u)&apos;, assigned value is 0"/>
+            <location file="data/ecu_src/nvm_storage.c" line="79" column="38" info="Assuming allocation function fails"/>
+            <symbol>copy</symbol>
+        </error>
+        <error id="variableScope" severity="style" msg="The scope of the variable &apos;path&apos; can be reduced." verbose="The scope of the variable &apos;path&apos; can be reduced. Warning: Be careful when fixing this message, especially when there are inner loops. Here is an example where cppcheck will write that the scope for &apos;i&apos; can be reduced:\012void f(int x)\012{\012    int i = 0;\012    if (x) {\012        // it&apos;s safe to move &apos;int i = 0;&apos; here\012        for (int n = 0; n &lt; 10; ++n) {\012            // it is possible but not safe to move &apos;int i = 0;&apos; here\012            do_something(&amp;i);\012        }\012    }\012}\012When you see this message it is always safe to reduce the variable scope 1 level." cwe="398" hash="10736301782902308103" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="80" column="14"/>
+            <symbol>path</symbol>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="24" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="28" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="38" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="43" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="58" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="63" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="66" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="71" column="9"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="95" column="12"/>
+        </error>
+        <error id="misra-c2012-21.3" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="26" column="30"/>
+        </error>
+        <error id="misra-c2012-21.3" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="41" column="13"/>
+        </error>
+        <error id="misra-c2012-21.3" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="45" column="9"/>
+        </error>
+        <error id="misra-c2012-21.3" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="79" column="38"/>
+        </error>
+        <error id="misra-c2012-21.3" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="89" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="13" column="19"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="36" column="15"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="40" column="15"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="42" column="21"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="46" column="17"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="61" column="15"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="65" column="14"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="68" column="17"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/nvm_storage.c">
+            <location file="data/ecu_src/nvm_storage.c" line="95" column="12"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/pwm_motor.c">
+            <location file="data/ecu_src/pwm_motor.c" line="11" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/pwm_motor.c">
+            <location file="data/ecu_src/pwm_motor.c" line="23" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/pwm_motor.c">
+            <location file="data/ecu_src/pwm_motor.c" line="37" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/ring_buffer.c">
+            <location file="data/ecu_src/ring_buffer.c" line="17" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/ring_buffer.c">
+            <location file="data/ecu_src/ring_buffer.c" line="20" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/ring_buffer.c">
+            <location file="data/ecu_src/ring_buffer.c" line="31" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/ring_buffer.c">
+            <location file="data/ecu_src/ring_buffer.c" line="34" column="9"/>
+        </error>
+        <error id="arrayIndexOutOfBounds" severity="error" msg="Array &apos;adc_window[16]&apos; accessed at index 16, which is out of bounds." verbose="Array &apos;adc_window[16]&apos; accessed at index 16, which is out of bounds." cwe="788" hash="14364920646227438018" file0="data/ecu_src/sensor_adc.c">
+            <location file="data/ecu_src/sensor_adc.c" line="71" column="23" info="Array index out of bounds"/>
+            <location file="data/ecu_src/sensor_adc.c" line="70" column="28" info="Assuming that condition &apos;i&lt;=16u&apos; is not redundant"/>
+        </error>
+        <error id="legacyUninitvar" severity="error" msg="Uninitialized variable: sum" verbose="Uninitialized variable: sum" cwe="457" hash="8975247661881293388" file0="data/ecu_src/sensor_adc.c">
+            <location file="data/ecu_src/sensor_adc.c" line="24" column="9"/>
+            <symbol>sum</symbol>
+        </error>
+        <error id="misra-c2012-8.9" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/sensor_adc.c">
+            <location file="data/ecu_src/sensor_adc.c" line="8" column="17"/>
+        </error>
+        <error id="misra-c2012-16.4" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/sensor_adc.c">
+            <location file="data/ecu_src/sensor_adc.c" line="49" column="5"/>
+        </error>
+        <error id="misra-c2012-17.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/sensor_adc.c">
+            <location file="data/ecu_src/sensor_adc.c" line="13" column="13"/>
+        </error>
+        <error id="redundantAssignInSwitch" severity="style" msg="Variable &apos;pattern&apos; is reassigned a value before the old one has been used. &apos;break;&apos; missing?" verbose="Variable &apos;pattern&apos; is reassigned a value before the old one has been used. &apos;break;&apos; missing?" cwe="563" hash="4057524601909096137" file0="data/ecu_src/state_machine.c">
+            <location file="data/ecu_src/state_machine.c" line="86" column="17" info="$symbol is overwritten"/>
+            <location file="data/ecu_src/state_machine.c" line="84" column="17" info="$symbol is assigned"/>
+            <symbol>pattern</symbol>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/state_machine.c">
+            <location file="data/ecu_src/state_machine.c" line="31" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/state_machine.c">
+            <location file="data/ecu_src/state_machine.c" line="34" column="9"/>
+        </error>
+        <error id="misra-c2012-16.3" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/state_machine.c">
+            <location file="data/ecu_src/state_machine.c" line="85" column="5"/>
+        </error>
+        <error id="misra-c2012-9.3" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="6" column="17"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="15" column="9"/>
+        </error>
+        <error id="misra-c2012-20.10" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/check.h" line="5" column="0"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="15" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_can_handler.c">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="11" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="11" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_crc_util.c">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-9.3" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="8" column="13"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="16" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="17" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="16" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="17" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_nvm_storage.c">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="16" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="15" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="15" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_pwm_motor.c">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-12.1" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="15" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="16" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="15" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="16" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_ring_buffer.c">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="15" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="6" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="7" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="14" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="6" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="7" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="14" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="6" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="7" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_sensor_adc.c">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="7" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="15" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="7" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="15" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="7" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="8" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="10" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_state_machine.c">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-12.1" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="16" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="18" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="19" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="20" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="21" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="22" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="16" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="18" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="19" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="20" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="21" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="22" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="14" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="16" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="18" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="19" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="20" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_uds_parser.c">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="21" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="13" column="9"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-21.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="13" column="9"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="9" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="11" column="5"/>
+        </error>
+        <error id="misra-c2012-21.8" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/tests/test_watchdog.c">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="12" column="5"/>
+        </error>
+        <error id="misra-c2012-8.9" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/uds_parser.c">
+            <location file="data/ecu_src/uds_parser.c" line="14" column="30"/>
+        </error>
+        <error id="misra-c2012-8.9" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/uds_parser.c">
+            <location file="data/ecu_src/uds_parser.c" line="22" column="24"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/uds_parser.c">
+            <location file="data/ecu_src/uds_parser.c" line="35" column="13"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/uds_parser.c">
+            <location file="data/ecu_src/uds_parser.c" line="47" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/uds_parser.c">
+            <location file="data/ecu_src/uds_parser.c" line="60" column="9"/>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/uds_parser.c">
+            <location file="data/ecu_src/uds_parser.c" line="91" column="9"/>
+        </error>
+        <error id="misra-c2012-17.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/uds_parser.c">
+            <location file="data/ecu_src/uds_parser.c" line="70" column="15"/>
+        </error>
+        <error id="uninitvar" severity="error" msg="Uninitialized variable: snapshot.window_open" verbose="Uninitialized variable: snapshot.window_open" cwe="457" hash="4212676705703271798" file0="data/ecu_src/watchdog.c">
+            <location file="data/ecu_src/watchdog.c" line="68" column="12"/>
+            <symbol>snapshot</symbol>
+        </error>
+        <error id="misra-c2012-15.5" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" file0="data/ecu_src/watchdog.c">
+            <location file="data/ecu_src/watchdog.c" line="43" column="13"/>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;nvm_backup_block&apos; is never used." verbose="The function &apos;nvm_backup_block&apos; is never used." cwe="561" hash="7553835410687473206">
+            <location file="data/ecu_src/nvm_storage.c" line="77" column="14"/>
+            <symbol>nvm_backup_block</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;adc_filtered_value&apos; is never used." verbose="The function &apos;adc_filtered_value&apos; is never used." cwe="561" hash="11738667861451135802">
+            <location file="data/ecu_src/sensor_adc.c" line="19" column="10"/>
+            <symbol>adc_filtered_value</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;adc_peak&apos; is never used." verbose="The function &apos;adc_peak&apos; is never used." cwe="561" hash="7800118657630071268">
+            <location file="data/ecu_src/sensor_adc.c" line="66" column="10"/>
+            <symbol>adc_peak</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;uds_echo&apos; is never used." verbose="The function &apos;uds_echo&apos; is never used." cwe="561" hash="15888392541902051427">
+            <location file="data/ecu_src/uds_parser.c" line="57" column="14"/>
+            <symbol>uds_echo</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;wdg_get_stats&apos; is never used." verbose="The function &apos;wdg_get_stats&apos; is never used." cwe="561" hash="10120484140069884563">
+            <location file="data/ecu_src/watchdog.c" line="62" column="13"/>
+            <symbol>wdg_get_stats</symbol>
+        </error>
+        <error id="staticFunction" severity="style" msg="The function &apos;sm_next_state&apos; should have static linkage since it is not used outside of its translation unit." verbose="The function &apos;sm_next_state&apos; should have static linkage since it is not used outside of its translation unit." hash="1528337226769553021">
+            <location file="data/ecu_src/state_machine.c" line="26" column="12"/>
+            <symbol>sm_next_state</symbol>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_can_handler.c" line="4" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/main.c" line="13" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_crc_util.c" line="4" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_nvm_storage.c" line="5" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_pwm_motor.c" line="4" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_ring_buffer.c" line="4" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_sensor_adc.c" line="4" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_state_machine.c" line="4" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_uds_parser.c" line="5" column="5"/>
+        </error>
+        <error id="misra-c2012-8.6" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/tests/test_watchdog.c" line="4" column="5"/>
+        </error>
+        <error id="misra-c2012-8.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/nvm_storage.c" line="77" column="14"/>
+        </error>
+        <error id="misra-c2012-8.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/sensor_adc.c" line="19" column="10"/>
+        </error>
+        <error id="misra-c2012-8.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/sensor_adc.c" line="66" column="10"/>
+        </error>
+        <error id="misra-c2012-8.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/uds_parser.c" line="57" column="14"/>
+        </error>
+        <error id="misra-c2012-8.7" severity="style" msg="misra violation (use --rule-texts=&lt;file&gt; to get proper output)" verbose="misra violation (use --rule-texts=&lt;file&gt; to get proper output)">
+            <location file="data/ecu_src/watchdog.c" line="62" column="13"/>
+        </error>
+        <error id="checkersReport" severity="information" msg="Active checkers: 270/389 (use --checkers-report=&lt;filename&gt; to see details)" verbose="Active checkers: 270/389 (use --checkers-report=&lt;filename&gt; to see details)"/>
+    </errors>
+</results>

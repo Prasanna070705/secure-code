@@ -1,0 +1,21 @@
+sensor_adc.c:24:9: warning: variable 'sum' is uninitialized when used here [-Wuninitialized]
+   24 |         sum += adc_window[i];
+      |         ^~~
+sensor_adc.c:21:17: note: initialize the variable 'sum' to silence this warning
+   21 |     uint32_t sum;
+      |                 ^
+      |                  = 0
+1 warning generated.
+state_machine.c:38:13: warning: variable 'next' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+   38 |         if (event == EV_POWER_ON) {
+      |             ^~~~~~~~~~~~~~~~~~~~
+state_machine.c:58:12: note: uninitialized use occurs here
+   58 |     return next;
+      |            ^~~~
+state_machine.c:38:9: note: remove the 'if' if its condition is always true
+   38 |         if (event == EV_POWER_ON) {
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~
+state_machine.c:28:5: note: variable 'next' is declared here
+   28 |     sm_state_t next;
+      |     ^
+1 warning generated.

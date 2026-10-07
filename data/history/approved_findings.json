@@ -1,0 +1,92 @@
+[
+  {
+    "id": "HF-001",
+    "file": "lin_master.c",
+    "function": "lin_get_response",
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "finding": "Response table lookup result dereferenced without NULL check when slave did not answer.",
+    "resolution": "Added NULL check returning LIN_NO_RESPONSE; covered by unit test test_lin_timeout."
+  },
+  {
+    "id": "HF-002",
+    "file": "eth_switch.c",
+    "function": "eth_port_stats",
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "finding": "Port index guard used '<=' NUM_PORTS allowing write past stats array.",
+    "resolution": "Changed guard to '<'; static analysis re-run clean."
+  },
+  {
+    "id": "HF-003",
+    "file": "bootloader.c",
+    "function": "bl_flash_block",
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "finding": "Erase buffer not freed when flash driver returned busy.",
+    "resolution": "Moved free() to common cleanup label."
+  },
+  {
+    "id": "HF-004",
+    "file": "dtc_manager.c",
+    "function": "dtc_store",
+    "category": "misra",
+    "rule": "ECU-R13",
+    "finding": "Return value of nvm write ignored; DTC loss not reported.",
+    "resolution": "Status checked; DTC_NVM_FAIL raised on error."
+  },
+  {
+    "id": "HF-005",
+    "file": "seat_heater.c",
+    "function": "heater_level_led",
+    "category": "misra",
+    "rule": "ECU-R15",
+    "finding": "Missing break caused level 2 to fall into level 3 pattern.",
+    "resolution": "Added break; added unit test for each level."
+  },
+  {
+    "id": "HF-006",
+    "file": "door_lock.c",
+    "function": "lock_auth",
+    "category": "invalid-state",
+    "rule": "ECU-R17",
+    "finding": "Unlock command accepted in LOCKED_ALARM state without re-authentication.",
+    "resolution": "Transition table restricted; state checked before command processing."
+  },
+  {
+    "id": "HF-007",
+    "file": "battery_mon.c",
+    "function": "bms_avg_cell_mv",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "finding": "Sum of 96 cell voltages accumulated in uint16_t and wrapped.",
+    "resolution": "Accumulator widened to uint32_t."
+  },
+  {
+    "id": "HF-008",
+    "file": "hmi_text.c",
+    "function": "hmi_set_title",
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "finding": "strcpy of CAN-supplied string into 20-byte title buffer.",
+    "resolution": "Replaced with snprintf bounded by buffer size."
+  },
+  {
+    "id": "HF-009",
+    "file": "throttle.c",
+    "function": "thr_filter",
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "finding": "Filter state read before first initialisation after wake-up.",
+    "resolution": "State initialised in thr_init and at declaration."
+  },
+  {
+    "id": "HF-010",
+    "file": "tpms.c",
+    "function": "tpms_mask",
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "finding": "Mask built with 1u << bits where bits could equal 32.",
+    "resolution": "Guarded bits >= 32 to use full mask."
+  }
+]
