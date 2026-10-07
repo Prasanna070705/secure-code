@@ -33,7 +33,7 @@ def test_syntax_error_fails_compile():
 
 
 def test_fix_that_keeps_bug_is_not_scan_clean():
-    r = fixcheck.validate_fix("a.c", "    *p = 5;", "    *p = 5; /* checked */", FINDING, src_dir=MINI)
+    r = fixcheck.validate_fix("a.c", "    *p = 5;", "    v = 0;\n    *p = 5;", FINDING, src_dir=MINI)
     assert r["compiled"] and not r["scan_clean"] and not r["ok"]
 
 
@@ -83,3 +83,15 @@ def test_make_timeout_is_a_failed_step_not_a_crash(monkeypatch):
     monkeypatch.setattr(fixcheck, "_sandboxed", hang)
     ok, log = fixcheck._make("test", MINI)
     assert not ok and "timed out" in log
+
+
+def test_comment_only_change_is_not_a_fix():
+    r = fixcheck.validate_fix("a.c", "    *p = 5;", "    *p = 5; // make sure p is not NULL", FINDING, src_dir=MINI)
+    assert not r["applied"] and not r["ok"] and "only comments or whitespace" in r["log"]
+
+
+def test_ai_only_finding_scan_not_verifiable():
+    r = fixcheck.validate_fix("a.c", *GOOD, {**FINDING, "source": "llm"}, src_dir=MINI)
+    assert r["scan_verifiable"] is False
+    r2 = fixcheck.validate_fix("a.c", *GOOD, FINDING, src_dir=MINI)
+    assert r2["scan_verifiable"] is True

@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 from app.analyzers import run_tools
+from app.ingest import _code_only
 from app.config import CHROMA_DIR, DB_PATH, OUTBOX_DIR, ROOT, SRC_DIR
 from app.schema import Finding
 
@@ -38,7 +39,12 @@ def _make(target: str, cwd: Path) -> tuple[bool, str]:
 
 def validate_fix(rel: str, original: str, replacement: str, finding: Finding, src_dir: Path = SRC_DIR) -> dict:
     """Never touches src_dir. ok is True only when the fix applies, compiles, clears the finding and passes tests."""
-    res = {"applied": False, "compiled": False, "scan_clean": False, "tests_passed": False, "ok": False, "log": ""}
+    # The re-scan can only confirm a fix for problems a tool detected; AI-only findings need a human read.
+    res = {"applied": False, "compiled": False, "scan_clean": False, "tests_passed": False, "ok": False, "log": "",
+           "scan_verifiable": finding["source"] != "llm"}
+    if "".join(_code_only(original.splitlines())).split() == "".join(_code_only(replacement.splitlines())).split():
+        res["log"] = "the replacement changes only comments or whitespace, so it cannot fix anything"
+        return res
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "src"
         shutil.copytree(src_dir, work, ignore=shutil.ignore_patterns("build", "*.o", "block_*.bin"))

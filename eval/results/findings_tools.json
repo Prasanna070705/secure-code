@@ -1,0 +1,242 @@
+[
+ {
+  "file": "can_handler.c",
+  "function": "can_store_frame",
+  "line": 27,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Either the condition 'slot>8u' is redundant or the array 'can_rx_buffer[8]' is accessed at index 8, which is out of bounds.",
+  "evidence": "cppcheck[arrayIndexOutOfBoundsCond]: Either the condition 'slot>8u' is redundant or the array 'can_rx_buffer[8]' is accessed at index 8, which is out of bounds.",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_store_frame",
+  "line": 28,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Either the condition 'slot>8u' is redundant or the array 'can_slot_used[8]' is accessed at index 8, which is out of bounds.",
+  "evidence": "cppcheck[arrayIndexOutOfBoundsCond]: Either the condition 'slot>8u' is redundant or the array 'can_slot_used[8]' is accessed at index 8, which is out of bounds.",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 35,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 41,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_write_block",
+  "line": 38,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'frame'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'frame'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_read_block",
+  "line": 66,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Resource leak: fp",
+  "evidence": "cppcheck[resourceLeak]: Resource leak: fp",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_backup_block",
+  "line": 83,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "If memory allocation fails, then there is a possible null pointer dereference: copy",
+  "evidence": "cppcheck[nullPointerOutOfMemory]: If memory allocation fails, then there is a possible null pointer dereference: copy",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_block_label",
+  "line": 95,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_filtered_value",
+  "line": 24,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Uninitialized variable: sum",
+  "evidence": "cppcheck[legacyUninitvar]: Uninitialized variable: sum",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_scale_for_sensor",
+  "line": 49,
+  "category": "misra",
+  "rule": "ECU-R14",
+  "message": "MISRA C:2012 Rule 16.4 violation",
+  "evidence": "cppcheck[misra-c2012-16.4]: MISRA C:2012 Rule 16.4 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R14"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_peak",
+  "line": 71,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array 'adc_window[16]' accessed at index 16, which is out of bounds.",
+  "evidence": "cppcheck[arrayIndexOutOfBounds]: Array 'adc_window[16]' accessed at index 16, which is out of bounds.",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_next_state",
+  "line": 38,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "variable 'next' is used uninitialized whenever 'if' condition is false",
+  "evidence": "compiler[-Wsometimes-uninitialized]: variable 'next' is used uninitialized whenever 'if' condition is false",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_next_state",
+  "line": 58,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Undefined or garbage value returned to caller",
+  "evidence": "clang-analyzer[core.uninitialized.UndefReturn]: Undefined or garbage value returned to caller",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_led_pattern",
+  "line": 85,
+  "category": "misra",
+  "rule": "ECU-R15",
+  "message": "MISRA C:2012 Rule 16.3 violation",
+  "evidence": "cppcheck[misra-c2012-16.3]: MISRA C:2012 Rule 16.3 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R15"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_set_session_name",
+  "line": 70,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_get_stats",
+  "line": 68,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Uninitialized variable: snapshot.window_open",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: snapshot.window_open",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ }
+]

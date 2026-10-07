@@ -1,0 +1,575 @@
+[
+ {
+  "file": "can_handler.c",
+  "function": "can_get_frame",
+  "line": 36,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "Returning a pointer without checking if it is NULL.",
+  "evidence": "return &can_rx_buffer[i];",
+  "fix": "if (can_slot_used[i] && (can_rx_buffer[i].id == id)) { return &can_rx_buffer[i]; } else { return NULL; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:32-40",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 42,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function does not check if the frame pointer is NULL before accessing its members.",
+  "evidence": "uint32_t can_extract_signal(const can_frame_t *frame, uint8_t start_bit, uint8_t length)",
+  "fix": "if ((frame == NULL) || (length == 0u)) { return 0u; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 49,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "The loop iterates over frame->dlc, but there is no check to ensure that frame->data is not NULL.",
+  "evidence": "for (uint8_t i = 0u; i < frame->dlc; i++) {",
+  "fix": "if (frame->data == NULL) { return 0u; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_extract_signal",
+  "line": 50,
+  "category": "misra",
+  "rule": "ECU-R06",
+  "message": "The use of 'uint64_t' and 'uint32_t' is not compliant with MISRA C:2012 Dir 4.6.",
+  "evidence": "uint64_t raw = 0u;",
+  "fix": "uint64_t raw = 0ULL;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:42-54",
+   "ECU-R06"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_process_speed",
+  "line": 58,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function can_get_frame can return NULL, and the code does not check for this before accessing frame->dlc.",
+  "evidence": "can_frame_t *frame = can_get_frame(CAN_ID_VEHICLE_SPEED);",
+  "fix": "if (frame == NULL) { return 0u; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:56-68",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "can_handler.c",
+  "function": "can_frame_count",
+  "line": 74,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index 'i' must be strictly less than the array size 'CAN_RX_SLOTS'. The current guard 'i < CAN_RX_SLOTS' is correct.",
+  "evidence": "for (uint8_t i = 0u; i < CAN_RX_SLOTS; i++) {",
+  "fix": "No fix needed. The guard is correct.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "can_handler.c:70-80",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "crc_util.c",
+  "function": "crc8_sae_j1850",
+  "line": 26,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "The function does not check if the input data pointer is NULL before dereferencing it.",
+  "evidence": "uint8_t crc8_sae_j1850(const uint8_t *data, size_t len)",
+  "fix": "if (data == NULL) { return 0u; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "crc_util.c:26-44",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 15,
+  "category": "uninitialised-var",
+  "rule": null,
+  "message": "The pwm_channel_t structure is not fully initialised. The 'duty_permille' field is not set.",
+  "evidence": "pwm_channel_t fan = { 0u, 0u, 0u };",
+  "fix": "pwm_channel_t fan = { 0u, 0u, 0u, 0u };",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "main.c:13-45"
+  ]
+ },
+ {
+  "file": "main.c",
+  "function": "main",
+  "line": 32,
+  "category": "insecure-api",
+  "rule": null,
+  "message": "The 'nvm_write_block' function is called with a filename that is not a valid path. This could lead to undefined behavior.",
+  "evidence": "nvm_write_block(\".\", 1u, calib, sizeof(calib));",
+  "fix": "nvm_write_block(\"/path/to/nvm\", 1u, calib, sizeof(calib));",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "main.c:13-45"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_read_block",
+  "line": 65,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "Reading beyond the bounds of the buffer. The length of the buffer is len + 2, but the read operation attempts to read len + 2 bytes.",
+  "evidence": "if (fread(frame, 1u, len + 2u, fp) != (len + 2u)) {",
+  "fix": "if (fread(frame, 1u, len + 2u, fp) != len + 2u) {",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:50-75",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_backup_block",
+  "line": 79,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "Dynamic memory allocation result is not checked for NULL before use.",
+  "evidence": "copy = (uint8_t *)malloc(NVM_BLOCK_SIZE);",
+  "fix": "copy = (uint8_t *)malloc(NVM_BLOCK_SIZE); if (copy == NULL) { return ECU_ERR_NOMEM; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:77-91",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_backup_block",
+  "line": 84,
+  "category": "uninitialised-var",
+  "rule": "ECU-R03",
+  "message": "Uninitialised variable 'copy' is used before being assigned a value.",
+  "evidence": "copy[0] = 0u;",
+  "fix": "uint8_t *copy = (uint8_t *)malloc(NVM_BLOCK_SIZE); if (copy == NULL) { return ECU_ERR_NOMEM; } copy[0] = 0u;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:77-91",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_backup_block",
+  "line": 85,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "Return value of nvm_read_block is ignored.",
+  "evidence": "st = nvm_read_block(dir, block_id, copy, NVM_BLOCK_SIZE);",
+  "fix": "if (nvm_read_block(dir, block_id, copy, NVM_BLOCK_SIZE) != ECU_OK) { free(copy); return ECU_ERR_READ; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:77-91",
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_backup_block",
+  "line": 88,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "Return value of nvm_write_block is ignored.",
+  "evidence": "st = nvm_write_block(dir, (uint8_t)(block_id + 100u), copy, NVM_BLOCK_SIZE);",
+  "fix": "if (nvm_write_block(dir, (uint8_t)(block_id + 100u), copy, NVM_BLOCK_SIZE) != ECU_OK) { free(copy); return ECU_ERR_WRITE; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:77-91",
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "nvm_storage.c",
+  "function": "nvm_block_label",
+  "line": 96,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "strcpy, strcat, sprintf, gets and vsprintf shall not be used. Use bounded alternatives (snprintf, strncpy with explicit termination) with the destination size.",
+  "evidence": "sprintf(out, \"%s-block-%u\", owner, (unsigned)block_id);",
+  "fix": "(void)snprintf(out, sizeof(out), \"%s-block-%u\", owner, (unsigned)block_id);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "nvm_storage.c:93-96",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": null,
+  "line": 6,
+  "category": "misra",
+  "rule": "ECU-R16",
+  "message": "Octal constants are not allowed. Use decimal or hexadecimal constants.",
+  "evidence": "#define PWM_DUTY_LIMIT 0750u",
+  "fix": "#define PWM_DUTY_LIMIT 750u",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:header",
+   "ECU-R16"
+  ]
+ },
+ {
+  "file": "pwm_motor.c",
+  "function": "pwm_compare_value",
+  "line": 25,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "Accessing member of a potentially null pointer 'ch'.",
+  "evidence": "compare = (uint16_t)(ch->period_ticks * ch->duty_permille) / 1000u;",
+  "fix": "if (ch != NULL) { compare = (uint16_t)(ch->period_ticks * ch->duty_permille) / 1000u; } else { compare = 0u; } return compare;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "pwm_motor.c:18-27",
+   "ECU-R28"
+  ]
+ },
+ {
+  "file": "ring_buffer.c",
+  "function": "rb_is_full",
+  "line": 49,
+  "category": "integer-overflow",
+  "rule": null,
+  "message": "Integer overflow risk: Comparing rb->count with RB_SIZE may lead to incorrect results if rb->count is close to the maximum value of an unsigned integer.",
+  "evidence": "return (rb != NULL) && (rb->count >= RB_SIZE);",
+  "fix": "return (rb != NULL) && (rb->count > RB_SIZE);",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "ring_buffer.c:47-50"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_filtered_value",
+  "line": 26,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Integer division may result in loss of precision, leading to potential integer overflow.",
+  "evidence": "sum / ADC_FILTER_LEN",
+  "fix": "sum / (uint32_t)ADC_FILTER_LEN",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:19-27",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_window_sum",
+  "line": 34,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Accumulator 'acc' of type int16_t may overflow if the sum of 'ADC_FILTER_LEN' elements in 'adc_window' exceeds the maximum value of int16_t.",
+  "evidence": "acc = (int16_t)(acc + (int16_t)adc_window[i]);",
+  "fix": "Change the type of 'acc' to int32_t to prevent overflow.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:29-37",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_raw_to_millivolts",
+  "line": 42,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Multiplication of raw value by 5000u could result in an overflow if raw is greater than 12.",
+  "evidence": "(uint32_t)raw * 5000u",
+  "fix": "(uint32_t)raw * 5000u / 4096u",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:39-43",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "sensor_adc.c",
+  "function": "adc_peak",
+  "line": 70,
+  "category": "out-of-bounds",
+  "rule": "ECU-R03",
+  "message": "Array index 'i' can exceed the bounds of 'adc_window' array.",
+  "evidence": "for (uint8_t i = 0u; i <= ADC_FILTER_LEN; i++)",
+  "fix": "for (uint8_t i = 0u; i < ADC_FILTER_LEN; i++)",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "sensor_adc.c:66-76",
+   "ECU-R03"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_state",
+  "line": 18,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "State transition is not validated before returning the current state.",
+  "evidence": "return current_state;",
+  "fix": "if (current_state == VALID_STATE) { return current_state; } else { return ECU_ERR_STATE; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "state_machine.c:16-19",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_handle_event",
+  "line": 61,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "State transitions must be validated. The function does not validate the transition from the current state to the next state.",
+  "evidence": "sm_state_t sm_handle_event(sm_event_t event)",
+  "fix": "Add a state validation check before transitioning to the next state. For example:\nif (sm_is_valid_transition(current_state, next)) {\n    current_state = next;\n} else {\n    return ECU_ERR_STATE;\n}\n\n// Assuming sm_is_valid_transition is a function that checks if the transition is valid.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "state_machine.c:61-73",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_led_pattern",
+  "line": 85,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "State transition from SM_STANDBY to SM_RUNNING without validation.",
+  "evidence": "case SM_STANDBY:\n    pattern = 0x03u;\n    case SM_RUNNING:\n    pattern = 0x07u;",
+  "fix": "case SM_STANDBY:\n    pattern = 0x03u;\n    break;\ncase SM_RUNNING:\n    pattern = 0x07u;\n    break;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "state_machine.c:75-96",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "state_machine.c",
+  "function": "sm_led_pattern",
+  "line": 85,
+  "category": "misra",
+  "rule": "ECU-R15",
+  "message": "Missing break statement in switch clause.",
+  "evidence": "case SM_STANDBY:\n    pattern = 0x03u;\n    case SM_RUNNING:\n    pattern = 0x07u;",
+  "fix": "case SM_STANDBY:\n    pattern = 0x03u;\n    break;\ncase SM_RUNNING:\n    pattern = 0x07u;\n    break;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "state_machine.c:75-96",
+   "ECU-R15"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_read_did",
+  "line": 52,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "Dereferencing potentially NULL pointer 'entry'",
+  "evidence": "(void)memcpy(&resp[3], entry->value, entry->len);",
+  "fix": "(void)memcpy(&resp[3], entry->value, entry->len); // Ensure entry is not NULL before dereferencing",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:42-55",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_echo",
+  "line": 62,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Potential out-of-bounds write to resp array. req_len could be greater than or equal to the size of resp.",
+  "evidence": "resp[0] = (uint8_t)(req[0] + 0x40u);",
+  "fix": "Ensure resp has enough space before writing to it. Add a check for resp_len >= req_len + 1.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:57-65",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_echo",
+  "line": 63,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Potential out-of-bounds write to resp array. req_len could be greater than or equal to the size of resp.",
+  "evidence": "(void)memcpy(&resp[1], &req[1], req_len);",
+  "fix": "Ensure resp has enough space before writing to it. Add a check for resp_len >= req_len + 1.",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:57-65",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_set_session_name",
+  "line": 70,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "strcpy of potentially unbounded string into fixed-size buffer",
+  "evidence": "strcpy(session_name, name);",
+  "fix": "(void)snprintf(session_name, sizeof(session_name), \"%s\", name);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:67-72",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_session_name",
+  "line": 76,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "The function returns a pointer that may be NULL without checking.",
+  "evidence": "return session_name;",
+  "fix": "if (session_name == NULL) { return \"UnknownSession\"; } return session_name;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:74-77",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_request_seed",
+  "line": 81,
+  "category": "insecure-api",
+  "rule": "ECU-R22",
+  "message": "The seed is generated using a linear congruential generator, which is not cryptographically suitable for security.",
+  "evidence": "seed_counter = (seed_counter * 1103515245u) + 12345u;",
+  "fix": "seed = hsm_random32();",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:79-85",
+   "ECU-R22"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_request_seed",
+  "line": 83,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "The state transition to UDS_SEC_SEED_SENT is not validated. It should check if the previous state is valid before making the transition.",
+  "evidence": "sec_state = UDS_SEC_SEED_SENT;",
+  "fix": "if (sec_state != UDS_SEC_EXPECTING_SEED) { return ECU_ERR_STATE; } sec_state = UDS_SEC_SEED_SENT;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:79-85",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "uds_parser.c",
+  "function": "uds_send_key",
+  "line": 90,
+  "category": "invalid-state",
+  "rule": "ECU-R17",
+  "message": "State transition without validation. The state should be checked before changing it.",
+  "evidence": "sec_state = UDS_SEC_UNLOCKED;",
+  "fix": "if (sec_state != UDS_SEC_SEED_SENT) { return ECU_ERR_STATE; } sec_state = UDS_SEC_UNLOCKED;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "uds_parser.c:87-95",
+   "ECU-R17"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_service",
+  "line": 54,
+  "category": "invalid-state",
+  "rule": "ECU-R18",
+  "message": "The hardware watchdog may only be serviced when all supervised tasks are alive. Kicking the watchdog unconditionally hides hangs and defeats the safety mechanism.",
+  "evidence": "wdg_hw_kick();",
+  "fix": "if (wdg_all_tasks_healthy(now_ms)) { wdg_hw_kick(); }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:49-55",
+   "ECU-R18"
+  ]
+ },
+ {
+  "file": "watchdog.c",
+  "function": "wdg_kick_count",
+  "line": 59,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Variable 'stats' is used without being initialised before it is read.",
+  "evidence": "return stats.kicks;",
+  "fix": "wdg_stats_t stats = {0}; return stats.kicks;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "watchdog.c:57-60",
+   "ECU-R07"
+  ]
+ }
+]

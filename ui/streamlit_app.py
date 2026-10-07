@@ -54,6 +54,8 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.finding) { background: #fff
 .pass i { background: var(--green); } .fail i { background: var(--red); } .skip i { background: #B7C1CB; }
 dl.gloss { margin: 0; } dl.gloss dt { font-weight: 600; margin-top: .9rem; }
 dl.gloss dd { margin: .15rem 0 0; color: #33424F; max-width: 75ch; }
+code, pre, .f-loc { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.warn i { background: var(--amber); }
 ::selection { background: color-mix(in srgb, var(--blue) 22%, #fff); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .f-loc, .f-meta, [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
@@ -144,7 +146,9 @@ def _render_finding(f: dict, actions: bool):
             rule = rules_text(st.session_state.get("token", "")).get(f["rule"])
             if rule:
                 st.caption(f"Internal guideline {f['rule']}")
-                st.markdown(rule.split("\n", 1)[1] if "\n" in rule else rule)
+                body = rule.split("\n", 1)[1] if "\n" in rule else rule
+                st.markdown(body.replace("\nCategory:", "  \nCategory:").replace("\nRationale:", "  \nRationale:")
+                            .replace("\nCompliant example:", "  \n**Compliant example:**"))
         if f["fix"]:
             st.caption("Suggested fix (not applied until checked and approved)")
             st.code(f["fix"], language="c")
@@ -160,10 +164,14 @@ def finding_actions(f: dict):
     row = st.container(horizontal=True, gap="small")
     if row.button("Accept", key=f"acc{fid}", disabled=f["status"] == "accepted",
                  help="It's a real problem that should be fixed."):
-        call("POST", f"/findings/{fid}/status", json={"status": "accepted"}) and st.rerun()
+        if call("POST", f"/findings/{fid}/status", json={"status": "accepted"}):
+            st.session_state["flash"] = f"Accepted {f['file']}:{f['line']}. Find it under Accepted or All."
+            st.rerun()
     if row.button("Reject", key=f"rej{fid}", disabled=f["status"] == "rejected",
                  help="It's a false alarm. The decision is recorded in the activity log."):
-        call("POST", f"/findings/{fid}/status", json={"status": "rejected"}) and st.rerun()
+        if call("POST", f"/findings/{fid}/status", json={"status": "rejected"}):
+            st.session_state["flash"] = f"Rejected {f['file']}:{f['line']} as a false alarm. Find it under Rejected or All."
+            st.rerun()
     if row.button("Mark as fixed", key=f"fix{fid}", disabled=not f["validated"] or f["status"] == "fixed",
                  help="Available only after a fix check passes all four steps."):
         call("POST", f"/findings/{fid}/status", json={"status": "fixed"}) and st.rerun()
@@ -187,11 +195,18 @@ def finding_actions(f: dict):
                 failed_before = False
                 for key, label in steps:
                     cls = "skip" if failed_before else ("pass" if res[key] else "fail")
-                    st.html(f'<div class="check {cls}"><i></i>{label}{" (not run)" if cls == "skip" else ""}</div>')
+                    note = " (not run)" if cls == "skip" else ""
+                    if key == "scan_clean" and cls == "pass" and not res.get("scan_verifiable", True):
+                        cls, note = "warn", (": the tools never flagged this AI-only finding, so the re-scan cannot "
+                                             "confirm it. Read the change yourself before marking it fixed.")
+                    st.html(f'<div class="check {cls}"><i></i>{label}{note}</div>')
                     failed_before = failed_before or not res[key]
-                (st.success if res["ok"] else st.warning)(
-                    "All checks passed. You can now mark this finding as fixed." if res["ok"]
-                    else "The fix did not pass. See the log below, adjust the fix and try again.")
+                if not res["ok"]:
+                    st.warning("The fix did not pass. See the log below, adjust the fix and try again.")
+                elif res.get("scan_verifiable", True):
+                    st.success("All checks passed. You can now mark this finding as fixed.")
+                else:
+                    st.success("It builds and the tests pass. Read the change, then mark it fixed if it is right.")
                 st.code(res["log"][-2000:], language="text")
 
 
@@ -304,6 +319,8 @@ def page_findings():
                                   help="Filter by where each finding is in the review workflow.")
     files = ["All files"] + (call("GET", "/files", quiet=True) or [])
     file = c2.selectbox("File", files)
+    if "flash" in st.session_state:
+        st.toast(st.session_state.pop("flash"), icon=":material/check_circle:")
     rows = call("GET", "/findings", params={k: v for k, v in {
         "status": None if status in (None, "All") else status.lower(),
         "file": None if file == "All files" else file}.items() if v}) or []
