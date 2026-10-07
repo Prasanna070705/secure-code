@@ -1,0 +1,242 @@
+[
+  {
+    "id": "JU-003",
+    "file": "juliet/test/case_003.c",
+    "line": 7,
+    "function": null,
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "Juliet CWE476_NULL_Pointer_Dereference",
+    "fix": null
+  },
+  {
+    "id": "JU-007",
+    "file": "juliet/test/case_007.c",
+    "line": 7,
+    "function": null,
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "Juliet CWE476_NULL_Pointer_Dereference",
+    "fix": null
+  },
+  {
+    "id": "JU-010",
+    "file": "juliet/test/case_010.c",
+    "line": 7,
+    "function": null,
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "Juliet CWE690_NULL_Deref_From_Return",
+    "fix": null
+  },
+  {
+    "id": "JU-012",
+    "file": "juliet/test/case_012.c",
+    "line": 5,
+    "function": null,
+    "category": "null-pointer",
+    "rule": "ECU-R01",
+    "description": "Juliet CWE476_NULL_Pointer_Dereference",
+    "fix": null
+  },
+  {
+    "id": "JU-015",
+    "file": "juliet/test/case_015.c",
+    "line": 9,
+    "function": null,
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Juliet CWE127_Buffer_Underread",
+    "fix": null
+  },
+  {
+    "id": "JU-019",
+    "file": "juliet/test/case_019.c",
+    "line": 14,
+    "function": null,
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Juliet CWE122_Heap_Based_Buffer_Overflow",
+    "fix": null
+  },
+  {
+    "id": "JU-022",
+    "file": "juliet/test/case_022.c",
+    "line": 20,
+    "function": null,
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Juliet CWE122_Heap_Based_Buffer_Overflow",
+    "fix": null
+  },
+  {
+    "id": "JU-024",
+    "file": "juliet/test/case_024.c",
+    "line": 9,
+    "function": null,
+    "category": "out-of-bounds",
+    "rule": "ECU-R05",
+    "description": "Juliet CWE126_Buffer_Overread",
+    "fix": null
+  },
+  {
+    "id": "JU-027",
+    "file": "juliet/test/case_027.c",
+    "line": 12,
+    "function": null,
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "description": "Juliet CWE401_Memory_Leak",
+    "fix": null
+  },
+  {
+    "id": "JU-031",
+    "file": "juliet/test/case_031.c",
+    "line": 13,
+    "function": null,
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "description": "Juliet CWE401_Memory_Leak",
+    "fix": null
+  },
+  {
+    "id": "JU-034",
+    "file": "juliet/test/case_034.c",
+    "line": 11,
+    "function": null,
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "description": "Juliet CWE401_Memory_Leak",
+    "fix": null
+  },
+  {
+    "id": "JU-036",
+    "file": "juliet/test/case_036.c",
+    "line": 12,
+    "function": null,
+    "category": "resource-leak",
+    "rule": "ECU-R11",
+    "description": "Juliet CWE401_Memory_Leak",
+    "fix": null
+  },
+  {
+    "id": "JU-039",
+    "file": "juliet/test/case_039.c",
+    "line": 8,
+    "function": null,
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "description": "Juliet CWE457_Use_of_Uninitialized_Variable",
+    "fix": null
+  },
+  {
+    "id": "JU-043",
+    "file": "juliet/test/case_043.c",
+    "line": 9,
+    "function": null,
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "description": "Juliet CWE457_Use_of_Uninitialized_Variable",
+    "fix": null
+  },
+  {
+    "id": "JU-046",
+    "file": "juliet/test/case_046.c",
+    "line": 7,
+    "function": null,
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "description": "Juliet CWE457_Use_of_Uninitialized_Variable",
+    "fix": null
+  },
+  {
+    "id": "JU-048",
+    "file": "juliet/test/case_048.c",
+    "line": 7,
+    "function": null,
+    "category": "uninitialised-var",
+    "rule": "ECU-R07",
+    "description": "Juliet CWE457_Use_of_Uninitialized_Variable",
+    "fix": null
+  },
+  {
+    "id": "JU-051",
+    "file": "juliet/test/case_051.c",
+    "line": 8,
+    "function": null,
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Juliet CWE191_Integer_Underflow",
+    "fix": null
+  },
+  {
+    "id": "JU-055",
+    "file": "juliet/test/case_055.c",
+    "line": 8,
+    "function": null,
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Juliet CWE190_Integer_Overflow",
+    "fix": null
+  },
+  {
+    "id": "JU-058",
+    "file": "juliet/test/case_058.c",
+    "line": 8,
+    "function": null,
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Juliet CWE191_Integer_Underflow",
+    "fix": null
+  },
+  {
+    "id": "JU-060",
+    "file": "juliet/test/case_060.c",
+    "line": 8,
+    "function": null,
+    "category": "integer-overflow",
+    "rule": "ECU-R09",
+    "description": "Juliet CWE190_Integer_Overflow",
+    "fix": null
+  },
+  {
+    "id": "JU-063",
+    "file": "juliet/test/case_063.c",
+    "line": 18,
+    "function": null,
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "description": "Juliet CWE242_Use_of_Inherently_Dangerous_Function",
+    "fix": null
+  },
+  {
+    "id": "JU-067",
+    "file": "juliet/test/case_067.c",
+    "line": 10,
+    "function": null,
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "description": "Juliet CWE242_Use_of_Inherently_Dangerous_Function",
+    "fix": null
+  },
+  {
+    "id": "JU-070",
+    "file": "juliet/test/case_070.c",
+    "line": 11,
+    "function": null,
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "description": "Juliet CWE242_Use_of_Inherently_Dangerous_Function",
+    "fix": null
+  },
+  {
+    "id": "JU-072",
+    "file": "juliet/test/case_072.c",
+    "line": 10,
+    "function": null,
+    "category": "insecure-api",
+    "rule": "ECU-R20",
+    "description": "Juliet CWE242_Use_of_Inherently_Dangerous_Function",
+    "fix": null
+  }
+]

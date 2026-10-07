@@ -1,0 +1,362 @@
+[
+  {
+    "case": "juliet/tune/case_001.c",
+    "version": "bad",
+    "source": "CWE690_NULL_Deref_From_Return__char_calloc_01.c"
+  },
+  {
+    "case": "juliet/tune/case_002.c",
+    "version": "good",
+    "source": "CWE690_NULL_Deref_From_Return__char_calloc_01.c"
+  },
+  {
+    "case": "juliet/test/case_003.c",
+    "version": "bad",
+    "source": "CWE476_NULL_Pointer_Dereference__struct_01.c"
+  },
+  {
+    "case": "juliet/test/case_004.c",
+    "version": "good",
+    "source": "CWE476_NULL_Pointer_Dereference__struct_01.c"
+  },
+  {
+    "case": "juliet/tune/case_005.c",
+    "version": "bad",
+    "source": "CWE690_NULL_Deref_From_Return__struct_calloc_01.c"
+  },
+  {
+    "case": "juliet/tune/case_006.c",
+    "version": "good",
+    "source": "CWE690_NULL_Deref_From_Return__struct_calloc_01.c"
+  },
+  {
+    "case": "juliet/test/case_007.c",
+    "version": "bad",
+    "source": "CWE476_NULL_Pointer_Dereference__wchar_t_01.c"
+  },
+  {
+    "case": "juliet/test/case_008.c",
+    "version": "good",
+    "source": "CWE476_NULL_Pointer_Dereference__wchar_t_01.c"
+  },
+  {
+    "case": "juliet/tune/case_009.c",
+    "version": "bad",
+    "source": "CWE690_NULL_Deref_From_Return__long_malloc_01.c"
+  },
+  {
+    "case": "juliet/test/case_010.c",
+    "version": "bad",
+    "source": "CWE690_NULL_Deref_From_Return__fopen_01.c"
+  },
+  {
+    "case": "juliet/tune/case_011.c",
+    "version": "bad",
+    "source": "CWE690_NULL_Deref_From_Return__int_realloc_01.c"
+  },
+  {
+    "case": "juliet/test/case_012.c",
+    "version": "bad",
+    "source": "CWE476_NULL_Pointer_Dereference__deref_after_check_01.c"
+  },
+  {
+    "case": "juliet/tune/case_013.c",
+    "version": "bad",
+    "source": "CWE121_Stack_Based_Buffer_Overflow__CWE805_wchar_t_declare_snprintf_01.c"
+  },
+  {
+    "case": "juliet/tune/case_014.c",
+    "version": "good",
+    "source": "CWE121_Stack_Based_Buffer_Overflow__CWE805_wchar_t_declare_snprintf_01.c"
+  },
+  {
+    "case": "juliet/test/case_015.c",
+    "version": "bad",
+    "source": "CWE127_Buffer_Underread__CWE839_negative_01.c"
+  },
+  {
+    "case": "juliet/test/case_016.c",
+    "version": "good",
+    "source": "CWE127_Buffer_Underread__CWE839_negative_01.c"
+  },
+  {
+    "case": "juliet/tune/case_017.c",
+    "version": "bad",
+    "source": "CWE122_Heap_Based_Buffer_Overflow__c_CWE129_fgets_01.c"
+  },
+  {
+    "case": "juliet/tune/case_018.c",
+    "version": "good",
+    "source": "CWE122_Heap_Based_Buffer_Overflow__c_CWE129_fgets_01.c"
+  },
+  {
+    "case": "juliet/test/case_019.c",
+    "version": "bad",
+    "source": "CWE122_Heap_Based_Buffer_Overflow__c_CWE193_wchar_t_memcpy_01.c"
+  },
+  {
+    "case": "juliet/test/case_020.c",
+    "version": "good",
+    "source": "CWE122_Heap_Based_Buffer_Overflow__c_CWE193_wchar_t_memcpy_01.c"
+  },
+  {
+    "case": "juliet/tune/case_021.c",
+    "version": "bad",
+    "source": "CWE122_Heap_Based_Buffer_Overflow__c_CWE806_wchar_t_ncpy_01.c"
+  },
+  {
+    "case": "juliet/test/case_022.c",
+    "version": "bad",
+    "source": "CWE122_Heap_Based_Buffer_Overflow__c_CWE805_struct_loop_01.c"
+  },
+  {
+    "case": "juliet/tune/case_023.c",
+    "version": "bad",
+    "source": "CWE122_Heap_Based_Buffer_Overflow__CWE131_memcpy_01.c"
+  },
+  {
+    "case": "juliet/test/case_024.c",
+    "version": "bad",
+    "source": "CWE126_Buffer_Overread__CWE129_rand_01.c"
+  },
+  {
+    "case": "juliet/tune/case_025.c",
+    "version": "bad",
+    "source": "CWE401_Memory_Leak__int_malloc_01.c"
+  },
+  {
+    "case": "juliet/tune/case_026.c",
+    "version": "good",
+    "source": "CWE401_Memory_Leak__int_malloc_01.c"
+  },
+  {
+    "case": "juliet/test/case_027.c",
+    "version": "bad",
+    "source": "CWE401_Memory_Leak__malloc_realloc_int64_t_01.c"
+  },
+  {
+    "case": "juliet/test/case_028.c",
+    "version": "good",
+    "source": "CWE401_Memory_Leak__malloc_realloc_int64_t_01.c"
+  },
+  {
+    "case": "juliet/tune/case_029.c",
+    "version": "bad",
+    "source": "CWE401_Memory_Leak__char_calloc_01.c"
+  },
+  {
+    "case": "juliet/tune/case_030.c",
+    "version": "good",
+    "source": "CWE401_Memory_Leak__char_calloc_01.c"
+  },
+  {
+    "case": "juliet/test/case_031.c",
+    "version": "bad",
+    "source": "CWE401_Memory_Leak__malloc_realloc_struct_twoIntsStruct_01.c"
+  },
+  {
+    "case": "juliet/test/case_032.c",
+    "version": "good",
+    "source": "CWE401_Memory_Leak__malloc_realloc_struct_twoIntsStruct_01.c"
+  },
+  {
+    "case": "juliet/tune/case_033.c",
+    "version": "bad",
+    "source": "CWE401_Memory_Leak__malloc_realloc_char_01.c"
+  },
+  {
+    "case": "juliet/test/case_034.c",
+    "version": "bad",
+    "source": "CWE401_Memory_Leak__wchar_t_realloc_01.c"
+  },
+  {
+    "case": "juliet/tune/case_035.c",
+    "version": "bad",
+    "source": "CWE401_Memory_Leak__int64_t_realloc_01.c"
+  },
+  {
+    "case": "juliet/test/case_036.c",
+    "version": "bad",
+    "source": "CWE401_Memory_Leak__struct_twoIntsStruct_malloc_01.c"
+  },
+  {
+    "case": "juliet/tune/case_037.c",
+    "version": "bad",
+    "source": "CWE457_Use_of_Uninitialized_Variable__int_01.c"
+  },
+  {
+    "case": "juliet/tune/case_038.c",
+    "version": "good",
+    "source": "CWE457_Use_of_Uninitialized_Variable__int_01.c"
+  },
+  {
+    "case": "juliet/test/case_039.c",
+    "version": "bad",
+    "source": "CWE457_Use_of_Uninitialized_Variable__int_array_alloca_no_init_01.c"
+  },
+  {
+    "case": "juliet/test/case_040.c",
+    "version": "good",
+    "source": "CWE457_Use_of_Uninitialized_Variable__int_array_alloca_no_init_01.c"
+  },
+  {
+    "case": "juliet/tune/case_041.c",
+    "version": "bad",
+    "source": "CWE457_Use_of_Uninitialized_Variable__struct_pointer_01.c"
+  },
+  {
+    "case": "juliet/tune/case_042.c",
+    "version": "good",
+    "source": "CWE457_Use_of_Uninitialized_Variable__struct_pointer_01.c"
+  },
+  {
+    "case": "juliet/test/case_043.c",
+    "version": "bad",
+    "source": "CWE457_Use_of_Uninitialized_Variable__int_array_declare_no_init_01.c"
+  },
+  {
+    "case": "juliet/test/case_044.c",
+    "version": "good",
+    "source": "CWE457_Use_of_Uninitialized_Variable__int_array_declare_no_init_01.c"
+  },
+  {
+    "case": "juliet/tune/case_045.c",
+    "version": "bad",
+    "source": "CWE457_Use_of_Uninitialized_Variable__double_array_declare_partial_init_01.c"
+  },
+  {
+    "case": "juliet/test/case_046.c",
+    "version": "bad",
+    "source": "CWE457_Use_of_Uninitialized_Variable__char_pointer_01.c"
+  },
+  {
+    "case": "juliet/tune/case_047.c",
+    "version": "bad",
+    "source": "CWE457_Use_of_Uninitialized_Variable__double_array_malloc_no_init_01.c"
+  },
+  {
+    "case": "juliet/test/case_048.c",
+    "version": "bad",
+    "source": "CWE457_Use_of_Uninitialized_Variable__double_pointer_01.c"
+  },
+  {
+    "case": "juliet/tune/case_049.c",
+    "version": "bad",
+    "source": "CWE191_Integer_Underflow__short_fscanf_predec_01.c"
+  },
+  {
+    "case": "juliet/tune/case_050.c",
+    "version": "good",
+    "source": "CWE191_Integer_Underflow__short_fscanf_predec_01.c"
+  },
+  {
+    "case": "juliet/test/case_051.c",
+    "version": "bad",
+    "source": "CWE191_Integer_Underflow__char_rand_predec_01.c"
+  },
+  {
+    "case": "juliet/test/case_052.c",
+    "version": "good",
+    "source": "CWE191_Integer_Underflow__char_rand_predec_01.c"
+  },
+  {
+    "case": "juliet/tune/case_053.c",
+    "version": "bad",
+    "source": "CWE190_Integer_Overflow__int64_t_max_square_01.c"
+  },
+  {
+    "case": "juliet/tune/case_054.c",
+    "version": "good",
+    "source": "CWE190_Integer_Overflow__int64_t_max_square_01.c"
+  },
+  {
+    "case": "juliet/test/case_055.c",
+    "version": "bad",
+    "source": "CWE190_Integer_Overflow__short_fscanf_add_01.c"
+  },
+  {
+    "case": "juliet/test/case_056.c",
+    "version": "good",
+    "source": "CWE190_Integer_Overflow__short_fscanf_add_01.c"
+  },
+  {
+    "case": "juliet/tune/case_057.c",
+    "version": "bad",
+    "source": "CWE191_Integer_Underflow__int_fscanf_postdec_01.c"
+  },
+  {
+    "case": "juliet/test/case_058.c",
+    "version": "bad",
+    "source": "CWE191_Integer_Underflow__int64_t_min_sub_01.c"
+  },
+  {
+    "case": "juliet/tune/case_059.c",
+    "version": "bad",
+    "source": "CWE190_Integer_Overflow__int_listen_socket_multiply_01.c"
+  },
+  {
+    "case": "juliet/test/case_060.c",
+    "version": "bad",
+    "source": "CWE190_Integer_Overflow__int64_t_max_postinc_01.c"
+  },
+  {
+    "case": "juliet/tune/case_061.c",
+    "version": "bad",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_17.c"
+  },
+  {
+    "case": "juliet/tune/case_062.c",
+    "version": "good",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_17.c"
+  },
+  {
+    "case": "juliet/test/case_063.c",
+    "version": "bad",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_08.c"
+  },
+  {
+    "case": "juliet/test/case_064.c",
+    "version": "good",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_08.c"
+  },
+  {
+    "case": "juliet/tune/case_065.c",
+    "version": "bad",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_12.c"
+  },
+  {
+    "case": "juliet/tune/case_066.c",
+    "version": "good",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_12.c"
+  },
+  {
+    "case": "juliet/test/case_067.c",
+    "version": "bad",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_03.c"
+  },
+  {
+    "case": "juliet/test/case_068.c",
+    "version": "good",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_03.c"
+  },
+  {
+    "case": "juliet/tune/case_069.c",
+    "version": "bad",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_05.c"
+  },
+  {
+    "case": "juliet/test/case_070.c",
+    "version": "bad",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_07.c"
+  },
+  {
+    "case": "juliet/tune/case_071.c",
+    "version": "bad",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_16.c"
+  },
+  {
+    "case": "juliet/test/case_072.c",
+    "version": "bad",
+    "source": "CWE242_Use_of_Inherently_Dangerous_Function__basic_10.c"
+  }
+]
