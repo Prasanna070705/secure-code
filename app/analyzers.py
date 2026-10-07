@@ -99,7 +99,7 @@ def _run(cmd: list[str], cwd: Path) -> str:
 
 def run_cppcheck(paths: list[Path]) -> list[Finding]:
     xml = _run(["cppcheck", "--addon=misra", "--xml", "--enable=warning,style",
-                "--suppress=missingIncludeSystem", *map(str, paths)], paths[0].parent)
+                "--suppress=missingIncludeSystem", *(str(p.resolve()) for p in paths)], paths[0].parent)
     return parse_cppcheck_xml(xml) if xml.strip().startswith("<?xml") else []
 
 

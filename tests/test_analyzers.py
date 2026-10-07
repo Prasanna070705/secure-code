@@ -34,3 +34,8 @@ def test_parse_build_log():
 def test_compiler_warning_becomes_finding():
     fs = analyzers.findings_from_build_log((FIX / "build.log").read_text())
     assert [(f["file"], f["line"], f["category"]) for f in fs] == [("sensor_adc.c", 24, "uninitialised-var")]
+
+
+def test_run_tools_with_relative_path():
+    fs = analyzers.run_tools([Path("tests/fixtures/mini_src/a.c")])
+    assert ("a.c", 9, "null-pointer") in {(f["file"], f["line"], f["category"]) for f in fs}
