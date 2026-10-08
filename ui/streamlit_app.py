@@ -174,6 +174,7 @@ code, pre, .f-loc { font-variant-ligatures: none; font-feature-settings: "liga" 
 /* ---- sign-in page ---- */
 .signin-brand { text-align: center; margin: 5vh auto 1.4rem; max-width: 34rem; }
 .signin-logo { width: 112px; height: 112px; display: block; margin: 0 auto .6rem; }
+.c-logo { height: 1.55em; width: 1.55em; vertical-align: -0.42em; margin: 0 .08em; }
 [data-testid="stSidebarHeader"] img, [data-testid="stLogo"] { height: 2.6rem !important; max-height: 2.6rem !important; }
 .signin-brand h1 { font-size: 2.6rem; line-height: 1.08; margin: 0 0 .5rem; color: var(--ink) !important; }
 .signin-brand p { color: var(--muted); font-size: 1.05rem; margin: 0; }
@@ -377,8 +378,8 @@ def readiness_lamps():
 def page_signin():
     """Dedicated sign-in screen. Any page opened while signed out lands here, then on that page after sign-in."""
     st.html('<div class="signin-brand"><img class="signin-logo" src="app/static/logo_mark_indigo.svg" alt="">'
-            "<h1>Secure Code</h1><p>Debugging and review assistant for car-ECU C code, powered by static analysis "
-            "and a local AI. Your code never leaves this computer.</p></div>")
+            "<h1>Secure Code</h1><p>Debugging and review assistant for car-ECU "
+            '<img class="c-logo" src="app/static/c_logo.png" alt="C"> code.</p></div>')
     _, mid, _ = st.columns([1, 1.25, 1])
     with mid:
         if "flash_signin" in st.session_state:
