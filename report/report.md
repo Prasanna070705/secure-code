@@ -89,7 +89,7 @@ finding → build a prompt with tool hints → call the local LLM in JSON mode �
 | Fix validator | `app/fixcheck.py` | Reviewer-only; snippet must match exactly once; temporary copy; `make build`, re-scan around the changed lines, `make test`, all inside a macOS `sandbox-exec` profile (no network, no access to database, index or project files) |
 | Store and access control | `app/db.py` | scrypt password hashes, timing-safe login, path-traversal-safe authorization, atomic status changes, audit of every mutation |
 | API | `app/api.py` | 14 endpoints; 401/403/503 mapped to clear messages |
-| UI | `ui/streamlit_app.py` | Start (readiness lamps), Review, Findings, Ask, Build-log explainer, Report, Activity log, Glossary (74 terms) |
+| UI | `ui/streamlit_app.py` | Sign-in page, Start (readiness lamps), Review, Findings, Ask, Build-log explainer, Report, Activity log, Glossary (74 terms) |
 
 **Confidence rule.** High = a static-analysis tool and the LLM agree; Medium = tool only, or LLM only with a
 cited guideline rule; Low = LLM only without a rule.
@@ -271,6 +271,7 @@ marked "cannot confirm, read the change" for AI-only findings).
 
 | Screen | File |
 |---|---|
+| Sign-in page (frosted card, readiness lamps, demo accounts) | `report/screenshots/ui_signin.png` |
 | Start page with readiness lamps | `report/screenshots/ui_start.png` |
 | Findings with status lamps, confidence gauge and actions | `report/screenshots/ui_findings.png` |
 | Activity log (audit trail) | `report/screenshots/ui_activity.png` |

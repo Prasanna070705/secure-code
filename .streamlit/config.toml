@@ -8,13 +8,13 @@ gatherUsageStats = false
 
 [theme]
 base = "light"
-primaryColor = "#2B64C8"
-backgroundColor = "#ECEFF2"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#1D2A36"
-borderColor = "#CBD3DB"
-linkColor = "#2B64C8"
-baseRadius = "4px"
+primaryColor = "#6290C3"
+backgroundColor = "#F1FFE7"
+secondaryBackgroundColor = "#E3F3E6"
+textColor = "#1A1B41"
+borderColor = "#C6D1C6"
+linkColor = "#2F5E95"
+baseRadius = "10px"
 font = "Barlow, sans-serif"
 headingFont = "'Barlow Semi Condensed', sans-serif"
 codeFont = "'JetBrains Mono', monospace"
@@ -50,10 +50,10 @@ family = "JetBrains Mono"
 url = "app/static/JetBrainsMono-400.woff2"
 
 [theme.sidebar]
-backgroundColor = "#1D2A36"
-textColor = "#E4E9EE"
-secondaryBackgroundColor = "#26364A"
-borderColor = "#34475C"
+backgroundColor = "#1A1B41"
+textColor = "#F1FFE7"
+secondaryBackgroundColor = "#26285A"
+borderColor = "#34366E"
 
 [client]
 toolbarMode = "minimal"

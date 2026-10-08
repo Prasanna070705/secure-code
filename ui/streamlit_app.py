@@ -24,46 +24,113 @@ SOURCE_LABEL = {"tool": "found by static analysis", "llm": "found by the AI", "h
 st.set_page_config(page_title="Secure Code Review Assistant", page_icon=":material/car_repair:", layout="wide")
 
 st.html("""<style>
-:root { --amber:#D98E04; --green:#23874F; --blue:#2B64C8; --red:#B8322A; --steel:#5B6B7A; --ink:#1D2A36; }
+/* Palette (user brief): Dusty Denim #6290c3, Frozen Water #c2e7da, Honeydew #f1ffe7, Space Indigo #1a1b41.
+   Status lamps keep amber/green/red because their meaning is conventional; every lamp also carries a text label. */
+:root { --denim:#6290C3; --frozen:#C2E7DA; --honeydew:#F1FFE7; --indigo:#1A1B41;
+        --ink:#1A1B41; --muted:#454770; --line:rgba(26,27,65,.16);
+        --amber:#C77F00; --green:#2E8A6A; --red:#B8322A; --blue:#6290C3;
+        --glass:rgba(241,255,231,.58); --glass-strong:rgba(241,255,231,.78); }
+
+/* ---- ambient background: slow drifting light, behind every page ---- */
+.stApp { background: var(--honeydew); }
+[data-testid="stAppViewContainer"]::before, [data-testid="stAppViewContainer"]::after {
+  content: ""; position: fixed; inset: -25vmax; pointer-events: none; z-index: 0; filter: blur(60px); opacity: 1; }
+[data-testid="stAppViewContainer"]::before {
+  background: radial-gradient(38vmax 34vmax at 18% 22%, rgba(194,231,218,.95), transparent 70%),
+              radial-gradient(30vmax 26vmax at 82% 78%, rgba(98,144,195,.48), transparent 72%);
+  animation: drift-a 48s ease-in-out infinite alternate; }
+[data-testid="stAppViewContainer"]::after {
+  background: radial-gradient(26vmax 24vmax at 70% 18%, rgba(98,144,195,.40), transparent 70%),
+              radial-gradient(32vmax 28vmax at 30% 85%, rgba(194,231,218,.80), transparent 72%);
+  animation: drift-b 67s ease-in-out infinite alternate; }
+@keyframes drift-a { from { transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1); }
+                     to   { transform: translate3d(5%, 4%, 0) rotate(8deg) scale(1.08); } }
+@keyframes drift-b { from { transform: translate3d(4%, 2%, 0) rotate(0deg) scale(1.05); }
+                     to   { transform: translate3d(-5%, -4%, 0) rotate(-10deg) scale(.96); } }
+[data-testid="stMain"], [data-testid="stHeader"] { position: relative; z-index: 1; background: transparent; }
+
+/* ---- darker menu ---- */
+section[data-testid="stSidebar"] { background: var(--indigo); position: relative; z-index: 2; }
+section[data-testid="stSidebar"] * { color: var(--honeydew); }
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:hover { background: rgba(194,231,218,.10); }
+section[data-testid="stSidebar"] a[aria-current="page"] { background: rgba(98,144,195,.30) !important; }
+
+/* ---- frosted surfaces ---- */
+.frost, div[data-testid="stVerticalBlockBorderWrapper"]:has(.finding), div[data-testid="stForm"],
+div[data-testid="stExpander"] details, div[data-testid="stChatMessage"], div[data-testid="stDataFrame"] {
+  background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255,255,255,.65) !important; border-radius: 14px;
+  box-shadow: 0 8px 28px -12px rgba(26,27,65,.28), inset 0 1px 0 rgba(255,255,255,.6); }
+
+/* ---- frosted buttons ---- */
+button[data-testid^="stBaseButton"], div[data-testid="stSegmentedControl"] button, div[data-testid="stButtonGroup"] button {
+  background: rgba(194,231,218,.45) !important; color: var(--ink) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.7) !important; border-radius: 10px !important;
+  box-shadow: 0 4px 14px -6px rgba(26,27,65,.35), inset 0 1px 0 rgba(255,255,255,.7);
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, background .18s; }
+button[data-testid^="stBaseButton"]:hover:not(:disabled) {
+  background: rgba(194,231,218,.70) !important; transform: translateY(-1px);
+  box-shadow: 0 8px 20px -8px rgba(26,27,65,.40), inset 0 1px 0 rgba(255,255,255,.8); }
+button[data-testid^="stBaseButton"]:active:not(:disabled) { transform: translateY(0); }
+button[data-testid*="primary" i] { background: rgba(98,144,195,.72) !important; font-weight: 600; }
+button[data-testid*="primary" i]:hover:not(:disabled) { background: rgba(98,144,195,.88) !important; }
+div[data-testid="stSegmentedControl"] button[aria-checked="true"], div[data-testid="stButtonGroup"] button[aria-checked="true"],
+div[data-testid="stButtonGroup"] button[kind*="Active"] {
+  background: rgba(98,144,195,.62) !important; font-weight: 600; }
+button[data-testid^="stBaseButton"]:disabled { opacity: .55; box-shadow: none; }
+section[data-testid="stSidebar"] button[data-testid^="stBaseButton"] {
+  background: rgba(241,255,231,.10) !important; color: var(--honeydew) !important;
+  border: 1px solid rgba(241,255,231,.28) !important; box-shadow: 0 4px 14px -6px rgba(0,0,0,.6); }
+section[data-testid="stSidebar"] button[data-testid^="stBaseButton"]:hover { background: rgba(241,255,231,.18) !important; }
+
+/* ---- type and content ---- */
 .block-container { max-width: 1120px; padding-top: 2.2rem; }
-h1 { font-weight: 700; letter-spacing: -0.01em; }
-.lede { color: var(--steel); font-size: 1.08rem; max-width: 70ch; margin: -0.4rem 0 1.2rem; }
-.notice { display: flex; gap: .6rem; align-items: baseline; background: #fff; border: 1px solid #CBD3DB;
-          padding: .6rem .9rem; color: var(--ink); font-size: .95rem; margin-bottom: 1.4rem; max-width: 75ch; }
-.notice i { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--blue);
-            transform: translateY(.05rem); }
+h1 { font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.lede { color: var(--muted); font-size: 1.08rem; max-width: 70ch; margin: -0.4rem 0 1.2rem; }
+.notice { display: flex; gap: .6rem; align-items: baseline; padding: .65rem .95rem; color: var(--ink);
+          font-size: .95rem; margin-bottom: 1.4rem; max-width: 75ch; }
+.notice i { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--denim); transform: translateY(.05rem); }
 .finding { padding: .1rem 0; }
-div[data-testid="stVerticalBlockBorderWrapper"]:has(.finding) { background: #fff; }
-.lamp-open { --lamp: var(--amber); } .lamp-accepted { --lamp: var(--blue); }
-.lamp-rejected { --lamp: #9AA6B2; } .lamp-fixed { --lamp: var(--green); }
+.lamp-open { --lamp: var(--amber); } .lamp-accepted { --lamp: var(--denim); }
+.lamp-rejected { --lamp: #8A8CA6; } .lamp-fixed { --lamp: var(--green); }
 .f-top { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; }
 .f-loc { font-family: 'JetBrains Mono', monospace; font-size: .92rem; color: var(--ink); }
 .f-cat { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 1.12rem; }
-.f-meta { color: var(--steel); font-size: .9rem; }
+.f-meta { color: var(--muted); font-size: .9rem; }
 .f-msg { margin: .35rem 0 0; max-width: 85ch; }
 .status { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .88rem;
           padding: .1rem .6rem .1rem .45rem; border-radius: 999px; color: var(--ink);
-          background: color-mix(in srgb, var(--lamp) 14%, #fff); border: 1px solid color-mix(in srgb, var(--lamp) 45%, #fff); }
+          background: color-mix(in srgb, var(--lamp) 16%, var(--honeydew)); border: 1px solid color-mix(in srgb, var(--lamp) 45%, var(--honeydew)); }
 .status i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--lamp); display: inline-block;
             box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp) 22%, transparent); }
 .gauge { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: .35rem; }
-.gauge b { width: 9px; height: 14px; background: #D5DCE3; display: inline-block; }
+.gauge b { width: 9px; height: 14px; background: rgba(26,27,65,.14); display: inline-block; border-radius: 2px; }
 .g3 b { background: var(--green); } .g2 b:nth-child(-n+2) { background: var(--amber); }
 .g1 b:first-child { background: var(--red); }
 .check { display: flex; gap: .5rem; align-items: center; margin: .15rem 0; }
-.readiness { background:#fff; border:1px solid #CBD3DB; padding:.6rem 1rem; margin-bottom:1.2rem; max-width:720px; }
-.readiness .check { padding:.3rem 0; } .readiness b { font-weight:600; min-width:14rem; } .readiness span { color: var(--steel); }
+.readiness { padding: .6rem 1rem; margin-bottom: 1.2rem; max-width: 720px; }
+.readiness .check { padding: .3rem 0; } .readiness b { font-weight: 600; min-width: 14rem; } .readiness span { color: var(--muted); }
 .check i { width: .75rem; height: .75rem; border-radius: 50%; display: inline-block; }
-.pass i { background: var(--green); } .fail i { background: var(--red); } .skip i { background: #B7C1CB; }
-dl.gloss { margin: 0; } dl.gloss dt { font-weight: 600; margin-top: .9rem; }
-dl.gloss dd { margin: .15rem 0 0; color: #33424F; max-width: 75ch; }
-code, pre, .f-loc { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.pass i { background: var(--green); } .fail i { background: var(--red); } .skip i { background: #A9ABBF; }
 .warn i { background: var(--amber); }
-::selection { background: color-mix(in srgb, var(--blue) 22%, #fff); color: var(--ink); }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+dl.gloss { margin: 0; } dl.gloss dt { font-weight: 600; margin-top: .9rem; }
+dl.gloss dd { margin: .15rem 0 0; color: var(--muted); max-width: 75ch; }
+code, pre, .f-loc { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+::selection { background: rgba(98,144,195,.30); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--denim); outline-offset: 2px; }
 .f-loc, .f-meta, [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
-@media (max-width: 640px) { .readiness .check { flex-wrap: wrap; } .readiness b { min-width: 0; width: 100%; }
-  .block-container { padding-top: 1.2rem; } }
+
+/* ---- sign-in page ---- */
+.signin-brand { text-align: center; margin: 7vh auto 1.4rem; max-width: 34rem; }
+.signin-brand h1 { font-size: 2.6rem; line-height: 1.08; margin: 0 0 .5rem; }
+.signin-brand p { color: var(--muted); font-size: 1.05rem; margin: 0; }
+.signin-foot { color: var(--muted); font-size: .92rem; text-align: center; margin-top: .9rem; }
+.signin-foot b { color: var(--ink); }
+
+@media (max-width: 640px) { .readiness .check { display: grid; grid-template-columns: auto 1fr; column-gap: .5rem; }
+  .readiness b { min-width: 0; } .readiness .check span { grid-column: 2; font-size: .9rem; }
+  .block-container { padding-top: 1.2rem; } .signin-brand { margin-top: 3vh; } .signin-brand h1 { font-size: 2rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>""")
 
@@ -127,7 +194,7 @@ def header(title: str, lede: str):
 
 
 def notice():
-    st.html('<div class="notice"><i></i><span>AI suggestions are drafts. A qualified reviewer makes every final decision, '
+    st.html('<div class="notice frost"><i></i><span>AI suggestions are drafts. A qualified reviewer makes every final decision, '
             'and no fix counts until it builds, passes a re-scan and passes the unit tests.</span></div>')
 
 
@@ -244,22 +311,52 @@ def finding_actions(f: dict):
 
 
 # ---------- pages ----------
-def page_start():
-    header("Secure Code Review Assistant",
-           "Helps engineers understand, debug and review car-ECU C code. Everything runs on this computer: "
-           "the code, the AI model and the search index never leave it.")
+def readiness_lamps():
     h = call("GET", "/health", quiet=True)
     model = h["llm_name"] if h else "qwen2.5-coder:7b"
     checks = [("Backend service", bool(h), "Start it in a terminal: make api"),
               ("Local AI server (Ollama)", bool(h and h["ollama"]), "Open the Ollama app, or run: ollama serve"),
               ("AI model downloaded", bool(h and h["llm_model"]), f"Download it once: ollama pull {model}"),
               ("Search model downloaded", bool(h and h["embed_model"]), "Download it once: ollama pull nomic-embed-text")]
-    st.html('<div class="readiness">' + "".join(
+    st.html('<div class="readiness frost">' + "".join(
         f'<div class="check {"pass" if ok else "fail"}"><i></i><b>{name}</b>'
         f'<span>{"Ready" if ok else html.escape(fix)}</span></div>' for name, ok, fix in checks) + "</div>")
+
+
+def page_signin():
+    """Dedicated sign-in screen. Any page opened while signed out lands here, then on that page after sign-in."""
+    st.html('<div class="signin-brand"><h1>Secure Code Review Assistant</h1>'
+            "<p>Review car-ECU C code with static analysis and a local AI. "
+            "Your code never leaves this computer.</p></div>")
+    _, mid, _ = st.columns([1, 1.25, 1])
+    with mid:
+        if "flash_signin" in st.session_state:
+            st.info(st.session_state.pop("flash_signin"))
+        with st.form("login"):
+            st.markdown("**Sign in**")
+            u = st.text_input("Username", placeholder="dev1 or lead1")
+            p = st.text_input("Password", type="password")
+            if st.form_submit_button("Sign in", type="primary", use_container_width=True, icon=":material/login:"):
+                res = call("POST", "/login", json={"username": u, "password": p})
+                if res:
+                    st.session_state.clear()
+                    st.session_state.update(token=res["token"], username=res["username"], role=res["role"],
+                                            cookie_action="set")
+                    st.rerun()
+        st.html('<p class="signin-foot">Demo accounts: <b>dev1</b> / dev1pass (developer, three modules) and '
+                "<b>lead1</b> / lead1pass (reviewer, everything).</p>")
+        readiness_lamps()
+        st.page_link(PAGE["glossary"], label="New to these terms? Read the glossary", icon=":material/menu_book:")
+
+
+def page_start():
+    header("Secure Code Review Assistant",
+           "Helps engineers understand, debug and review car-ECU C code. Everything runs on this computer: "
+           "the code, the AI model and the search index never leave it.")
+    readiness_lamps()
     st.subheader("How to use it")
     st.markdown("""
-1. **Sign in** in the sidebar. A *developer* sees only their modules; a *reviewer* sees everything.
+1. **Signed in.** A *developer* sees only their modules; a *reviewer* sees everything.
 2. **Review a file.** Static-analysis tools and the local AI check it, and each problem becomes a *finding*.
 3. **Decide on each finding** on the Findings page: accept it, reject it as a false alarm, or check a fix.
 4. **Export the report** of approved findings for the team's workflow.
@@ -423,6 +520,8 @@ def page_report():
 
 
 def page_glossary():
+    if "token" not in st.session_state:
+        st.page_link(PAGE[""], label="Back to sign in", icon=":material/arrow_back:")
     header("Glossary", "What every term in this project means, in plain English.")
     q = st.text_input("Search terms", placeholder="e.g. RAG, null pointer, precision").strip().lower()
     shown = 0
@@ -454,34 +553,20 @@ if action == "clear":
 elif action == "set":
     _write_cookie(st.session_state["token"], SESSION_SECONDS)
 
-with st.sidebar:
-    if "token" in st.session_state:
+if "token" in st.session_state:
+    with st.sidebar:
         st.markdown(f"Signed in as **{st.session_state['username']}** ({st.session_state['role']})")
         if st.button("Sign out", icon=":material/logout:", help="End your session on this browser."):
             call("POST", "/logout", quiet=True)
             end_session("Signed out.")
             st.rerun()
-    else:
-        if "flash_signin" in st.session_state:
-            st.info(st.session_state.pop("flash_signin"))
-        with st.form("login"):
-            st.markdown("**Sign in**")
-            u = st.text_input("Username", placeholder="dev1 or lead1")
-            p = st.text_input("Password", type="password")
-            if st.form_submit_button("Sign in", type="primary"):
-                res = call("POST", "/login", json={"username": u, "password": p})
-                if res:
-                    st.session_state.clear()
-                    st.session_state.update(token=res["token"], username=res["username"], role=res["role"],
-                                            cookie_action="set")
-                    st.rerun()
+
 
 def signed_in(page, reviewer_only: bool = False):
     """Every page stays reachable by its link; protected ones explain what is needed instead of vanishing."""
     def run():
         if "token" not in st.session_state:
-            header(page.__doc__ or "Sign in required", "Sign in with the form in the sidebar to use this page.")
-            st.info("Use a demo account from the **Start here** page, for example lead1 / lead1pass.")
+            page_signin()
         elif reviewer_only and st.session_state.get("role") != "reviewer":
             header(page.__doc__ or "Reviewers only", "This page is available to reviewer accounts only.")
         else:
@@ -492,7 +577,8 @@ def signed_in(page, reviewer_only: bool = False):
 
 page_review.__doc__, page_findings.__doc__, page_ask.__doc__ = "Review a file", "Findings", "Ask about the code"
 page_logs.__doc__, page_report.__doc__, page_activity.__doc__ = "Explain a build log", "Report", "Activity log"
-pages = [st.Page(page_start, title="Start here", icon=":material/home:", default=True),
+page_start.__doc__ = "Start here"
+pages = [st.Page(signed_in(page_start), title="Start here", icon=":material/home:", default=True),
          st.Page(signed_in(page_review), title="Review a file", icon=":material/search_check:", url_path="review"),
          st.Page(signed_in(page_findings), title="Findings", icon=":material/fact_check:", url_path="findings"),
          st.Page(signed_in(page_ask), title="Ask about the code", icon=":material/forum:", url_path="ask"),
@@ -501,4 +587,5 @@ pages = [st.Page(page_start, title="Start here", icon=":material/home:", default
 pages.append(st.Page(signed_in(page_activity, reviewer_only=True), title="Activity log",
                      icon=":material/history:", url_path="activity"))
 pages.append(st.Page(page_glossary, title="Glossary", icon=":material/menu_book:", url_path="glossary"))
-st.navigation(pages).run()
+PAGE = {pg.url_path: pg for pg in pages}
+st.navigation(pages, position="sidebar" if "token" in st.session_state else "hidden").run()
