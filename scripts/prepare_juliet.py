@@ -146,7 +146,7 @@ def write_examples(juliet_c: Path):
                          "rule": g["rule"],
                          "finding": f"{comment_after(region(text, 'OMITBAD'), 'FLAW')} Code: {code_line}",
                          "resolution": comment_after(region(text, "OMITGOOD"), "FIX") or "see guideline"})
-    (ROOT / "data" / "history" / "juliet_tune_examples.json").write_text(json.dumps(examples, indent=2) + "\n")
+    (ROOT / "data" / "juliet_tune_examples.json").write_text(json.dumps(examples, indent=2) + "\n")
     print(len(examples), "tuning examples written")
 
 

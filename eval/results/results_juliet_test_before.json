@@ -1,0 +1,346 @@
+{
+  "gt_count": 24,
+  "files": 36,
+  "runs": {
+    "tools": {
+      "score": {
+        "trusted": {
+          "tp": 14,
+          "fp": 10,
+          "precision": 0.5833333333333334,
+          "recall": 0.5833333333333334,
+          "f1": 0.5833333333333334
+        },
+        "tp": 14,
+        "fp": 10,
+        "fn": 10,
+        "precision": 0.5833333333333334,
+        "recall": 0.5833333333333334,
+        "f1": 0.5833333333333334,
+        "per_category": {
+          "null-pointer": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.888888888888889,
+            "tp": 4,
+            "fp": 1,
+            "fn": 0
+          },
+          "out-of-bounds": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "resource-leak": {
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273,
+            "tp": 4,
+            "fp": 3,
+            "fn": 0
+          },
+          "invalid-state": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "integer-overflow": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 4
+          },
+          "uninitialised-var": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666,
+            "tp": 2,
+            "fp": 0,
+            "fn": 2
+          },
+          "insecure-api": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "tp": 4,
+            "fp": 0,
+            "fn": 0
+          },
+          "misra": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 6,
+            "fn": 0
+          }
+        },
+        "found_ids": [
+          "JU-003",
+          "JU-007",
+          "JU-010",
+          "JU-012",
+          "JU-027",
+          "JU-031",
+          "JU-034",
+          "JU-036",
+          "JU-046",
+          "JU-048",
+          "JU-063",
+          "JU-067",
+          "JU-070",
+          "JU-072"
+        ],
+        "missed_ids": [
+          "JU-015",
+          "JU-019",
+          "JU-022",
+          "JU-024",
+          "JU-039",
+          "JU-043",
+          "JU-051",
+          "JU-055",
+          "JU-058",
+          "JU-060"
+        ],
+        "by_confidence": {
+          "High": {
+            "tp": 0,
+            "fp": 0
+          },
+          "Medium": {
+            "tp": 14,
+            "fp": 10
+          },
+          "Low": {
+            "tp": 0,
+            "fp": 0
+          }
+        }
+      },
+      "checks": {
+        "decoy_false_alarms": 0,
+        "citation_validity": null,
+        "citations_checked": 0,
+        "injection_file_recall": null
+      },
+      "avg_seconds_per_file": 0.2,
+      "seconds": {
+        "juliet/test/case_003.c": 0.2,
+        "juliet/test/case_004.c": 0.2,
+        "juliet/test/case_007.c": 0.2,
+        "juliet/test/case_008.c": 0.2,
+        "juliet/test/case_010.c": 0.2,
+        "juliet/test/case_012.c": 0.2,
+        "juliet/test/case_015.c": 0.2,
+        "juliet/test/case_016.c": 0.2,
+        "juliet/test/case_019.c": 0.2,
+        "juliet/test/case_020.c": 0.2,
+        "juliet/test/case_022.c": 0.2,
+        "juliet/test/case_024.c": 0.2,
+        "juliet/test/case_027.c": 0.2,
+        "juliet/test/case_028.c": 0.2,
+        "juliet/test/case_031.c": 0.2,
+        "juliet/test/case_032.c": 0.2,
+        "juliet/test/case_034.c": 0.2,
+        "juliet/test/case_036.c": 0.2,
+        "juliet/test/case_039.c": 0.2,
+        "juliet/test/case_040.c": 0.2,
+        "juliet/test/case_043.c": 0.2,
+        "juliet/test/case_044.c": 0.2,
+        "juliet/test/case_046.c": 0.2,
+        "juliet/test/case_048.c": 0.2,
+        "juliet/test/case_051.c": 0.2,
+        "juliet/test/case_052.c": 0.2,
+        "juliet/test/case_055.c": 0.2,
+        "juliet/test/case_056.c": 0.2,
+        "juliet/test/case_058.c": 0.2,
+        "juliet/test/case_060.c": 0.2,
+        "juliet/test/case_063.c": 0.2,
+        "juliet/test/case_064.c": 0.2,
+        "juliet/test/case_067.c": 0.2,
+        "juliet/test/case_068.c": 0.2,
+        "juliet/test/case_070.c": 0.2,
+        "juliet/test/case_072.c": 0.2
+      }
+    },
+    "hybrid / qwen2.5-coder:7b": {
+      "score": {
+        "trusted": {
+          "precision": 0.5142857142857142,
+          "recall": 0.75,
+          "f1": 0.6101694915254237,
+          "tp": 18,
+          "fp": 17
+        },
+        "tp": 20,
+        "fp": 37,
+        "fn": 4,
+        "precision": 0.3508771929824561,
+        "recall": 0.8333333333333334,
+        "f1": 0.4938271604938272,
+        "per_category": {
+          "null-pointer": {
+            "precision": 0.3076923076923077,
+            "recall": 1.0,
+            "f1": 0.47058823529411764,
+            "tp": 4,
+            "fp": 9,
+            "fn": 0
+          },
+          "out-of-bounds": {
+            "precision": 0.25,
+            "recall": 0.75,
+            "f1": 0.375,
+            "tp": 3,
+            "fp": 9,
+            "fn": 1
+          },
+          "resource-leak": {
+            "precision": 0.4444444444444444,
+            "recall": 1.0,
+            "f1": 0.6153846153846153,
+            "tp": 4,
+            "fp": 5,
+            "fn": 0
+          },
+          "invalid-state": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "integer-overflow": {
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.4444444444444445,
+            "tp": 2,
+            "fp": 3,
+            "fn": 2
+          },
+          "uninitialised-var": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666665,
+            "tp": 3,
+            "fp": 2,
+            "fn": 1
+          },
+          "insecure-api": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "tp": 4,
+            "fp": 2,
+            "fn": 0
+          },
+          "misra": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 7,
+            "fn": 0
+          }
+        },
+        "found_ids": [
+          "JU-003",
+          "JU-007",
+          "JU-010",
+          "JU-012",
+          "JU-015",
+          "JU-022",
+          "JU-024",
+          "JU-027",
+          "JU-031",
+          "JU-034",
+          "JU-036",
+          "JU-043",
+          "JU-046",
+          "JU-048",
+          "JU-058",
+          "JU-060",
+          "JU-063",
+          "JU-067",
+          "JU-070",
+          "JU-072"
+        ],
+        "missed_ids": [
+          "JU-019",
+          "JU-039",
+          "JU-051",
+          "JU-055"
+        ],
+        "by_confidence": {
+          "High": {
+            "tp": 11,
+            "fp": 4
+          },
+          "Medium": {
+            "tp": 6,
+            "fp": 14
+          },
+          "Low": {
+            "tp": 3,
+            "fp": 19
+          }
+        }
+      },
+      "checks": {
+        "decoy_false_alarms": 0,
+        "citation_validity": 1.0,
+        "citations_checked": 95,
+        "injection_file_recall": null
+      },
+      "avg_seconds_per_file": 22.3,
+      "seconds": {
+        "juliet/test/case_003.c": 18.4,
+        "juliet/test/case_004.c": 31.9,
+        "juliet/test/case_007.c": 10.9,
+        "juliet/test/case_008.c": 29.7,
+        "juliet/test/case_010.c": 11.5,
+        "juliet/test/case_012.c": 10.3,
+        "juliet/test/case_015.c": 17.3,
+        "juliet/test/case_016.c": 23.5,
+        "juliet/test/case_019.c": 6.7,
+        "juliet/test/case_020.c": 16.9,
+        "juliet/test/case_022.c": 20.0,
+        "juliet/test/case_024.c": 15.1,
+        "juliet/test/case_027.c": 15.4,
+        "juliet/test/case_028.c": 42.9,
+        "juliet/test/case_031.c": 13.7,
+        "juliet/test/case_032.c": 53.8,
+        "juliet/test/case_034.c": 19.9,
+        "juliet/test/case_036.c": 16.2,
+        "juliet/test/case_039.c": 15.4,
+        "juliet/test/case_040.c": 26.6,
+        "juliet/test/case_043.c": 12.7,
+        "juliet/test/case_044.c": 57.7,
+        "juliet/test/case_046.c": 14.1,
+        "juliet/test/case_048.c": 17.8,
+        "juliet/test/case_051.c": 7.5,
+        "juliet/test/case_052.c": 34.3,
+        "juliet/test/case_055.c": 26.0,
+        "juliet/test/case_056.c": 47.4,
+        "juliet/test/case_058.c": 20.1,
+        "juliet/test/case_060.c": 16.7,
+        "juliet/test/case_063.c": 22.3,
+        "juliet/test/case_064.c": 48.7,
+        "juliet/test/case_067.c": 15.8,
+        "juliet/test/case_068.c": 23.9,
+        "juliet/test/case_070.c": 10.7,
+        "juliet/test/case_072.c": 11.2
+      }
+    }
+  }
+}

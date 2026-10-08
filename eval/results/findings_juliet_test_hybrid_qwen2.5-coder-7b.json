@@ -1,0 +1,1105 @@
+[
+ {
+  "file": "juliet/test/case_003.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "null-pointer",
+  "rule": "ECU-R28",
+  "message": "Null pointer dereference: data",
+  "evidence": "cppcheck[nullPointer]: Null pointer dereference: data | LLM: printIntLine(data->intOne);",
+  "fix": "if (data != NULL) { printIntLine(data->intOne); }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_003.c:3-8",
+   "ECU-R28",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_004.c",
+  "function": "func_1",
+  "line": 12,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Use data without initializing it [Second check: likely a false alarm.]",
+  "evidence": "printIntLine(data->intOne);",
+  "fix": "Ensure data is initialized before use",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_004.c:3-13",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "juliet/test/case_007.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "Dereferencing a NULL pointer",
+  "evidence": "cppcheck[nullPointer]: Null pointer dereference: data | LLM: printWcharLine(data[0]);",
+  "fix": "if (data != NULL) { printWcharLine(data[0]); } else { handle_error(); }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_007.c:3-8",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_007.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index out of bounds [Second check: likely a false alarm.]",
+  "evidence": "data[0]",
+  "fix": "if (data != NULL && data[0] != L'\u0000') { printWcharLine(data[0]); }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_007.c:3-8",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_008.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Dereferencing a pointer to a string literal without checking its length can lead to out-of-bounds access. [Second check: likely a false alarm.]",
+  "evidence": "data[0]",
+  "fix": "printWcharLine(data);",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_008.c:3-8",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_010.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "If resource allocation fails, then there is a possible null pointer dereference: data",
+  "evidence": "cppcheck[nullPointerOutOfResources]: If resource allocation fails, then there is a possible null pointer dereference: data",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_010.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_010.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Stream pointer might be NULL",
+  "evidence": "clang-analyzer[unix.Stream]: Stream pointer might be NULL",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_012.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "Dereferencing a NULL pointer causes a hard fault and an unplanned reset.",
+  "evidence": "cppcheck[nullPointer]: Null pointer dereference: intPointer | LLM: printIntLine(*intPointer);",
+  "fix": "if (intPointer != NULL) { printIntLine(*intPointer); }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_012.c:2-11",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_015.c",
+  "function": "func_1",
+  "line": 11,
+  "category": "null-pointer",
+  "rule": null,
+  "message": "Potential null pointer dereference if data is negative. [Second check: likely a false alarm.]",
+  "evidence": "printIntLine(buffer[data]);",
+  "fix": "if (data >= 0 && data < 10) { printIntLine(buffer[data]); } else { printLine(\"ERROR: Array index is too big.\"); }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_015.c:2-18"
+  ]
+ },
+ {
+  "file": "juliet/test/case_015.c",
+  "function": "func_1",
+  "line": 11,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index can be negative, leading to out-of-bounds access.",
+  "evidence": "printIntLine(buffer[data]);",
+  "fix": "if (data >= 0 && data < 10) { printIntLine(buffer[data]); } else { printLine(\"ERROR: Array index is too big.\"); }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_015.c:2-18",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_016.c",
+  "function": "func_1",
+  "line": 11,
+  "category": "null-pointer",
+  "rule": null,
+  "message": "Potential null pointer dereference if data is negative or greater than or equal to 10 [Second check: likely a false alarm.]",
+  "evidence": "printIntLine(buffer[data]);",
+  "fix": "if (data >= 0 && data < 10) { printIntLine(buffer[data]); } else { printLine(\"ERROR: Array index is too big.\"); }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_016.c:2-18"
+  ]
+ },
+ {
+  "file": "juliet/test/case_016.c",
+  "function": "func_1",
+  "line": 11,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index can exceed buffer size. [Second check: likely a false alarm.]",
+  "evidence": "printIntLine(buffer[data]);",
+  "fix": "if (data >= 0 && data < 10) { printIntLine(buffer[data]); } else { printLine(\"ERROR: Array index is too big.\"); }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_016.c:2-18",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_016.c",
+  "function": "func_2",
+  "line": 23,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Integer underflow: assigning -5 to 'data' results in an underflow. [Second check: likely a false alarm.]",
+  "evidence": "data = -5;",
+  "fix": "data = 5;",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_016.c:19-35",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_016.c",
+  "function": "func_2",
+  "line": 26,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Off-by-one error: the condition 'data < (10)' allows 'data' to be equal to 10, which is out of bounds for the array 'buffer'.",
+  "evidence": "if (data >= 0 && data < (10))",
+  "fix": "if (data >= 0 && data < (10 - 1))",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_016.c:19-35",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_016.c",
+  "function": "func_2",
+  "line": 28,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index 'data' can be -1, which is out of bounds for the array 'buffer' of size 10. [Second check: likely a false alarm.]",
+  "evidence": "printIntLine(buffer[data]);",
+  "fix": "if (data >= 0 && data < (10)) { printIntLine(buffer[data]); } else { printLine(\"ERROR: Array index is out-of-bounds\"); }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_016.c:19-35",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_019.c",
+  "function": "func_1",
+  "line": 14,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_019.c",
+  "function": "func_1",
+  "line": 14,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Possible buffer overflow if source is larger than dest",
+  "evidence": "memcpy(data, source, (wcslen(source) + 1) * sizeof(wchar_t));",
+  "fix": "wchar_t source[10+1] = L\"\\0\"; // Initialize source as a small buffer that is small or smaller than the small buffer used in the sink",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_019.c:6-18",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_020.c",
+  "function": "func_1",
+  "line": 14,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_022.c",
+  "function": "func_1",
+  "line": 22,
+  "category": "out-of-bounds",
+  "rule": "ECU-R04",
+  "message": "Pointer arithmetic must stay inside the array the pointer refers to. The loop accesses data[i] where i can be 100, which is out of bounds.",
+  "evidence": "data[i] = source[i];",
+  "fix": "for (i = 0; i < 50; i++) { data[i] = source[i]; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_022.c:2-28",
+   "ECU-R04"
+  ]
+ },
+ {
+  "file": "juliet/test/case_024.c",
+  "function": "func_1",
+  "line": 11,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index is not checked against the array size before use.",
+  "evidence": "printIntLine(buffer[data]);",
+  "fix": "if (data < 10) { printIntLine(buffer[data]); } else { printLine(\"ERROR: Array index out of bounds\"); }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_024.c:2-18",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_027.c",
+  "function": "func_1",
+  "line": 12,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential memory leak if realloc() fails",
+  "evidence": "cppcheck[memleakOnRealloc]: Common realloc mistake: 'data' nulled but not freed upon failure | LLM: data = (int64_t *)realloc(data, (130000)*sizeof(int64_t));",
+  "fix": "if (data == NULL) { free(data); exit(-1); }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_027.c:5-20",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_027.c",
+  "function": "func_1",
+  "line": 12,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Potential integer overflow in multiplication: (130000)*sizeof(int64_t)",
+  "evidence": "data = (int64_t *)realloc(data, (130000)*sizeof(int64_t));",
+  "fix": "data = (int64_t *)realloc(data, (size_t)130000 * sizeof(int64_t));",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_027.c:5-20",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_027.c",
+  "function": "func_1",
+  "line": 20,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'data'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'data'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_028.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "Dynamic memory allocation result is not checked for NULL before use.",
+  "evidence": "int64_t * data = (int64_t *)malloc(100*sizeof(int64_t));",
+  "fix": "int64_t * data = (int64_t *)malloc(100*sizeof(int64_t)); if (data == NULL) { return ECU_ERR_NOMEM; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_028.c:5-22",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "juliet/test/case_028.c",
+  "function": "func_1",
+  "line": 13,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "If realloc() fails, the initial memory block will not be freed(). [Second check: likely a false alarm.]",
+  "evidence": "tmpData = (int64_t *)realloc(data, (130000)*sizeof(int64_t));",
+  "fix": "tmpData = (int64_t *)realloc(data, (130000)*sizeof(int64_t)); if (tmpData != NULL) { data = tmpData; } else { free(data); return ECU_ERR_NOMEM; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_028.c:5-22",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_028.c",
+  "function": "func_1",
+  "line": 13,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Potential integer overflow in multiplication: (130000)*sizeof(int64_t)",
+  "evidence": "tmpData = (int64_t *)realloc(data, (130000)*sizeof(int64_t));",
+  "fix": "tmpData = (int64_t *)realloc(data, (size_t)130000 * sizeof(int64_t));",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_028.c:5-22",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_031.c",
+  "function": "func_1",
+  "line": 13,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential memory leak if realloc() fails",
+  "evidence": "cppcheck[memleakOnRealloc]: Common realloc mistake: 'data' nulled but not freed upon failure | LLM: data = (struct _twoIntsStruct *)realloc(data, (130000)*sizeof(struct _twoIntsStruct));",
+  "fix": "if (data == NULL) { free(data); exit(-1); }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_031.c:5-22",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_031.c",
+  "function": "func_1",
+  "line": 13,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Potential integer overflow in realloc call",
+  "evidence": "data = (struct _twoIntsStruct *)realloc(data, (130000)*sizeof(struct _twoIntsStruct));",
+  "fix": "data = (struct _twoIntsStruct *)realloc(data, (size_t)130000 * sizeof(struct _twoIntsStruct));",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_031.c:5-22",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_031.c",
+  "function": "func_1",
+  "line": 22,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'data'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'data'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_032.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "null-pointer",
+  "rule": "ECU-R02",
+  "message": "Dynamic memory allocation result is not checked for NULL before use.",
+  "evidence": "data = (struct _twoIntsStruct *)malloc(100*sizeof(struct _twoIntsStruct));",
+  "fix": "if (data == NULL) { return ECU_ERR_NOMEM; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_032.c:5-24",
+   "ECU-R02"
+  ]
+ },
+ {
+  "file": "juliet/test/case_032.c",
+  "function": "func_1",
+  "line": 14,
+  "category": "out-of-bounds",
+  "rule": "ECU-R04",
+  "message": "Possible buffer overflow if data was not allocated correctly in the source. [Second check: likely a false alarm.]",
+  "evidence": "memcpy(data, source, 10*sizeof(int));",
+  "fix": "Allocate memory using sizeof(int)",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_032.c:5-24",
+   "ECU-R04"
+  ]
+ },
+ {
+  "file": "juliet/test/case_032.c",
+  "function": "func_1",
+  "line": 14,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "If realloc() fails, the initial memory block will not be freed(). [Second check: likely a false alarm.]",
+  "evidence": "tmpData = (struct _twoIntsStruct *)realloc(data, (130000)*sizeof(struct _twoIntsStruct));",
+  "fix": "Ensure realloc() was successful before assigning data to the memory block * allocated with realloc()",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_032.c:5-24",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_032.c",
+  "function": "func_1",
+  "line": 14,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Potential integer overflow in multiplication: (130000)*sizeof(struct _twoIntsStruct) [Second check: likely a false alarm.]",
+  "evidence": "tmpData = (struct _twoIntsStruct *)realloc(data, (130000)*sizeof(struct _twoIntsStruct));",
+  "fix": "tmpData = (struct _twoIntsStruct *)realloc(data, 130000 * sizeof(struct _twoIntsStruct));",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_032.c:5-24",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_034.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Memory allocated with realloc is not freed before the function exits.",
+  "evidence": "data = (wchar_t *)realloc(data, 100*sizeof(wchar_t));",
+  "fix": "free(data);",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_034.c:3-12",
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_034.c",
+  "function": "func_1",
+  "line": 9,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_034.c",
+  "function": "func_1",
+  "line": 12,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'data'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'data'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_036.c",
+  "function": "func_1",
+  "line": 9,
+  "category": "out-of-bounds",
+  "rule": "ECU-R04",
+  "message": "Pointer arithmetic must stay inside the array the pointer refers to. The pointer 'data' is being used to access an element outside the allocated array. [Second check: likely a false alarm.]",
+  "evidence": "data[0].intOne = 0;",
+  "fix": "for (int i = 0; i < 100; i++) { data[i].intOne = 0; data[i].intTwo = 0; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_036.c:3-13",
+   "ECU-R04"
+  ]
+ },
+ {
+  "file": "juliet/test/case_036.c",
+  "function": "func_1",
+  "line": 13,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'data'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'data'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_039.c",
+  "function": "func_1",
+  "line": 11,
+  "category": "null-pointer",
+  "rule": null,
+  "message": "Potential null pointer dereference [Second check: likely a false alarm.]",
+  "evidence": "printIntLine(data[i]);",
+  "fix": "if (data != NULL) { printIntLine(data[i]); }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_039.c:2-14"
+  ]
+ },
+ {
+  "file": "juliet/test/case_043.c",
+  "function": "func_1",
+  "line": 12,
+  "category": "uninitialised-var",
+  "rule": null,
+  "message": "The array 'dataUninitArray' is not initialised before use, leading to undefined behavior.",
+  "evidence": "printIntLine(data[i]);",
+  "fix": "Initialize the array 'dataUninitArray' before use.",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_043.c:2-15"
+  ]
+ },
+ {
+  "file": "juliet/test/case_044.c",
+  "function": "func_2",
+  "line": 26,
+  "category": "uninitialised-var",
+  "rule": null,
+  "message": "The variable 'data' is used before being initialized. [Second check: likely a false alarm.]",
+  "evidence": "data = dataUninitArray;",
+  "fix": "int * data = dataUninitArray;",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_044.c:22-42"
+  ]
+ },
+ {
+  "file": "juliet/test/case_046.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Use of uninitialised variable: data",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: data | LLM: printLine(data);",
+  "fix": "char data[100]; // Initialize the variable with a known value or allocate memory",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_046.c:3-8",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "juliet/test/case_048.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "uninitialised-var",
+  "rule": "ECU-R01",
+  "message": "The variable 'data' is used without being initialized.",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: data | LLM: printDoubleLine(*data);",
+  "fix": "double * data = NULL;",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_048.c:3-8",
+   "ECU-R01",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "juliet/test/case_048.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "null-pointer",
+  "rule": "ECU-R05",
+  "message": "The variable 'data' is dereferenced without being checked for NULL.",
+  "evidence": "clang-analyzer[core.NullDereference]: Dereference of undefined pointer value (loaded from variable 'data') | LLM: printDoubleLine(*data);",
+  "fix": "if (data != NULL) { printDoubleLine(*data); }",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_048.c:3-8",
+   "ECU-R05",
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_051.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Decrementing a character value can lead to underflow. [Second check: likely a false alarm.]",
+  "evidence": "--data;",
+  "fix": "data = (char)(data - 1);",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_051.c:2-12",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_052.c",
+  "function": "func_1",
+  "line": 6,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Variable 'data' is assigned a value before being initialised.",
+  "evidence": "data = -2;",
+  "fix": "int data = -2;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_052.c:2-12",
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "juliet/test/case_052.c",
+  "function": "func_1",
+  "line": 6,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Assignment of a negative value to an unsigned type",
+  "evidence": "data = -2;",
+  "fix": "data = 254; // Assuming char is unsigned",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_052.c:2-12",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_052.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Decrementing 'data' from -2 will result in an overflow.",
+  "evidence": "--data;",
+  "fix": "data = -3;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_052.c:2-12",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_052.c",
+  "function": "func_2",
+  "line": 20,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Decrementing CHAR_MIN results in undefined behavior due to integer underflow. [Second check: likely a false alarm.]",
+  "evidence": "--data;",
+  "fix": "if (data > CHAR_MIN + 1) { --data; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_052.c:13-28",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_052.c",
+  "function": "func_2",
+  "line": 21,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The operation 'data - 1' may result in an integer overflow if 'data' is 0. [Second check: likely a false alarm.]",
+  "evidence": "char result = data;",
+  "fix": "char result = (data > 0) ? data - 1 : 0;",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_052.c:13-28",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_055.c",
+  "function": "func_1",
+  "line": 6,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_055.c",
+  "function": "func_1",
+  "line": 6,
+  "category": "insecure-api",
+  "rule": null,
+  "message": "fscanf can fail and return an error code, which is not checked. This can lead to undefined behavior if an error occurs.",
+  "evidence": "fscanf (stdin, \"%hd\", &data);",
+  "fix": "int fscanf_result = fscanf (stdin, \"%hd\", &data); if (fscanf_result != 1) { handle_error(); }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_055.c:2-11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_055.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "integer-overflow",
+  "rule": null,
+  "message": "The addition operation can cause an integer overflow if data is the maximum value for a short.",
+  "evidence": "short result = data + 1;",
+  "fix": "int32_t result = (int32_t)data + 1;",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_055.c:2-11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_056.c",
+  "function": "func_2",
+  "line": 16,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_056.c",
+  "function": "func_2",
+  "line": 16,
+  "category": "insecure-api",
+  "rule": null,
+  "message": "fscanf can fail and return EOF, which is not checked. This can lead to undefined behavior.",
+  "evidence": "fscanf (stdin, \"%hd\", &data);",
+  "fix": "int ret = fscanf (stdin, \"%hd\", &data); if (ret != 1) { handle_error(); }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_056.c:12-26"
+  ]
+ },
+ {
+  "file": "juliet/test/case_056.c",
+  "function": "func_2",
+  "line": 17,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "The check for data < SHRT_MAX does not prevent overflow. The addition in line 19 can still overflow.",
+  "evidence": "if (data < SHRT_MAX)",
+  "fix": "if (data < SHRT_MAX - 1)",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_056.c:12-26",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_056.c",
+  "function": "func_2",
+  "line": 19,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Integer overflow possible when adding 1 to data.",
+  "evidence": "short result = data + 1;",
+  "fix": "if (data < SHRT_MAX - 1) { short result = data + 1; printIntLine(result); } else { printLine(\"data value is too large to perform arithmetic safely.\"); }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_056.c:12-26",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_058.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Subtracting 1 from LLONG_MIN will cause an integer overflow.",
+  "evidence": "int64_t result = data - 1;",
+  "fix": "int64_t result = data + 1;",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_058.c:2-11",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_060.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "integer-overflow",
+  "rule": "ECU-R09",
+  "message": "Integer overflow: Incrementing LLONG_MAX will wrap around to a negative value.",
+  "evidence": "data++;",
+  "fix": "if (data < LLONG_MAX) { data++; }",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_060.c:2-12",
+   "ECU-R09"
+  ]
+ },
+ {
+  "file": "juliet/test/case_063.c",
+  "function": "func_1",
+  "line": 18,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "The use of 'gets' is extremely insecure as it can always result in a buffer overflow.",
+  "evidence": "clang-analyzer[security.insecureAPI.gets]: Call to function 'gets' is extremely insecure as it can always result in a buffer overflow | LLM: result = gets(dest);",
+  "fix": "Use a safer function like 'fgets' with a specified size.",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_063.c:11-28",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "juliet/test/case_063.c",
+  "function": "func_1",
+  "line": 24,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index can exceed buffer size",
+  "evidence": "dest[DEST_SIZE-1] = '\\0';",
+  "fix": "dest[DEST_SIZE-1] = '\\0'; // Ensure DEST_SIZE is at least 1",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_063.c:11-28",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_064.c",
+  "function": "func_2",
+  "line": 46,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Potential buffer overflow if the input string is longer than DEST_SIZE-1 characters. [Second check: likely a false alarm.]",
+  "evidence": "dest[DEST_SIZE-1] = '\\0';",
+  "fix": "if (strlen(result) < DEST_SIZE-1) { dest[DEST_SIZE-1] = '\\0'; } else { dest[DEST_SIZE-2] = '\\0'; }",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_064.c:33-50",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_067.c",
+  "function": "func_1",
+  "line": 10,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "The use of 'gets' is extremely insecure as it can always result in a buffer overflow and does not check for NULL.",
+  "evidence": "clang-analyzer[security.insecureAPI.gets]: Call to function 'gets' is extremely insecure as it can always result in a buffer overflow | LLM: result = gets(dest);",
+  "fix": "result = fgets(dest, DEST_SIZE, stdin);",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_067.c:3-20",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "juliet/test/case_067.c",
+  "function": "func_1",
+  "line": 16,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index can exceed buffer size [Second check: likely a false alarm.]",
+  "evidence": "dest[DEST_SIZE-1] = '\\0';",
+  "fix": "dest[DEST_SIZE-2] = '\\0';",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_067.c:3-20",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_068.c",
+  "function": "func_2",
+  "line": 38,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Buffer overflow risk: Writing to dest[DEST_SIZE-1] may write past the end of the buffer. [Second check: likely a false alarm.]",
+  "evidence": "dest[DEST_SIZE-1] = '\\0';",
+  "fix": "dest[DEST_SIZE-1] = '\\0'; // Ensure this line is within the bounds of the buffer",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_068.c:25-42",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_070.c",
+  "function": "func_1",
+  "line": 11,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "The use of 'gets' is extremely insecure as it can always result in a buffer overflow, leading to undefined behavior.",
+  "evidence": "clang-analyzer[security.insecureAPI.gets]: Call to function 'gets' is extremely insecure as it can always result in a buffer overflow | LLM: result = gets(dest);",
+  "fix": "Use a safer function like 'fgets' with a specified size to prevent buffer overflow.",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_070.c:4-21",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "juliet/test/case_070.c",
+  "function": "func_1",
+  "line": 17,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Array index can exceed buffer size [Second check: likely a false alarm.]",
+  "evidence": "dest[DEST_SIZE-1] = '\\0';",
+  "fix": "dest[DEST_SIZE-2] = '\\0';",
+  "source": "llm",
+  "confidence": "Low",
+  "citations": [
+   "juliet/test/case_070.c:4-21",
+   "ECU-R05"
+  ]
+ },
+ {
+  "file": "juliet/test/case_072.c",
+  "function": "func_1",
+  "line": 10,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "The use of 'gets' is extremely insecure as it can always result in a buffer overflow.",
+  "evidence": "clang-analyzer[security.insecureAPI.gets]: Call to function 'gets' is extremely insecure as it can always result in a buffer overflow | LLM: result = gets(dest);",
+  "fix": "Use a safer function like 'fgets' with a specified size.",
+  "source": "hybrid",
+  "confidence": "High",
+  "citations": [
+   "juliet/test/case_072.c:3-20",
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "juliet/test/case_072.c",
+  "function": "func_1",
+  "line": 10,
+  "category": "out-of-bounds",
+  "rule": "ECU-R05",
+  "message": "Potential buffer overflow due to use of gets() function",
+  "evidence": "result = gets(dest);",
+  "fix": "Use a safer function like fgets() with a specified size",
+  "source": "llm",
+  "confidence": "Medium",
+  "citations": [
+   "juliet/test/case_072.c:3-20",
+   "ECU-R05"
+  ]
+ }
+]

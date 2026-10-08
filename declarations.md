@@ -36,4 +36,5 @@ Fill in the last column only after you have checked the item yourself (read it, 
 | cppcheck (+ MISRA add-on) | GPL-3.0 (used as an external tool) | Static analysis |
 | clang / LLVM | Apache 2.0 with LLVM exception | Compiler and static analyzer |
 | Barlow, Barlow Semi Condensed, JetBrains Mono fonts | SIL Open Font License 1.1 | UI typography (bundled in `ui/static`) |
+| NIST Juliet C/C++ Test Suite v1.3 (NIST SARD) | Public domain | 72 sampled test cases as an independent benchmark (`data/ecu_src/juliet/`, sources listed in `data/juliet_manifest.json`) |
 | MISRA C:2012, CERT C | Referenced by rule number only | Rule texts were not copied; the internal guideline is written in our own words |

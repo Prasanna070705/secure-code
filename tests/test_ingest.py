@@ -95,6 +95,7 @@ def test_build_index_keeps_old_index_when_embedding_fails(monkeypatch, tmp_path)
     assert ingest.collection("code", chromadb.PersistentClient(path=str(tmp_path))).count() == 1
 
 
-def test_history_includes_juliet_tuning_examples():
+def test_default_history_is_the_measured_configuration():
+    # Juliet tuning examples were an experiment that did not improve the blind test; they are not indexed by default
     hist = ingest.all_chunks()["history"]
-    assert any(c["id"].startswith("HF-") for c in hist) and any(c["id"].startswith("JU-") for c in hist)
+    assert any(c["id"].startswith("HF-") for c in hist) and not any(c["id"].startswith("JU-") for c in hist)

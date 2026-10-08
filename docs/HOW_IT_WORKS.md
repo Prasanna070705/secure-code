@@ -82,6 +82,10 @@ calls, and doubtful findings are now marked Low confidence instead of deleted, s
 reviewer. The cost: reviews take roughly 1.5-2 minutes per file, so use "Tools only" or a pre-run review
 when time is short in the demo.
 
+**Did you test on code you did not write?** Yes: 72 cases from NIST's public Juliet test suite, with all
+hints removed. On the blind half the assistant found 18 of 24 flaws (F1 61%), tools alone 14. Two more ideas
+looked slightly better on the tuning half but not on the blind half, so we did not adopt them.
+
 **What is RAG?** Before asking the AI, we search our index for the most relevant code and rules and include
 them in the question, so the AI answers from evidence instead of memory.
 

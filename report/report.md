@@ -217,6 +217,30 @@ clear cost in speed. Round 2 was kept because no finding is hidden from the revi
 stopped here to avoid fitting the answer keys. For a time-boxed live demo, the "Tools only" mode (under a second
 per file) or a pre-run review is recommended.
 
+**Independent benchmark: NIST Juliet.** To test on code we did not write, 48 flawed and 24 flaw-free C test
+cases were sampled (fixed seed) from the public-domain NIST Juliet C/C++ Test Suite v1.3 across six of our
+categories (null pointer, buffer over/under-flow, memory/resource leak, uninitialised variable, integer
+over/underflow, `gets()`). Comments (Juliet's FLAW/FIX notes), identifiers containing bad/good/CWE, the
+"Benign" label and file names were removed so the answer is not visible to the model. The cases were split into a
+tuning half and a blind test half (24 flaws each).
+
+| Juliet, trusted list | Tools only | Hybrid (shipped configuration) |
+|---|---|---|
+| Blind test half: defects found | 14/24 | 18/24 |
+| Blind test half: precision / recall / F1 | 58% / 58% / 58% | 51% / 75% / 61% |
+
+Two further ideas were then tried, judged on the tuning half only: (a) 24 Juliet tuning examples (Juliet's own
+flaw and fix notes) added to the retrieval history with two examples shown per function, and (b) an extra
+focused "arithmetic and bounds" question per function. On the tuning half F1 moved from 42% to 43% (a) and 44%
+(a+b). Run once on the blind half, (a+b) found 20 instead of 18 defects (recall 83%) but raised more false alarms,
+so F1 fell from 61% to 59%. The gain did not survive the blind test, so neither change was adopted; the shipped
+configuration is the one measured above.
+
+*Caveat on Juliet precision:* each Juliet program is labelled with exactly one flaw, while the internal guideline
+is stricter (for example it bans `strcpy`/`sprintf` outright), so some findings counted as false alarms on Juliet
+are correct by our rules. Juliet precision therefore understates real precision. Juliet is also public and may
+have been seen by the model during training.
+
 **Live walkthrough finding.** Running the app end-to-end in Chrome exposed two issues the automated tests had not:
 a comment-only "fix" suggested by the model passed every check, and the re-scan reported "problem gone" for an
 AI-only finding it could never detect. Both were fixed (comment-only changes are rejected; the re-scan step is

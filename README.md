@@ -65,6 +65,7 @@ make logs       # regenerate data/logs/build.log and cppcheck.xml
 | `data/guidelines/coding_guideline.md` | Internal coding guideline (30 rules, own wording, MISRA numbers referenced) |
 | `data/history/approved_findings.json` | Synthetic past approved review findings |
 | `eval/` | Evaluation harness, Q&A test questions, results |
+| `data/ecu_src/heldout*/`, `data/ecu_src/juliet/` | Held-out sets and the NIST Juliet benchmark subset (built by `scripts/prepare_juliet.py`) |
 | `docs/HOW_IT_WORKS.md` | Plain-English walkthrough and Q&A preparation |
 | `report/` | Technical report and demo video script |
 | `declarations.md` | Academic integrity and AI-tool usage declarations |

@@ -1,0 +1,362 @@
+[
+ {
+  "file": "juliet/test/case_003.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "Null pointer dereference: data",
+  "evidence": "cppcheck[nullPointer]: Null pointer dereference: data",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_007.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "Null pointer dereference: data",
+  "evidence": "cppcheck[nullPointer]: Null pointer dereference: data",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_010.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "If resource allocation fails, then there is a possible null pointer dereference: data",
+  "evidence": "cppcheck[nullPointerOutOfResources]: If resource allocation fails, then there is a possible null pointer dereference: data",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_010.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_010.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Stream pointer might be NULL",
+  "evidence": "clang-analyzer[unix.Stream]: Stream pointer might be NULL",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_012.c",
+  "function": "func_1",
+  "line": 8,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "Null pointer dereference: intPointer",
+  "evidence": "cppcheck[nullPointer]: Null pointer dereference: intPointer",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_019.c",
+  "function": "func_1",
+  "line": 14,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_020.c",
+  "function": "func_1",
+  "line": 14,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_027.c",
+  "function": "func_1",
+  "line": 12,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Common realloc mistake: 'data' nulled but not freed upon failure",
+  "evidence": "cppcheck[memleakOnRealloc]: Common realloc mistake: 'data' nulled but not freed upon failure",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_027.c",
+  "function": "func_1",
+  "line": 20,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'data'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'data'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_031.c",
+  "function": "func_1",
+  "line": 13,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Common realloc mistake: 'data' nulled but not freed upon failure",
+  "evidence": "cppcheck[memleakOnRealloc]: Common realloc mistake: 'data' nulled but not freed upon failure",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_031.c",
+  "function": "func_1",
+  "line": 22,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'data'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'data'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_034.c",
+  "function": "func_1",
+  "line": 9,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_034.c",
+  "function": "func_1",
+  "line": 12,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'data'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'data'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_036.c",
+  "function": "func_1",
+  "line": 13,
+  "category": "resource-leak",
+  "rule": "ECU-R11",
+  "message": "Potential leak of memory pointed to by 'data'",
+  "evidence": "clang-analyzer[unix.Malloc]: Potential leak of memory pointed to by 'data'",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R11"
+  ]
+ },
+ {
+  "file": "juliet/test/case_046.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Uninitialized variable: data",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: data",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "juliet/test/case_048.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "uninitialised-var",
+  "rule": "ECU-R07",
+  "message": "Uninitialized variable: data",
+  "evidence": "cppcheck[uninitvar]: Uninitialized variable: data",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R07"
+  ]
+ },
+ {
+  "file": "juliet/test/case_048.c",
+  "function": "func_1",
+  "line": 7,
+  "category": "null-pointer",
+  "rule": "ECU-R01",
+  "message": "Dereference of undefined pointer value (loaded from variable 'data')",
+  "evidence": "clang-analyzer[core.NullDereference]: Dereference of undefined pointer value (loaded from variable 'data')",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R01"
+  ]
+ },
+ {
+  "file": "juliet/test/case_055.c",
+  "function": "func_1",
+  "line": 6,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_056.c",
+  "function": "func_2",
+  "line": 16,
+  "category": "misra",
+  "rule": "ECU-R13",
+  "message": "MISRA C:2012 Rule 17.7 violation",
+  "evidence": "cppcheck[misra-c2012-17.7]: MISRA C:2012 Rule 17.7 violation",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R13"
+  ]
+ },
+ {
+  "file": "juliet/test/case_063.c",
+  "function": "func_1",
+  "line": 18,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "Call to function 'gets' is extremely insecure as it can always result in a buffer overflow",
+  "evidence": "clang-analyzer[security.insecureAPI.gets]: Call to function 'gets' is extremely insecure as it can always result in a buffer overflow",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "juliet/test/case_067.c",
+  "function": "func_1",
+  "line": 10,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "Call to function 'gets' is extremely insecure as it can always result in a buffer overflow",
+  "evidence": "clang-analyzer[security.insecureAPI.gets]: Call to function 'gets' is extremely insecure as it can always result in a buffer overflow",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "juliet/test/case_070.c",
+  "function": "func_1",
+  "line": 11,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "Call to function 'gets' is extremely insecure as it can always result in a buffer overflow",
+  "evidence": "clang-analyzer[security.insecureAPI.gets]: Call to function 'gets' is extremely insecure as it can always result in a buffer overflow",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R20"
+  ]
+ },
+ {
+  "file": "juliet/test/case_072.c",
+  "function": "func_1",
+  "line": 10,
+  "category": "insecure-api",
+  "rule": "ECU-R20",
+  "message": "Call to function 'gets' is extremely insecure as it can always result in a buffer overflow",
+  "evidence": "clang-analyzer[security.insecureAPI.gets]: Call to function 'gets' is extremely insecure as it can always result in a buffer overflow",
+  "fix": null,
+  "source": "tool",
+  "confidence": "Medium",
+  "citations": [
+   "ECU-R20"
+  ]
+ }
+]
