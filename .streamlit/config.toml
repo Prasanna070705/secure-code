@@ -15,39 +15,45 @@ textColor = "#1A1B41"
 borderColor = "#C6D1C6"
 linkColor = "#2F5E95"
 baseRadius = "10px"
-font = "Barlow, sans-serif"
-headingFont = "'Barlow Semi Condensed', sans-serif"
+font = "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+headingFont = "'SF Pro Display', -apple-system, BlinkMacSystemFont, Inter, sans-serif"
 codeFont = "'JetBrains Mono', monospace"
 baseFontSize = 16
 
 [[theme.fontFaces]]
-family = "Barlow"
-url = "app/static/Barlow-400.woff2"
+family = "Inter"
+url = "app/static/Inter-var.woff2"
 weight = 400
 
 [[theme.fontFaces]]
-family = "Barlow"
-url = "app/static/Barlow-500.woff2"
+family = "Inter"
+url = "app/static/Inter-var.woff2"
 weight = 500
 
 [[theme.fontFaces]]
-family = "Barlow"
-url = "app/static/Barlow-600.woff2"
+family = "Inter"
+url = "app/static/Inter-var.woff2"
 weight = 600
 
 [[theme.fontFaces]]
-family = "Barlow Semi Condensed"
-url = "app/static/BarlowSemiCondensed-600.woff2"
-weight = 600
-
-[[theme.fontFaces]]
-family = "Barlow Semi Condensed"
-url = "app/static/BarlowSemiCondensed-700.woff2"
+family = "Inter"
+url = "app/static/Inter-var.woff2"
 weight = 700
+
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-var.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-var.woff2"
+weight = 500
 
 [[theme.fontFaces]]
 family = "JetBrains Mono"
 url = "app/static/JetBrainsMono-400.woff2"
+weight = 400
 
 [theme.sidebar]
 backgroundColor = "#1A1B41"

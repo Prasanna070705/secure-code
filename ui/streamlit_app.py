@@ -28,6 +28,13 @@ st.logo(str(STATIC / "logo_sidebar.png"), size="large", icon_image=str(STATIC / 
 st.html("""<style>
 /* Palette (user brief): Dusty Denim #6290c3, Frozen Water #c2e7da, Honeydew #f1ffe7, Space Indigo #1a1b41.
    Status lamps keep amber/green/red because their meaning is conventional; every lamp also carries a text label. */
+@font-face { font-family: "Inter"; src: url("app/static/Inter-var.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist"; src: url("app/static/Geist-var.woff2") format("woff2"); font-weight: 100 900; }
+/* Typography roles (user brief): headers SF Pro Display Bold (system font on Apple devices, Inter elsewhere),
+   menus and body Inter, AI chat Geist Sans, code JetBrains Mono. */
+:root { --font-head: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+        --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-chat: "Geist", "Inter", sans-serif; --font-code: "JetBrains Mono", ui-monospace, monospace; }
 :root { --denim:#6290C3; --frozen:#C2E7DA; --honeydew:#F1FFE7; --indigo:#1A1B41;
         --ink:#1A1B41; --muted:#454770; --line:rgba(26,27,65,.16);
         --amber:#C77F00; --green:#2E8A6A; --red:#B8322A; --blue:#6290C3;
@@ -89,6 +96,44 @@ section[data-testid="stSidebar"] button[data-testid^="stBaseButton"] {
   border: 1px solid rgba(241,255,231,.28) !important; box-shadow: 0 4px 14px -6px rgba(0,0,0,.6); }
 section[data-testid="stSidebar"] button[data-testid^="stBaseButton"]:hover { background: rgba(241,255,231,.18) !important; }
 
+/* ---- typography roles ---- */
+html, body, .stApp, [data-testid="stMarkdownContainer"], input, textarea, button { font-family: var(--font-ui); }
+h1, h2, h3, h4, .f-cat { font-family: var(--font-head) !important; letter-spacing: -0.015em; }
+h1 { font-weight: 700 !important; } h2, h3, h4 { font-weight: 600 !important; }
+section[data-testid="stSidebar"] { font-family: var(--font-ui); }
+/* icons are a ligature font: never let a text font rule reach them */
+[data-testid="stIconMaterial"], span.material-symbols-rounded, [class*="material-symbols"] {
+  font-family: "Material Symbols Rounded" !important; }
+section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"] span { font-weight: 500; }
+
+/* Main headers: Frozen Water on a Space Indigo band */
+.pagehead { background: rgba(26,27,65,.90); -webkit-backdrop-filter: blur(18px) saturate(140%);
+            backdrop-filter: blur(18px) saturate(140%); border: 1px solid rgba(194,231,218,.18);
+            border-radius: 18px; padding: 1.35rem 1.6rem 1.25rem; margin: 0 0 1.4rem;
+            box-shadow: 0 14px 36px -18px rgba(26,27,65,.55); }
+.pagehead h1 { color: var(--frozen) !important; font-size: 2.35rem; line-height: 1.1; margin: 0 0 .45rem; padding: 0; }
+.pagehead p { color: rgba(241,255,231,.86); font-size: 1.05rem; max-width: 72ch; margin: 0; }
+
+/* AI chat bubbles: Geist Sans, Space Indigo text on frosted Frozen Water */
+div[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
+  background: rgba(194,231,218,.55) !important; -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%); }
+div[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) [data-testid="stMarkdownContainer"],
+div[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) p { font-family: var(--font-chat); color: var(--ink); }
+
+/* Code windows: JetBrains Mono, custom syntax colours on translucent Space Indigo */
+div[data-testid="stCode"] pre, div[data-testid="stCodeBlock"] pre, pre:has(> code) {
+  background: rgba(26,27,65,.88) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(194,231,218,.20); border-radius: 12px; }
+div[data-testid="stCode"] pre, div[data-testid="stCode"] code, pre code { font-family: var(--font-code) !important; color: #F1FFE7 !important; }
+pre code .token.keyword, pre code .token.important { color: #C2E7DA !important; font-weight: 600; }
+pre code .token.function, pre code .token.class-name { color: #8FB3DC !important; }
+pre code .token.string, pre code .token.char { color: #D9F7C8 !important; }
+pre code .token.number, pre code .token.boolean, pre code .token.constant { color: #F2C879 !important; }
+pre code .token.comment { color: #8A8CB8 !important; font-style: italic; }
+pre code .token.operator, pre code .token.punctuation { color: #B9BBD8 !important; }
+pre code .token.macro, pre code .token.directive, pre code .token.property { color: #9EC1E6 !important; }
+
 /* ---- type and content ---- */
 .block-container { max-width: 1120px; padding-top: 2.2rem; }
 h1 { font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
@@ -100,8 +145,8 @@ h1 { font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
 .lamp-open { --lamp: var(--amber); } .lamp-accepted { --lamp: var(--denim); }
 .lamp-rejected { --lamp: #8A8CA6; } .lamp-fixed { --lamp: var(--green); }
 .f-top { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; }
-.f-loc { font-family: 'JetBrains Mono', monospace; font-size: .92rem; color: var(--ink); }
-.f-cat { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 1.12rem; }
+.f-loc { font-family: var(--font-code); font-size: .92rem; color: var(--ink); }
+.f-cat { font-weight: 700; font-size: 1.08rem; }
 .f-meta { color: var(--muted); font-size: .9rem; }
 .f-msg { margin: .35rem 0 0; max-width: 85ch; }
 .status { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .88rem;
@@ -130,7 +175,7 @@ code, pre, .f-loc { font-variant-ligatures: none; font-feature-settings: "liga" 
 .signin-brand { text-align: center; margin: 5vh auto 1.4rem; max-width: 34rem; }
 .signin-logo { width: 112px; height: 112px; display: block; margin: 0 auto .6rem; }
 [data-testid="stSidebarHeader"] img, [data-testid="stLogo"] { height: 2.6rem !important; max-height: 2.6rem !important; }
-.signin-brand h1 { font-size: 2.6rem; line-height: 1.08; margin: 0 0 .5rem; }
+.signin-brand h1 { font-size: 2.6rem; line-height: 1.08; margin: 0 0 .5rem; color: var(--ink) !important; }
 .signin-brand p { color: var(--muted); font-size: 1.05rem; margin: 0; }
 .signin-foot { color: var(--muted); font-size: .92rem; text-align: center; margin-top: .9rem; }
 .signin-foot b { color: var(--ink); }
@@ -196,8 +241,7 @@ def restore_session():
 
 
 def header(title: str, lede: str):
-    st.title(title)
-    st.html(f'<p class="lede">{lede}</p>')
+    st.html(f'<div class="pagehead"><h1>{html.escape(title)}</h1><p>{lede}</p></div>')
 
 
 def notice():
