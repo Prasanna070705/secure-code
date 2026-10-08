@@ -1,4 +1,6 @@
-# Secure Code Debugging and Review Assistant
+<p align="center"><img src="media/secure_code_logo.png" width="300"></p>
+
+# Secure Code: Debugging and Review Assistant
 
 **Technical report, Case Study 4, TechPulse FY-26 Applied AI/ML**  
 Student: Dasigi Prasanna Jagannath · Roll No. CB.AI.U4AID23065 · prasanna123sonu@gmail.com  

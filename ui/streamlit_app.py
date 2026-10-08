@@ -1,4 +1,4 @@
-"""Engineering UI for the Secure Code Review Assistant. Talks only to the local API on 127.0.0.1."""
+"""Engineering UI for Secure Code (secure code debugging and review assistant). Talks only to the local API on 127.0.0.1."""
 import html
 import sys
 from pathlib import Path
@@ -21,7 +21,9 @@ CATEGORY_LABEL = {"null-pointer": "Null pointer", "out-of-bounds": "Out-of-bound
                   "insecure-api": "Insecure API", "misra": "Coding-rule (MISRA) violation"}
 SOURCE_LABEL = {"tool": "found by static analysis", "llm": "found by the AI", "hybrid": "found by tool and AI"}
 
-st.set_page_config(page_title="Secure Code Review Assistant", page_icon=":material/car_repair:", layout="wide")
+STATIC = Path(__file__).resolve().parent / "static"
+st.set_page_config(page_title="Secure Code", page_icon=str(STATIC / "favicon.png"), layout="wide")
+st.logo(str(STATIC / "logo_sidebar.png"), size="large", icon_image=str(STATIC / "logo_icon_light.png"))
 
 st.html("""<style>
 /* Palette (user brief): Dusty Denim #6290c3, Frozen Water #c2e7da, Honeydew #f1ffe7, Space Indigo #1a1b41.
@@ -29,24 +31,27 @@ st.html("""<style>
 :root { --denim:#6290C3; --frozen:#C2E7DA; --honeydew:#F1FFE7; --indigo:#1A1B41;
         --ink:#1A1B41; --muted:#454770; --line:rgba(26,27,65,.16);
         --amber:#C77F00; --green:#2E8A6A; --red:#B8322A; --blue:#6290C3;
-        --glass:rgba(241,255,231,.58); --glass-strong:rgba(241,255,231,.78); }
+        --glass:rgba(241,255,231,.38); --glass-strong:rgba(241,255,231,.70); }
 
-/* ---- ambient background: slow drifting light, behind every page ---- */
+/* ---- ambient background: drifting light, behind every page ---- */
 .stApp { background: var(--honeydew); }
 [data-testid="stAppViewContainer"]::before, [data-testid="stAppViewContainer"]::after {
-  content: ""; position: fixed; inset: -25vmax; pointer-events: none; z-index: 0; filter: blur(60px); opacity: 1; }
+  content: ""; position: fixed; inset: -20vmax; pointer-events: none; z-index: 0; filter: blur(34px); }
 [data-testid="stAppViewContainer"]::before {
-  background: radial-gradient(38vmax 34vmax at 18% 22%, rgba(194,231,218,.95), transparent 70%),
-              radial-gradient(30vmax 26vmax at 82% 78%, rgba(98,144,195,.48), transparent 72%);
-  animation: drift-a 48s ease-in-out infinite alternate; }
+  background: radial-gradient(22vmax 20vmax at 36% 38%, rgba(194,231,218,1), transparent 68%),
+              radial-gradient(20vmax 17vmax at 64% 62%, rgba(98,144,195,.85), transparent 68%),
+              radial-gradient(14vmax 12vmax at 50% 45%, rgba(26,27,65,.16), transparent 70%);
+  animation: drift-a 18s ease-in-out infinite alternate; }
 [data-testid="stAppViewContainer"]::after {
-  background: radial-gradient(26vmax 24vmax at 70% 18%, rgba(98,144,195,.40), transparent 70%),
-              radial-gradient(32vmax 28vmax at 30% 85%, rgba(194,231,218,.80), transparent 72%);
-  animation: drift-b 67s ease-in-out infinite alternate; }
-@keyframes drift-a { from { transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1); }
-                     to   { transform: translate3d(5%, 4%, 0) rotate(8deg) scale(1.08); } }
-@keyframes drift-b { from { transform: translate3d(4%, 2%, 0) rotate(0deg) scale(1.05); }
-                     to   { transform: translate3d(-5%, -4%, 0) rotate(-10deg) scale(.96); } }
+  background: radial-gradient(18vmax 16vmax at 62% 34%, rgba(98,144,195,.70), transparent 68%),
+              radial-gradient(22vmax 19vmax at 38% 66%, rgba(194,231,218,1), transparent 68%);
+  animation: drift-b 24s ease-in-out infinite alternate; }
+@keyframes drift-a { 0% { transform: translate3d(-10%, -6%, 0) rotate(0deg) scale(1); }
+                     50% { transform: translate3d(4%, 8%, 0) rotate(12deg) scale(1.12); }
+                     100% { transform: translate3d(12%, -4%, 0) rotate(-6deg) scale(.95); } }
+@keyframes drift-b { 0% { transform: translate3d(10%, 6%, 0) rotate(0deg) scale(1.05); }
+                     50% { transform: translate3d(-6%, -8%, 0) rotate(-14deg) scale(.92); }
+                     100% { transform: translate3d(-12%, 5%, 0) rotate(8deg) scale(1.1); } }
 [data-testid="stMain"], [data-testid="stHeader"] { position: relative; z-index: 1; background: transparent; }
 
 /* ---- darker menu ---- */
@@ -58,22 +63,22 @@ section[data-testid="stSidebar"] a[aria-current="page"] { background: rgba(98,14
 /* ---- frosted surfaces ---- */
 .frost, div[data-testid="stVerticalBlockBorderWrapper"]:has(.finding), div[data-testid="stForm"],
 div[data-testid="stExpander"] details, div[data-testid="stChatMessage"], div[data-testid="stDataFrame"] {
-  background: var(--glass); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(255,255,255,.65) !important; border-radius: 14px;
-  box-shadow: 0 8px 28px -12px rgba(26,27,65,.28), inset 0 1px 0 rgba(255,255,255,.6); }
+  background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.85) !important; border-radius: 16px;
+  box-shadow: 0 12px 32px -14px rgba(26,27,65,.35), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(98,144,195,.18); }
 
 /* ---- frosted buttons ---- */
 button[data-testid^="stBaseButton"], div[data-testid="stSegmentedControl"] button, div[data-testid="stButtonGroup"] button {
-  background: rgba(194,231,218,.45) !important; color: var(--ink) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid rgba(255,255,255,.7) !important; border-radius: 10px !important;
+  background: rgba(241,255,231,.30) !important; color: var(--ink) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.9) !important; border-radius: 10px !important;
   box-shadow: 0 4px 14px -6px rgba(26,27,65,.35), inset 0 1px 0 rgba(255,255,255,.7);
   transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, background .18s; }
 button[data-testid^="stBaseButton"]:hover:not(:disabled) {
   background: rgba(194,231,218,.70) !important; transform: translateY(-1px);
   box-shadow: 0 8px 20px -8px rgba(26,27,65,.40), inset 0 1px 0 rgba(255,255,255,.8); }
 button[data-testid^="stBaseButton"]:active:not(:disabled) { transform: translateY(0); }
-button[data-testid*="primary" i] { background: rgba(98,144,195,.72) !important; font-weight: 600; }
+button[data-testid*="primary" i] { background: rgba(98,144,195,.62) !important; font-weight: 600; }
 button[data-testid*="primary" i]:hover:not(:disabled) { background: rgba(98,144,195,.88) !important; }
 div[data-testid="stSegmentedControl"] button[aria-checked="true"], div[data-testid="stButtonGroup"] button[aria-checked="true"],
 div[data-testid="stButtonGroup"] button[kind*="Active"] {
@@ -122,7 +127,9 @@ code, pre, .f-loc { font-variant-ligatures: none; font-feature-settings: "liga" 
 .f-loc, .f-meta, [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
 
 /* ---- sign-in page ---- */
-.signin-brand { text-align: center; margin: 7vh auto 1.4rem; max-width: 34rem; }
+.signin-brand { text-align: center; margin: 5vh auto 1.4rem; max-width: 34rem; }
+.signin-logo { width: 112px; height: 112px; display: block; margin: 0 auto .6rem; }
+[data-testid="stSidebarHeader"] img, [data-testid="stLogo"] { height: 2.6rem !important; max-height: 2.6rem !important; }
 .signin-brand h1 { font-size: 2.6rem; line-height: 1.08; margin: 0 0 .5rem; }
 .signin-brand p { color: var(--muted); font-size: 1.05rem; margin: 0; }
 .signin-foot { color: var(--muted); font-size: .92rem; text-align: center; margin-top: .9rem; }
@@ -325,9 +332,9 @@ def readiness_lamps():
 
 def page_signin():
     """Dedicated sign-in screen. Any page opened while signed out lands here, then on that page after sign-in."""
-    st.html('<div class="signin-brand"><h1>Secure Code Review Assistant</h1>'
-            "<p>Review car-ECU C code with static analysis and a local AI. "
-            "Your code never leaves this computer.</p></div>")
+    st.html('<div class="signin-brand"><img class="signin-logo" src="app/static/logo_mark_indigo.svg" alt="">'
+            "<h1>Secure Code</h1><p>Debugging and review assistant for car-ECU C code, powered by static analysis "
+            "and a local AI. Your code never leaves this computer.</p></div>")
     _, mid, _ = st.columns([1, 1.25, 1])
     with mid:
         if "flash_signin" in st.session_state:
@@ -350,7 +357,7 @@ def page_signin():
 
 
 def page_start():
-    header("Secure Code Review Assistant",
+    header("Secure Code",
            "Helps engineers understand, debug and review car-ECU C code. Everything runs on this computer: "
            "the code, the AI model and the search index never leave it.")
     readiness_lamps()

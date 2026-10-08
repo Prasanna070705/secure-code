@@ -21,7 +21,7 @@ from app.llm import LLMUnavailable, chat, wrap_untrusted
 from app.rag import answer
 from app.review import review_file, summarize
 
-app = FastAPI(title="Secure Code Review Assistant (CS4)")
+app = FastAPI(title="Secure Code API (CS4)")
 CON = None
 TOKENS: dict[str, tuple[dict, float]] = {}  # ponytail: in-memory sessions, lost on restart; move to DB if needed
 TOKEN_TTL = 8 * 3600

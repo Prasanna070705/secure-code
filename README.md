@@ -1,4 +1,6 @@
-# Secure Code Debugging and Review Assistant (Case Study 4)
+<p align="center"><img src="report/media/secure_code_logo.png" width="320" alt="Secure Code logo"></p>
+
+# Secure Code: Debugging and Review Assistant (Case Study 4)
 
 A locally hosted AI assistant that helps ECU software engineers understand, debug and review C code. It
 combines deterministic static analysis (cppcheck + MISRA add-on, clang analyzer, compiler warnings) with a local
