@@ -22,3 +22,10 @@ Submission/
 *.mp3
 Instructions*.pdf
 Automotive_Engineering_AI_Project_Case_Studies.pdf
+report/media/
+report/screenshots/
+*.gif
+*.jpg
+*.jpeg
+*.webp
+*.mov
