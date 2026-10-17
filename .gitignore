@@ -29,3 +29,7 @@ report/screenshots/
 *.jpeg
 *.webp
 *.mov
+*.pptx
+*.ppt
+*.key
+Presentation_Output/
