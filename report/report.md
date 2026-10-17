@@ -278,7 +278,7 @@ marked "cannot confirm, read the change" for AI-only findings).
 | Findings with status lamps, confidence gauge and actions | `report/screenshots/ui_findings.png` |
 | Activity log (audit trail) | `report/screenshots/ui_activity.png` |
 | Glossary (74 terms) | `report/screenshots/ui_glossary.png` |
-| Recorded walkthrough: review of `uds_parser.c`, evidence, accept, fix check | `report/media/cs4_review_and_fix_check_walkthrough.gif` |
+| Recorded walkthrough: review of `uds_parser.c`, evidence, accept, fix check | `../secure_code_ui_walkthrough.mp4` |
 
 Evidence files: `eval/results/results.md` and `results.json` (metrics), `eval/results/findings_*.json` (raw
 findings per run), `data/logs/` (tool output), the Activity log page (audit trail), and git history (TDD commits).

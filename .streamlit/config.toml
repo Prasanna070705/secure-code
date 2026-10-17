@@ -1,4 +1,6 @@
 [server]
+# The local development default. Docker passes --server.address=0.0.0.0 inside its container;
+# Compose still publishes the UI on host loopback only.
 address = "127.0.0.1"
 enableStaticServing = true
 headless = true

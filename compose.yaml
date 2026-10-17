@@ -1,0 +1,84 @@
+name: secure-code
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    expose:
+      - "11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ollama-models:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull qwen2.5-coder:7b && ollama pull nomic-embed-text"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: "no"
+
+  index-init:
+    image: secure-code:local
+    build: .
+    depends_on:
+      ollama-models:
+        condition: service_completed_successfully
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      SECURE_CODE_STATE_DIR: /state
+      SECURE_CODE_SRC_DIR: /app/data/ecu_src
+    volumes:
+      - app_state:/state
+      - source_files:/app/data/ecu_src
+    command: ["python", "-m", "app.ingest"]
+    restart: "no"
+
+  api:
+    image: secure-code:local
+    build: .
+    restart: unless-stopped
+    depends_on:
+      ollama-models:
+        condition: service_completed_successfully
+      index-init:
+        condition: service_completed_successfully
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      SECURE_CODE_STATE_DIR: /state
+      SECURE_CODE_SRC_DIR: /app/data/ecu_src
+    volumes:
+      - app_state:/state
+      - source_files:/app/data/ecu_src
+    expose:
+      - "8000"
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  ui:
+    image: secure-code:local
+    build: .
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      SECURE_CODE_API_URL: http://api:8000
+    volumes:
+      - source_files:/app/data/ecu_src:ro
+    ports:
+      - "127.0.0.1:${SECURE_CODE_PORT:-8501}:8501"
+    command: ["streamlit", "run", "ui/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+
+volumes:
+  app_state:
+  source_files:
+  ollama_models:

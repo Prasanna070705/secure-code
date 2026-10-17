@@ -1,5 +1,6 @@
 """Engineering UI for Secure Code (secure code debugging and review assistant). Talks only to the local API on 127.0.0.1."""
 import html
+import os
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import streamlit.components.v1 as components
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ui.glossary import GLOSSARY  # noqa: E402
 
-API = "http://127.0.0.1:8000"
+API = os.environ.get("SECURE_CODE_API_URL", "http://127.0.0.1:8000").rstrip("/")
 COOKIE = "scra_session"
 SESSION_SECONDS = 8 * 3600  # matches the API token lifetime
 ROOT = Path(__file__).resolve().parent.parent
@@ -171,6 +172,25 @@ code, pre, .f-loc { font-variant-ligatures: none; font-feature-settings: "liga" 
 :focus-visible { outline: 2px solid var(--denim); outline-offset: 2px; }
 .f-loc, .f-meta, [data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
 
+/* ---- accessibility and layout fixes from the critique ---- */
+input::placeholder, textarea::placeholder { color: #4F5470 !important; opacity: 1 !important; }
+.f-msg { max-width: 72ch; }
+.pagehead p { max-width: 68ch; }
+div[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] { max-width: 75ch; }
+.pagehead { background: rgba(26,27,65,.96) !important; }
+h2.file-head { font-size: 1.15rem; margin: 1.4rem 0 .4rem; font-family: var(--font-code) !important; font-weight: 600 !important; }
+h2.file-head span { font-family: var(--font-ui); font-size: .8rem; font-weight: 600; color: var(--ink);
+  background: rgba(98,144,195,.22); border-radius: 999px; padding: .1rem .5rem; margin-left: .4rem; vertical-align: middle; }
+.journey { display: flex; align-items: stretch; gap: .6rem; flex-wrap: wrap; margin: .2rem 0 1rem; }
+.journey .stage { flex: 1 1 10rem; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .15rem; }
+.journey .stage b { font-family: var(--font-head); font-size: 2.2rem; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.journey .stage span { font-weight: 600; } .journey .stage small { color: var(--muted); }
+[class*="compiler-file-row"] [data-testid="stHorizontalBlock"] { flex-direction: row !important; flex-wrap: nowrap !important; align-items: center; }
+[class*="compiler-file-row"] [data-testid="stColumn"], [class*="compiler-file-row"] [data-testid="column"] { min-width: 0 !important; box-sizing: border-box; }
+[class*="compiler-file-row"] [data-testid="stColumn"]:first-child, [class*="compiler-file-row"] [data-testid="column"]:first-child { flex: 1 1 0 !important; width: auto !important; }
+[class*="compiler-file-row"] [data-testid="stColumn"]:last-child, [class*="compiler-file-row"] [data-testid="column"]:last-child { flex: 0 0 132px !important; width: 132px !important; }
+[class*="compiler-editor-"] textarea { font-family: var(--font-code) !important; line-height: 1.5; }
+
 /* ---- sign-in page ---- */
 .signin-brand { text-align: center; margin: 5vh auto 1.4rem; max-width: 34rem; }
 .signin-logo { width: 112px; height: 112px; display: block; margin: 0 auto .6rem; }
@@ -246,6 +266,10 @@ def header(title: str, lede: str):
 
 
 def notice():
+    """The 'drafts' principle, shown in full once per session so it is read rather than tuned out."""
+    if st.session_state.get("notice_seen"):
+        return
+    st.session_state["notice_seen"] = True
     st.html('<div class="notice frost"><i></i><span>AI suggestions are drafts. A qualified reviewer makes every final decision, '
             'and no fix counts until it builds, passes a re-scan and passes the unit tests.</span></div>')
 
@@ -309,28 +333,70 @@ def _render_finding(f: dict, actions: bool):
             st.code(f["validation_log"][-1500:], language="text")
     if actions:
         finding_actions(f)
+        if Path(f["file"]).suffix == ".c" and st.session_state.get("role") == "reviewer":
+            if st.button("Open compiler", key=f"compiler_open::{f['id']}",
+                         help="Open the complete source file with this finding selected and highlighted."):
+                st.session_state["compiler_file"] = f["file"]
+                st.session_state[f"compiler_requested_focus::{f['file']}"] = f["id"]
+                st.session_state[f"compiler_requested_source::{f['file']}"] = True
+                st.session_state.pop(f"compiler_result::{f['file']}", None)
+                st.rerun()
+
+
+def mark_fixed(f: dict, key: str):
+    if st.button("Mark as fixed", key=key, type="primary", icon=":material/task_alt:"):
+        if call("POST", f"/findings/{f['id']}/status", json={"status": "fixed"}):
+            st.session_state["flash"] = f"Marked {f['file']}:{f['line']} as fixed. It is now in the report."
+            st.rerun()
+
+
+def fix_result(f: dict, res: dict):
+    """The four-step ladder of the last fix check; it stays on screen until the next check."""
+    steps = [("applied", "Fix applied to a temporary copy"), ("compiled", "Code builds"),
+             ("scan_clean", "Problem gone on re-scan"), ("tests_passed", "Unit tests pass")]
+    failed_before = False
+    for key, label in steps:
+        cls = "skip" if failed_before else ("pass" if res[key] else "fail")
+        note = " (not run)" if cls == "skip" else ""
+        if key == "scan_clean" and cls == "pass" and not res.get("scan_verifiable", True):
+            cls, note = "warn", (": the tools never flagged this AI-only finding, so the re-scan cannot "
+                                 "confirm it. Read the change yourself before marking it fixed.")
+        st.html(f'<div class="check {cls}"><i></i>{label}{note}</div>')
+        failed_before = failed_before or not res[key]
+    if not res["ok"]:
+        st.warning("The fix did not pass. Check the log, adjust the fix and run the check again.")
+    else:
+        st.success("All checks passed." if res.get("scan_verifiable", True)
+                   else "It builds and the tests pass. Read the change, then mark it fixed if it is right.")
+        if f["status"] != "fixed":
+            mark_fixed(f, key=f"mfx{f['id']}")
+    with st.expander("Build, re-scan and test log"):
+        st.code(res["log"][-2000:], language="text")
 
 
 def finding_actions(f: dict):
     fid = f["id"]
+    res = st.session_state.get(f"val{fid}")
     row = st.container(horizontal=True, gap="small")
     if row.button("Accept", key=f"acc{fid}", disabled=f["status"] == "accepted",
-                 help="It's a real problem that should be fixed."):
+                  help="It's a real problem that should be fixed."):
         if call("POST", f"/findings/{fid}/status", json={"status": "accepted"}):
             st.session_state["flash"] = f"Accepted {f['file']}:{f['line']}. Find it under Accepted or All."
             st.rerun()
     if row.button("Reject", key=f"rej{fid}", disabled=f["status"] == "rejected",
-                 help="It's a false alarm. The decision is recorded in the activity log."):
+                  help="It's a false alarm. The decision is recorded in the activity log."):
         if call("POST", f"/findings/{fid}/status", json={"status": "rejected"}):
             st.session_state["flash"] = f"Rejected {f['file']}:{f['line']} as a false alarm. Find it under Rejected or All."
             st.rerun()
-    if row.button("Mark as fixed", key=f"fix{fid}", disabled=not f["validated"] or f["status"] == "fixed",
-                 help="Available only after a fix check passes all four steps."):
-        call("POST", f"/findings/{fid}/status", json={"status": "fixed"}) and st.rerun()
+    if f["validated"] and f["status"] != "fixed" and not res:
+        with row:
+            mark_fixed(f, key=f"fix{fid}")
     if st.session_state.get("role") != "reviewer":
-        st.caption("A reviewer can check a fix for this finding: build, re-scan and unit tests in a sandbox.")
+        st.caption("A reviewer checks a fix (build, re-scan and unit tests in a sandbox) before it can be marked fixed.")
         return
-    with st.expander("Check a fix for this finding"):
+    if f["status"] != "fixed" and not f["validated"]:
+        st.caption("Mark as fixed becomes available once a fix check below passes.")
+    with st.expander("Check a fix for this finding", expanded=res is not None):
         st.caption("The fix is tried in a temporary copy. Your code is never changed. It must build, the problem must "
                    "disappear on a re-scan, and all unit tests must pass.")
         lines = source_lines(f["file"])
@@ -340,26 +406,12 @@ def finding_actions(f: dict):
         replacement = st.text_area("Replace it with", value=f["fix"] or "", key=f"r{fid}")
         if st.button("Run fix check", key=f"v{fid}", type="primary"):
             with st.spinner("Building, re-scanning and testing in a temporary copy..."):
-                res = call("POST", f"/findings/{fid}/validate", json={"original": original, "replacement": replacement})
-            if res:
-                steps = [("applied", "Fix applied to a temporary copy"), ("compiled", "Code builds"),
-                         ("scan_clean", "Problem gone on re-scan"), ("tests_passed", "Unit tests pass")]
-                failed_before = False
-                for key, label in steps:
-                    cls = "skip" if failed_before else ("pass" if res[key] else "fail")
-                    note = " (not run)" if cls == "skip" else ""
-                    if key == "scan_clean" and cls == "pass" and not res.get("scan_verifiable", True):
-                        cls, note = "warn", (": the tools never flagged this AI-only finding, so the re-scan cannot "
-                                             "confirm it. Read the change yourself before marking it fixed.")
-                    st.html(f'<div class="check {cls}"><i></i>{label}{note}</div>')
-                    failed_before = failed_before or not res[key]
-                if not res["ok"]:
-                    st.warning("The fix did not pass. See the log below, adjust the fix and try again.")
-                elif res.get("scan_verifiable", True):
-                    st.success("All checks passed. You can now mark this finding as fixed.")
-                else:
-                    st.success("It builds and the tests pass. Read the change, then mark it fixed if it is right.")
-                st.code(res["log"][-2000:], language="text")
+                out = call("POST", f"/findings/{fid}/validate", json={"original": original, "replacement": replacement})
+            if out:
+                st.session_state[f"val{fid}"] = out
+                st.rerun()  # reload the finding so its new validated state enables Mark as fixed
+        if res:
+            fix_result(f, res)
 
 
 # ---------- pages ----------
@@ -406,18 +458,16 @@ def page_start():
            "Helps engineers understand, debug and review car-ECU C code. Everything runs on this computer: "
            "the code, the AI model and the search index never leave it.")
     readiness_lamps()
-    st.subheader("How to use it")
+    st.markdown("## " + "How to use it")
     st.markdown("""
-1. **Signed in.** A *developer* sees only their modules; a *reviewer* sees everything.
-2. **Review a file.** Static-analysis tools and the local AI check it, and each problem becomes a *finding*.
-3. **Decide on each finding** on the Findings page: accept it, reject it as a false alarm, or check a fix.
-4. **Export the report** of approved findings for the team's workflow.
+1. **Review a file.** Static-analysis tools and the local AI check it, and each problem becomes a *finding*.
+2. **Decide on each finding** on the Findings page: accept it, reject it as a false alarm, or check a fix.
+3. **Export the report** of approved findings for the team's workflow.
 
 You can also **ask questions about the code** in plain English, or **paste a build log** to have compiler
 warnings explained. Unfamiliar word? Every term is explained on the **Glossary** page.""")
-    st.subheader("Demo accounts")
-    st.markdown("| Account | Password | Can see |\n|---|---|---|\n"
-                "| dev1 | dev1pass | can_handler, sensor_adc, uds_parser |\n| lead1 | lead1pass | all files (reviewer) |")
+    st.caption(f"Signed in as {st.session_state.get('username')}: a developer sees only their modules; "
+               "a reviewer sees everything.")
 
 
 def page_ask():
@@ -481,11 +531,14 @@ def page_review():
         else:
             counts = {c: sum(1 for f in res if f["confidence"] == c) for c in ("High", "Medium", "Low")}
             st.success(f"{len(res)} findings saved: {counts['High']} high, {counts['Medium']} medium and "
-                       f"{counts['Low']} low confidence. Decide on each one below or on the Findings page.")
+                       f"{counts['Low']} low confidence. Accept, reject or check a fix for each on the Findings page.")
+            if st.button(f"Decide on {file}'s findings", type="primary", icon=":material/fact_check:"):
+                st.session_state["findings_file"] = file
+                st.switch_page(PAGE["findings"])
             for f in res:
                 render_finding(f, actions=False)
     st.divider()
-    st.subheader("Explain this file")
+    st.markdown("## " + "Explain this file")
     st.caption("A plain-language summary: what the code does, its control flow, which other code it uses, and risky spots.")
     src = call("GET", "/source", quiet=True, params={"file": file}) or {"functions": []}
     target = st.selectbox("Explain", ["The whole file"] + [f["name"] for f in src["functions"]])
@@ -501,27 +554,164 @@ def page_review():
             c2.write(", ".join(s["calls"]) or "none")
 
 
+def compiler_workspace(file: str, items: list[dict]):
+    editor_key = f"compiler_source::{file}"
+    result_key = f"compiler_result::{file}"
+    if editor_key not in st.session_state:
+        st.session_state[editor_key] = "\n".join(source_lines(file)) + "\n"
+
+    st.divider()
+    title_col, close_col = st.columns([5, 1], vertical_alignment="center")
+    title_col.subheader(f"Compiler workspace · {file}")
+    if close_col.button("Close", key=f"compiler_close::{file}"):
+        st.session_state.pop("compiler_file", None)
+        st.rerun()
+    st.caption("Edit the complete file. The database is updated only after the focused finding clears, the project builds, and its unit tests pass. Each save keeps up to three previous versions.")
+
+    findings_by_id = {f["id"]: f for f in items}
+    selected_id = st.selectbox(
+        "Issue to focus",
+        list(findings_by_id),
+        format_func=lambda fid: f"Line {findings_by_id[fid]['line']} · "
+                                f"{CATEGORY_LABEL.get(findings_by_id[fid]['category'], findings_by_id[fid]['category'])} · "
+                                f"{findings_by_id[fid]['function'] or 'finding'}",
+        key=f"compiler_focus::{file}",
+        help="Choose a finding to show its original source location and message.",
+    )
+    selected = findings_by_id[selected_id]
+    lines = st.session_state[editor_key].splitlines()
+    if selected:
+        st.markdown(f"**{CATEGORY_LABEL.get(selected['category'], selected['category'])} · "
+                    f"{file}:{selected['line']}**")
+        st.write(selected["message"] or selected["evidence"])
+        line = selected["line"]
+        if 1 <= line <= len(lines):
+            lo, hi = max(1, line - 4), min(len(lines), line + 4)
+            snippet = "\n".join(f"{'>' if n == line else ' '} {n:>4}  {lines[n - 1]}"
+                                 for n in range(lo, hi + 1))
+            st.code(snippet, language="c")
+        else:
+            st.info("The original finding line is outside the current edited file. Check the message and source below.")
+
+    with st.container(key=f"compiler-editor-{Path(file).stem}"):
+        st.text_area("Edit source", key=editor_key, height=420,
+                     help="This is a working copy. Use the highlighted finding above as a guide.")
+    source = st.session_state[editor_key]
+    confirm_ai = False
+    if selected["source"] == "llm":
+        confirm_ai = st.checkbox("I reviewed this AI-only finding and confirm it is corrected",
+                                 key=f"compiler_confirm_ai::{file}::{selected_id}")
+    run_col, export_col = st.columns([1.5, 1], vertical_alignment="center")
+    if run_col.button("Verify, run tests & save file", key=f"compiler_run::{file}", type="primary",
+                      disabled=st.session_state.get("role") != "reviewer",
+                      help="Builds and tests a temporary copy, re-scans this finding, then saves the complete file and a recovery version if all checks pass."):
+        with st.spinner("Building, re-scanning and testing the edited file..."):
+            result = call("POST", "/compiler/run", json={"file": file, "source": source,
+                                                            "finding_id": selected_id, "confirm_ai": confirm_ai})
+        if result is not None:
+            st.session_state[result_key] = {**result, "checked_source": source}
+            if result.get("saved"):
+                st.session_state.pop("src_cache", None)
+                st.session_state["flash"] = f"Verified and saved the complete {file}. Previous versions are available below."
+    export_col.download_button("Download edited file", data=source, file_name=file, mime="text/plain",
+                               key=f"compiler_download::{file}",
+                               help="Downloads this edited working copy using the source file's original name.")
+    if st.session_state.get("role") != "reviewer":
+        st.caption("A reviewer account is required to run compiler and test checks.")
+
+    result = st.session_state.get(result_key)
+    if result:
+        if result.get("checked_source") != source:
+            st.warning("The source changed after the last check. Run the build and tests again to verify these edits.")
+        else:
+            status_cols = st.columns(2)
+            (status_cols[0].success if result["compiled"] else status_cols[0].error)(
+                "Build passed" if result["compiled"] else "Build failed")
+            if result["tests_run"]:
+                (status_cols[1].success if result["tests_passed"] else status_cols[1].error)(
+                    "C unit tests passed" if result["tests_passed"] else "C unit tests failed")
+            else:
+                status_cols[1].info("Tests skipped because the build failed")
+            if result.get("scan_verifiable"):
+                (st.success if result.get("scan_clean") else st.error)(
+                    "Focused finding cleared on re-scan" if result.get("scan_clean") else
+                    "Focused finding is still present or could not be re-scanned")
+            elif result.get("confirmation_required"):
+                st.warning("Review the AI-only finding and confirm it is corrected before saving.")
+            elif result.get("scan_verifiable") is False:
+                st.info("Static analysis cannot verify AI-only findings; reviewer confirmation is required.")
+            if result.get("saved"):
+                st.success("Complete file saved to the project database; this finding is marked fixed.")
+        with st.expander("Build and test output"):
+            st.code(result["log"][-12000:], language="text")
+
+    versions = call("GET", "/compiler/versions", quiet=True, params={"file": file}) or []
+    st.markdown("#### Previous versions")
+    if not versions:
+        st.caption("No saved versions yet. A copy of the original file is stored after the first verified save.")
+    for version in versions:
+        version_col, restore_col = st.columns([5, 1.5], vertical_alignment="center")
+        version_col.caption(f"{version['saved_at']} · saved by {version['saved_by']}")
+        if restore_col.button("Restore", key=f"compiler_restore::{file}::{version['id']}"):
+            restored = call("POST", "/compiler/restore", json={"file": file, "version_id": version["id"]})
+            if restored:
+                st.session_state.pop("src_cache", None)
+                st.session_state[f"compiler_requested_source::{file}"] = True
+                st.session_state.pop(result_key, None)
+                st.session_state["flash"] = f"Restored {file} from its saved version. The version it replaced is now in history."
+                st.rerun()
+
+
 def page_findings():
     header("Findings", "Every problem found so far. Accept real problems, reject false alarms, and check fixes. "
            "The lamp on each finding shows its status: amber open, blue accepted, grey rejected, green fixed.")
     notice()
-    c1, c2 = st.columns([2, 1])
-    status = c1.segmented_control("Show", ["All", "Open", "Accepted", "Rejected", "Fixed"], default="Open",
-                                  help="Filter by where each finding is in the review workflow.")
-    files = ["All files"] + (call("GET", "/files", quiet=True) or [])
-    file = c2.selectbox("File", files)
     if "flash" in st.session_state:
         st.toast(st.session_state.pop("flash"), icon=":material/check_circle:")
-    rows = call("GET", "/findings", params={k: v for k, v in {
-        "status": None if status in (None, "All") else status.lower(),
-        "file": None if file == "All files" else file}.items() if v}) or []
+    files = ["All files"] + (call("GET", "/files", quiet=True) or [])
+    if st.session_state.get("findings_file") not in files:
+        st.session_state["findings_file"] = "All files"
+    c1, c2 = st.columns([2, 1])
+    file = c2.selectbox("File", files, key="findings_file")
+    everything = call("GET", "/findings", params={} if file == "All files" else {"file": file}) or []
+    # Seed the widget value before rendering any finding controls or the issue selector.
+    for fname in {f["file"] for f in everything}:
+        requested_focus = st.session_state.pop(f"compiler_requested_focus::{fname}", None)
+        if requested_focus is not None and any(f["id"] == requested_focus and f["file"] == fname for f in everything):
+            st.session_state[f"compiler_focus::{fname}"] = requested_focus
+        if st.session_state.pop(f"compiler_requested_source::{fname}", False):
+            st.session_state[f"compiler_source::{fname}"] = "\n".join(source_lines(fname)) + "\n"
+    count = {s_: sum(f["status"] == s_ for f in everything) for s_ in ("open", "accepted", "rejected", "fixed")}
+    labels = {"All": len(everything), "Open": count["open"], "Accepted": count["accepted"],
+              "Rejected": count["rejected"], "Fixed": count["fixed"]}
+    status = c1.segmented_control("Show", list(labels), default="Open", format_func=lambda k: f"{k} {labels[k]}",
+                                  help="Filter by where each finding is in the review workflow.")
+    rows = [f for f in everything if status in (None, "All") or f["status"] == status.lower()]
     if not rows:
-        st.info("Nothing here yet. Go to **Review a file** to run a review, or change the filter above.")
+        st.info("Nothing here. Go to **Review a file** to run a review, or pick another filter above.")
         return
     order = {"High": 0, "Medium": 1, "Low": 2}
-    st.caption(f"{len(rows)} findings, highest confidence first")
-    for f in sorted(rows, key=lambda f: (order.get(f["confidence"], 3), f["file"], f["line"])):
-        render_finding(f)
+    by_file: dict[str, list] = {}
+    for f in sorted(rows, key=lambda f: (f["file"], order.get(f["confidence"], 3), f["line"])):
+        by_file.setdefault(f["file"], []).append(f)
+    st.caption(f"{len(rows)} findings in {len(by_file)} files · expand a file, then open a finding in the compiler")
+    active_file = st.session_state.get("compiler_file")
+    for fname, items in by_file.items():
+        active_items = [f for f in everything if f["file"] == fname]
+        focus_id = st.session_state.get(f"compiler_focus::{fname}")
+        workspace_shown = False
+        with st.expander(f"{fname} · {len(items)} issues", expanded=(active_file == fname)):
+            for f in items:
+                render_finding(f)
+                if active_file == fname and f["id"] == focus_id:
+                    compiler_workspace(fname, active_items)
+                    workspace_shown = True
+            if active_file == fname and not workspace_shown:
+                compiler_workspace(fname, active_items)
+    if active_file and active_file not in by_file:
+        compiler_items = [f for f in everything if f["file"] == active_file]
+        if compiler_items:
+            compiler_workspace(active_file, compiler_items)
 
 
 def page_logs():
@@ -551,24 +741,40 @@ def page_logs():
 
 
 def page_report():
-    header("Report", "Export the findings a reviewer has accepted or verified as fixed, ready to import into the "
-           "team's workflow system. Open and rejected findings are left out.")
+    header("Report", "What this review produced: problems found, decisions made and fixes verified. Export the "
+           "accepted and verified findings for the team's workflow system.")
     rows = call("GET", "/findings") or []
+    decided = [r for r in rows if r["status"] != "open"]
+    fixed = [r for r in rows if r["status"] == "fixed"]
     done = [r for r in rows if r["status"] in ("accepted", "fixed")]
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Accepted", sum(r["status"] == "accepted" for r in rows))
-    c2.metric("Fixed and verified", sum(r["status"] == "fixed" for r in rows))
-    c3.metric("Still open", sum(r["status"] == "open" for r in rows))
+    stages = [("Found", len(rows), "problems reported by the tools and the AI"),
+              ("Decided", len(decided), "accepted or rejected by a reviewer"),
+              ("Verified", len(fixed), "fixes that built, re-scanned and passed the tests")]
+    st.html('<div class="journey">' + "".join(
+        f'<div class="stage frost"><b>{n}</b><span>{html.escape(name)}</span><small>{html.escape(why)}</small></div>'
+        for name, n, why in stages) + "</div>")
+    still_open = len(rows) - len(decided)
+    if still_open:
+        st.page_link(PAGE["findings"], label=f"{still_open} findings still need a decision", icon=":material/arrow_forward:")
     if not done:
         st.info("Nothing to export yet. Accept findings on the **Findings** page first.")
         return
-    if st.button("Export report", type="primary"):
+    st.markdown(f"## In the export ({len(done)})")
+    st.dataframe([{"Status": r["status"].capitalize(), "Where": f"{r['file']}:{r['line']}",
+                   "Problem": r["category"].replace("-", " "), "Rule": r["rule"] or "-",
+                   "Confidence": r["confidence"]} for r in done], hide_index=True, use_container_width=True)
+    if st.button("Export report", type="primary", icon=":material/ios_share:"):
         res = call("POST", "/export")
         if res:
-            st.success(f"Exported {res['count']} findings to the outbox folder.")
-            st.download_button("Download report (Markdown)", Path(res["markdown"]).read_text(),
-                                file_name=Path(res["markdown"]).name)
-            st.download_button("Download data (JSON)", Path(res["json"]).read_text(), file_name=Path(res["json"]).name)
+            st.session_state["last_export"] = res
+    res = st.session_state.get("last_export")
+    if res:
+        st.success(f"Exported {res['count']} findings to {Path(res['markdown']).parent}")
+        dl = st.container(horizontal=True, gap="small")
+        dl.download_button("Download report (Markdown)", Path(res["markdown"]).read_text(),
+                           file_name=Path(res["markdown"]).name, icon=":material/description:")
+        dl.download_button("Download data (JSON)", Path(res["json"]).read_text(), file_name=Path(res["json"]).name,
+                           icon=":material/data_object:")
 
 
 def page_glossary():
@@ -582,7 +788,7 @@ def page_glossary():
         if not hits:
             continue
         shown += len(hits)
-        st.subheader(group)
+        st.markdown("## " + group)
         st.html('<dl class="gloss">' + "".join(f"<dt>{html.escape(t)}</dt><dd>{html.escape(d)}</dd>"
                                                for t, d in hits.items()) + "</dl>")
     if not shown:

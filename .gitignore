@@ -11,3 +11,14 @@ block_*.bin
 .agents/
 .claude/
 skills-lock.json
+.pytest_cache/
+.superpowers/
+.chart-data-*/
+.impeccable/
+.pptx_build_private/
+Submission/
+*.mp4
+*.m4a
+*.mp3
+Instructions*.pdf
+Automotive_Engineering_AI_Project_Case_Studies.pdf

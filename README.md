@@ -31,6 +31,26 @@ make api        # terminal 1: backend on http://127.0.0.1:8000
 make ui         # terminal 2: open http://127.0.0.1:8501
 ```
 
+## Run locally with Docker
+
+Install and start Docker Desktop, then from the project directory run:
+
+```sh
+docker compose up --build -d
+```
+
+Open [http://localhost:8501](http://localhost:8501). The first launch downloads the Ollama image and the two local
+models (about 6 GB), then builds the searchable code index; allow a few minutes for startup. Inference stays on this
+device after setup. The web UI is published on `127.0.0.1` only; the API and Ollama are reachable only inside the
+Compose network. The default demo accounts are listed above.
+
+Docker keeps the Ollama models, application database and review exports, and edited source files in named volumes,
+so they survive container replacement and restarts. To stop the app, run `docker compose down`. To start it again,
+run `docker compose up -d`. Avoid `docker compose down -v` unless you intend to erase the stored application data.
+
+To use another local port, run `SECURE_CODE_PORT=8502 docker compose up -d` and open
+`http://localhost:8502`.
+
 Demo accounts: `dev1` / `dev1pass` (developer, sees can_handler, sensor_adc, uds_parser) and `lead1` / `lead1pass`
 (reviewer, sees everything and the activity log).
 
